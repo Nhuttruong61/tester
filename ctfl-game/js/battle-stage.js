@@ -1830,15 +1830,15 @@
       var miniHeroSlash = 0;
 
       container.innerHTML =
-        '<div class="mini-battle-card" style="border:1px solid rgba(56,189,248,0.35);border-radius:14px;padding:14px;background:rgba(15,23,42,0.86);margin-top:12px;">' +
+        '<div class="mini-battle-card" style="border:1px solid var(--border-subtle);border-radius:14px;padding:14px;background:var(--bg-slate-elevated);margin-top:12px;">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">' +
             '<div>' +
-              '<span style="font-size:11px;font-weight:700;color:#22d3ee;letter-spacing:0.06em;">ĐẤU TRƯỜNG BÀI HỌC MỤC ' + sectionCode + '</span>' +
-              '<h4 style="margin:2px 0 0;font-size:15px;color:#f8fafc;">Quái Canh Cổng: ' + theme.defaultName + ' (Mini)</h4>' +
+              '<span style="font-size:11px;font-weight:700;color:var(--text-muted);letter-spacing:0.06em;">ĐẤU TRƯỜNG BÀI HỌC MỤC ' + sectionCode + '</span>' +
+              '<h4 style="margin:2px 0 0;font-size:15px;color:var(--text-primary);">Quái Canh Cổng: ' + theme.defaultName + ' (Mini)</h4>' +
             '</div>' +
-            '<span class="mini-battle-hp" style="font-family:monospace;font-size:12px;color:#fda4af;font-weight:700;">HP Quái: 100% | HP Bạn: 100%</span>' +
+            '<span class="mini-battle-hp" style="font-family:monospace;font-size:12px;color:var(--text-secondary);font-weight:700;">HP Quái: 100% | HP Bạn: 100%</span>' +
           '</div>' +
-          '<canvas class="mini-battle-canvas" width="560" height="150" style="width:100%;max-width:560px;height:150px;display:block;margin:0 auto 12px;border-radius:10px;border:1px solid rgba(148,163,184,0.2);background:#070b19;"></canvas>' +
+          '<canvas class="mini-battle-canvas" width="560" height="150" style="width:100%;max-width:560px;height:150px;display:block;margin:0 auto 12px;border-radius:10px;border:1px solid var(--border-subtle);background:#070b19;"></canvas>' +
           '<div class="mini-battle-quiz"></div>' +
         '</div>';
 
@@ -1925,7 +1925,7 @@
           if (hpLabel) hpLabel.textContent = 'HP Quái: 0% | HP Bạn: ' + heroHp + '%';
           drawMiniScene();
           quizBox.innerHTML =
-            '<div style="padding:10px 12px;border-radius:10px;background:rgba(16,185,129,0.16);border:1px solid #34d399;color:#a7f3d0;font-weight:600;">' +
+            '<div style="padding:10px 12px;border-radius:10px;background:var(--emerald-soft);border:1px solid var(--border-emerald);color:var(--emerald-bright);font-weight:600;">' +
               '[CHIẾN THẮNG] Bạn đã tiêu diệt Quái Canh Cổng mục <strong>' + sectionCode + '</strong> (' + score + '/' + questions.length + ' câu đúng) — Thưởng <strong>+35 XP</strong>!' +
             '</div>';
           if (typeof cfg.onComplete === 'function') {
@@ -1950,13 +1950,13 @@
         for (var i = 0; i < q.options.length; i++) {
           var cleanOpt = String(q.options[i] || '').replace(/^[A-Da-d][\.\)\:]\s*/, '');
           optsHtml +=
-            '<button type="button" class="mini-q-opt" data-idx="' + i + '" style="display:block;width:100%;text-align:left;padding:8px 12px;margin-top:6px;border-radius:8px;border:1px solid rgba(148,163,184,0.28);background:rgba(30,41,59,0.75);color:#e2e8f0;cursor:pointer;font-size:13px;">' +
+            '<button type="button" class="mini-q-opt" data-idx="' + i + '" style="display:block;width:100%;text-align:left;padding:8px 12px;margin-top:6px;border-radius:8px;border:1px solid var(--border-strong);background:var(--bg-slate);color:var(--text-primary);cursor:pointer;font-size:13px;">' +
               '<strong>' + letters[i] + '.</strong> ' + cleanOpt +
             '</button>';
         }
 
         quizBox.innerHTML =
-          '<div style="font-size:13.5px;color:#f8fafc;font-weight:600;margin-bottom:6px;">Câu ' + (qIndex + 1) + '/' + questions.length + ': ' + promptText + '</div>' +
+          '<div style="font-size:13.5px;color:var(--text-primary);font-weight:600;margin-bottom:6px;">Câu ' + (qIndex + 1) + '/' + questions.length + ': ' + promptText + '</div>' +
           '<div>' + optsHtml + '</div>' +
           '<div class="mini-q-feedback" style="margin-top:8px;font-size:12.5px;"></div>';
 
@@ -1975,7 +1975,7 @@
                 miniHeroSlash = 0.45;
                 miniHitTimer = 0.45;
                 if (hpLabel) hpLabel.textContent = 'HP Quái: ' + bossHp + '% | HP Bạn: ' + heroHp + '%';
-                if (fb) fb.innerHTML = '<span style="color:#34d399;font-weight:600;">[CHÍNH XÁC] Chém bay ' + dmg + '% HP Quái! ' + (q.explanation || '') + '</span>';
+                if (fb) fb.innerHTML = '<span style="color:var(--emerald-bright);font-weight:600;">[CHÍNH XÁC] Chém bay ' + dmg + '% HP Quái! ' + (q.explanation || '') + '</span>';
                 qIndex++;
                 if (typeof global.setTimeout === 'function') {
                   global.setTimeout(renderQuestion, 750);
@@ -1985,7 +1985,7 @@
               } else {
                 heroHp = Math.max(15, heroHp - 20);
                 if (hpLabel) hpLabel.textContent = 'HP Quái: ' + bossHp + '% | HP Bạn: ' + heroHp + '%';
-                if (fb) fb.innerHTML = '<span style="color:#fb7185;font-weight:600;">[SAI] Chưa chính xác! Quái phản đòn (-20% HP). Hãy thử chọn lại đáp án đúng!</span>';
+                if (fb) fb.innerHTML = '<span style="color:var(--rose-bright);font-weight:600;">[SAI] Chưa chính xác! Quái phản đòn (-20% HP). Hãy thử chọn lại đáp án đúng!</span>';
               }
             });
           })(btns[b]);

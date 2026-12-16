@@ -232,6 +232,8 @@
         search: ''
       };
       this.studyChapter = 1;
+      this.studyMode = 'key';
+      this.studyTextMode = 'key';
     }
 
     _getDefaultState() {
@@ -495,6 +497,9 @@
       if (typeof document === 'undefined') return;
       const theme = this.state.theme === 'light' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', theme);
+      if (typeof window !== 'undefined' && window.CTFLWorld3D && typeof window.CTFLWorld3D.setTheme === 'function') {
+        window.CTFLWorld3D.setTheme(theme);
+      }
       const btn = safeEl('btn-theme-toggle');
       if (btn) {
         btn.innerHTML = `<span class="util-icon" aria-hidden="true">UI</span><span class="util-label">${theme === 'light' ? 'SÁNG' : 'TỐI'}</span>`;
@@ -618,6 +623,9 @@
 
       if (active && window.CTFLWorld3D && typeof window.CTFLWorld3D.exitBattle === 'function') {
         window.CTFLWorld3D.exitBattle();
+      }
+      if (active && document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
       }
       this._updateFreeroamToggleText();
 
@@ -748,6 +756,7 @@
       const btnToggleUi = safeEl('btn-toggle-ui-panel');
       if (btnToggleUi) {
         btnToggleUi.addEventListener('click', () => {
+          if (typeof btnToggleUi.blur === 'function') btnToggleUi.blur();
           if (window.CTFLSound) window.CTFLSound.click();
           this.toggleWorld3DFreeroam();
         });
@@ -801,88 +810,35 @@
         }
       }
 
-      const btn3dSlash = safeEl('btn-3d-slash');
-      if (btn3dSlash) {
-        btn3dSlash.addEventListener('click', () => {
-          if (window.CTFLWorld3D) {
-            if (typeof window.CTFLWorld3D.setControlAction === 'function') {
-              window.CTFLWorld3D.setControlAction('slash');
-            } else if (typeof window.CTFLWorld3D.triggerLaserSlash === 'function') {
-              window.CTFLWorld3D.triggerLaserSlash();
-            }
+      const world3dHudBindings = [
+        { id: 'btn-3d-slash', action: 'slash', fallback: 'triggerLaserSlash', fallbackSfx: null },
+        { id: 'btn-3d-xslash', action: 'xslash', fallback: 'triggerCrossLaser', fallbackSfx: null },
+        { id: 'btn-3d-spinslash', action: 'spinslash', fallback: 'triggerSpinLaser', fallbackSfx: null },
+        { id: 'btn-3d-shoot', action: 'shoot', fallback: 'shoot', fallbackSfx: 'click' },
+        { id: 'btn-3d-dash', action: 'dash', fallback: 'dash', fallbackSfx: 'powerup' },
+        { id: 'btn-3d-interact', action: 'interact', fallback: 'interact', fallbackSfx: 'click' }
+      ];
+      world3dHudBindings.forEach(({ id, action, fallback, fallbackSfx }) => {
+        const btn = safeEl(id);
+        if (!btn) return;
+        btn.addEventListener('click', () => {
+          if (typeof btn.blur === 'function') btn.blur();
+          const w3d = window.CTFLWorld3D;
+          if (!w3d) return;
+          if (typeof w3d.setControlAction === 'function') {
+            w3d.setControlAction(action);
+            return;
+          }
+          if (fallbackSfx && window.CTFLSound && typeof window.CTFLSound[fallbackSfx] === 'function') {
+            window.CTFLSound[fallbackSfx]();
+          }
+          if (typeof w3d[fallback] === 'function') {
+            w3d[fallback]();
+          } else if (action === 'shoot' && typeof w3d.heroAttack === 'function') {
+            w3d.heroAttack(false);
           }
         });
-      }
-
-      const btn3dXSlash = safeEl('btn-3d-xslash');
-      if (btn3dXSlash) {
-        btn3dXSlash.addEventListener('click', () => {
-          if (window.CTFLWorld3D) {
-            if (typeof window.CTFLWorld3D.setControlAction === 'function') {
-              window.CTFLWorld3D.setControlAction('xslash');
-            } else if (typeof window.CTFLWorld3D.triggerCrossLaser === 'function') {
-              window.CTFLWorld3D.triggerCrossLaser();
-            }
-          }
-        });
-      }
-
-      const btn3dSpinSlash = safeEl('btn-3d-spinslash');
-      if (btn3dSpinSlash) {
-        btn3dSpinSlash.addEventListener('click', () => {
-          if (window.CTFLWorld3D) {
-            if (typeof window.CTFLWorld3D.setControlAction === 'function') {
-              window.CTFLWorld3D.setControlAction('spinslash');
-            } else if (typeof window.CTFLWorld3D.triggerSpinLaser === 'function') {
-              window.CTFLWorld3D.triggerSpinLaser();
-            }
-          }
-        });
-      }
-
-      const btn3dShoot = safeEl('btn-3d-shoot');
-      if (btn3dShoot) {
-        btn3dShoot.addEventListener('click', () => {
-          if (window.CTFLSound) window.CTFLSound.click();
-          if (window.CTFLWorld3D) {
-            if (typeof window.CTFLWorld3D.setControlAction === 'function') {
-              window.CTFLWorld3D.setControlAction('shoot');
-            } else if (typeof window.CTFLWorld3D.shoot === 'function') {
-              window.CTFLWorld3D.shoot();
-            } else if (typeof window.CTFLWorld3D.heroAttack === 'function') {
-              window.CTFLWorld3D.heroAttack(false);
-            }
-          }
-        });
-      }
-
-      const btn3dDash = safeEl('btn-3d-dash');
-      if (btn3dDash) {
-        btn3dDash.addEventListener('click', () => {
-          if (window.CTFLSound) window.CTFLSound.powerup();
-          if (window.CTFLWorld3D) {
-            if (typeof window.CTFLWorld3D.setControlAction === 'function') {
-              window.CTFLWorld3D.setControlAction('dash');
-            } else if (typeof window.CTFLWorld3D.dash === 'function') {
-              window.CTFLWorld3D.dash();
-            }
-          }
-        });
-      }
-
-      const btn3dInteract = safeEl('btn-3d-interact');
-      if (btn3dInteract) {
-        btn3dInteract.addEventListener('click', () => {
-          if (window.CTFLSound) window.CTFLSound.click();
-          if (window.CTFLWorld3D) {
-            if (typeof window.CTFLWorld3D.setControlAction === 'function') {
-              window.CTFLWorld3D.setControlAction('interact');
-            } else if (typeof window.CTFLWorld3D.interact === 'function') {
-              window.CTFLWorld3D.interact();
-            }
-          }
-        });
-      }
+      });
 
       // Sound Toggle
       const btnSound = safeEl('btn-sound-toggle');
@@ -1043,6 +999,8 @@
         btnOpenAiSettings.addEventListener('click', () => {
           if (window.CTFLSound) window.CTFLSound.click();
           this.switchView('ai');
+          const drawer = safeEl('ai-settings-drawer');
+          if (drawer) drawer.open = true;
         });
       }
 
@@ -1180,6 +1138,10 @@
         return;
       }
 
+      if (typeof document !== 'undefined' && document.body && document.body.classList.contains('world3d-freeroam')) {
+        return;
+      }
+
       const key = e.key.toUpperCase();
 
       if (this.currentView === 'arena' && this.arena) {
@@ -1229,20 +1191,41 @@
         });
       }
 
+      const btnKey = safeEl('btn-study-mode-key');
       const btnFull = safeEl('btn-study-mode-full');
       const btnSim = safeEl('btn-study-mode-sim');
+      const syncStudyModeButtons = () => {
+        const activeId = this.studyMode === 'sim'
+          ? 'btn-study-mode-sim'
+          : (this.studyTextMode === 'full' ? 'btn-study-mode-full' : 'btn-study-mode-key');
+        [btnKey, btnFull, btnSim].forEach((btn) => {
+          if (!btn) return;
+          const isActive = btn.id === activeId;
+          btn.classList.toggle('btn-primary', isActive);
+          btn.classList.toggle('btn-secondary', !isActive);
+        });
+      };
+
+      if (btnKey) {
+        btnKey.addEventListener('click', () => {
+          if (window.CTFLSound) window.CTFLSound.click();
+          this.studyMode = 'key';
+          this.studyTextMode = 'key';
+          const sim = safeEl('study-k3-simulator');
+          if (sim) sim.classList.add('hidden');
+          syncStudyModeButtons();
+          this.renderStudyView();
+        });
+      }
       if (btnFull) {
         btnFull.addEventListener('click', () => {
           if (window.CTFLSound) window.CTFLSound.click();
           this.studyMode = 'full';
+          this.studyTextMode = 'full';
           const sim = safeEl('study-k3-simulator');
           if (sim) sim.classList.add('hidden');
-          btnFull.classList.add('btn-primary');
-          btnFull.classList.remove('btn-secondary');
-          if (btnSim) {
-            btnSim.classList.remove('btn-primary');
-            btnSim.classList.add('btn-secondary');
-          }
+          syncStudyModeButtons();
+          this.renderStudyView();
         });
       }
       if (btnSim) {
@@ -1254,12 +1237,7 @@
             sim.classList.remove('hidden');
             this._renderK3Simulator();
           }
-          btnSim.classList.add('btn-primary');
-          btnSim.classList.remove('btn-secondary');
-          if (btnFull) {
-            btnFull.classList.remove('btn-primary');
-            btnFull.classList.add('btn-secondary');
-          }
+          syncStudyModeButtons();
         });
       }
 
@@ -1316,16 +1294,16 @@
           <p class="section-hint">Thay đổi trực tiếp khoảng giá trị [Min, Max] hoặc bộ số (O, M, P) để kiểm tra kết quả tức thì chuẩn ISTQB CTFL v4.0.1.</p>
 
           <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:1rem; margin-top:0.85rem;">
-            <div style="background:rgba(15,23,42,0.8); border:1px solid rgba(34,211,238,0.3); border-radius:10px; padding:1rem;">
-              <h4 style="color:var(--cyan-bright); margin-bottom:0.6rem;">1. Phân Tích Giá Trị Biên (BVA 2 &amp; 3 Giá Trị)</h4>
+            <div style="background:var(--bg-slate-elevated); border:1px solid var(--border-subtle); border-radius:10px; padding:1rem;">
+              <h4 style="color:var(--text-primary); margin-bottom:0.6rem;">1. Phân Tích Giá Trị Biên (BVA 2 &amp; 3 Giá Trị)</h4>
               <div style="display:flex; gap:0.65rem; align-items:center; margin-bottom:0.75rem;">
                 <label style="font-size:0.84rem;">Min: <input id="sim-bva-min" type="number" class="tactical-input" style="width:90px;" value="${minVal}" /></label>
                 <label style="font-size:0.84rem;">Max: <input id="sim-bva-max" type="number" class="tactical-input" style="width:90px;" value="${maxVal}" /></label>
               </div>
               <div style="font-size:0.86rem; line-height:1.6;">
                 <div><strong>Phân vùng hợp lệ (EP):</strong> [${minVal} .. ${maxVal}] | Không hợp lệ: &lt; ${minVal} và &gt; ${maxVal}</div>
-                <div style="color:var(--emerald-bright); margin-top:0.35rem;"><strong>BVA 2 giá trị (4 điểm):</strong> ${bva2.join(', ')}</div>
-                <div style="color:var(--amber-bright); margin-top:0.2rem;"><strong>BVA 3 giá trị (6 điểm):</strong> ${bva3.join(', ')}</div>
+                <div style="color:var(--text-primary); margin-top:0.35rem;"><strong>BVA 2 giá trị (4 điểm):</strong> ${bva2.join(', ')}</div>
+                <div style="color:var(--text-secondary); margin-top:0.2rem;"><strong>BVA 3 giá trị (6 điểm):</strong> ${bva3.join(', ')}</div>
               </div>
               <div style="margin-top:0.75rem; display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap;">
                 ${bva3.map((v) => {
@@ -1335,8 +1313,8 @@
               </div>
             </div>
 
-            <div style="background:rgba(15,23,42,0.8); border:1px solid rgba(245,158,11,0.3); border-radius:10px; padding:1rem;">
-              <h4 style="color:var(--amber-bright); margin-bottom:0.6rem;">2. Ước Lượng 3 Điểm (Three-Point / PERT)</h4>
+            <div style="background:var(--bg-slate-elevated); border:1px solid var(--border-subtle); border-radius:10px; padding:1rem;">
+              <h4 style="color:var(--text-primary); margin-bottom:0.6rem;">2. Ước Lượng 3 Điểm (Three-Point / PERT)</h4>
               <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.75rem;">
                 <label style="font-size:0.84rem;">Lạc quan (O): <input id="sim-pert-o" type="number" class="tactical-input" style="width:76px;" value="${pertO}" /></label>
                 <label style="font-size:0.84rem;">Khả dĩ (M): <input id="sim-pert-m" type="number" class="tactical-input" style="width:76px;" value="${pertM}" /></label>
@@ -1344,7 +1322,7 @@
               </div>
               <div style="font-size:0.88rem; line-height:1.65;">
                 <div>Công thức: <code>E = (O + 4M + P) / 6</code> | <code>SD = (P - O) / 6</code></div>
-                <div style="color:var(--emerald-bright); font-weight:700; margin-top:0.35rem;">Giá trị kỳ vọng E = ${pertE}</div>
+                <div style="color:var(--text-primary); font-weight:700; margin-top:0.35rem;">Giá trị kỳ vọng E = ${pertE}</div>
                 <div style="color:var(--cyan-bright); font-weight:700;">Độ lệch chuẩn SD = ${pertSD} (Khoảng tin cậy 68%: ${(Number(pertE) - Number(pertSD)).toFixed(2)} .. ${(Number(pertE) + Number(pertSD)).toFixed(2)})</div>
               </div>
             </div>
@@ -1369,6 +1347,72 @@
       bindSim('sim-pert-o', '_simPertO');
       bindSim('sim-pert-m', '_simPertM');
       bindSim('sim-pert-p', '_simPertP');
+    }
+
+    _renderKeySectionHtml(keySec, filterCards = null) {
+      if (!keySec) return '';
+      const cards = Array.isArray(filterCards) && filterCards.length > 0
+        ? filterCards
+        : (Array.isArray(keySec.cards) ? keySec.cards : []);
+
+      const oneLinerHtml = keySec.oneLiner
+        ? `<div class="key-oneliner"><strong>Chốt nhanh 1 câu:</strong> ${escapeHtml(keySec.oneLiner)}</div>`
+        : '';
+
+      const cardsHtml = cards.map((card) => {
+        const kClass = String(card.kLevel || 'K1').toLowerCase();
+        const keysHtml = Array.isArray(card.keys) && card.keys.length > 0
+          ? `<ul class="key-list">
+              ${card.keys.map((item) => `
+                <li>
+                  <span class="key-term">${escapeHtml(item.term)}:</span>
+                  <span class="key-desc">${escapeHtml(item.desc)}</span>
+                </li>
+              `).join('')}
+            </ul>`
+          : '';
+
+        const tableHtml = card.table && Array.isArray(card.table.headers) && Array.isArray(card.table.rows)
+          ? `<div class="key-table-wrap">
+              <table class="key-table">
+                <thead>
+                  <tr>${card.table.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join('')}</tr>
+                </thead>
+                <tbody>
+                  ${card.table.rows.map((row) => `
+                    <tr>${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join('')}</tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>`
+          : '';
+
+        const formulaHtml = card.formula
+          ? `<div class="key-formula-box"><strong>CÔNG THỨC &amp; QUY TẮC:</strong>\n${escapeHtml(card.formula)}</div>`
+          : '';
+
+        const trapHtml = Array.isArray(card.traps) && card.traps.length > 0
+          ? `<div class="key-trap-box">
+              ${card.traps.map((t) => `<div><span class="key-trap-badge">BẪY ĐỀ THI</span> ${escapeHtml(t)}</div>`).join('')}
+            </div>`
+          : '';
+
+        return `
+          <div class="key-fl-card">
+            <div class="key-fl-header">
+              <span class="key-fl-badge">${escapeHtml(card.fl)}</span>
+              <span class="key-k-badge ${escapeHtml(kClass)}">${escapeHtml(card.kLevel)}</span>
+              <span class="key-fl-title">${escapeHtml(card.title)}</span>
+            </div>
+            ${keysHtml}
+            ${tableHtml}
+            ${formulaHtml}
+            ${trapHtml}
+          </div>
+        `;
+      }).join('');
+
+      return `${oneLinerHtml}<div class="key-fl-grid">${cardsHtml}</div>`;
     }
 
     renderStudyView() {
@@ -1418,34 +1462,31 @@
       const overviewEl = safeEl('study-chapter-overview');
       if (overviewEl) {
         const keywordsHtml = fullChapter && fullChapter.keywords
-          ? `<div style="margin-top:0.45rem; font-size:0.82rem; color:var(--cyan-bright);"><strong>Từ khóa chuẩn ISTQB:</strong> ${escapeHtml(fullChapter.keywords)}</div>`
+          ? `<details style="margin-top:0.45rem; font-size:0.82rem; color:var(--text-secondary);"><summary style="cursor:pointer; font-weight:600;">Xem Từ khóa chuẩn ISTQB (${escapeHtml(ch.code)})</summary><div style="margin-top:0.35rem; color:var(--text-secondary); line-height:1.5;">${escapeHtml(fullChapter.keywords)}</div></details>`
           : '';
         const loHtml = fullChapter && fullChapter.learningObjectivesHtml
-          ? `<details style="margin-top:0.55rem; font-size:0.84rem; color:var(--text-secondary);"><summary style="cursor:pointer; color:var(--amber-bright); font-weight:600;">Xem Mục Tiêu Học Tập (Learning Objectives) &amp; Thời Lượng (${escapeHtml(fullChapter.durationText || '')})</summary><div class="syllabus-lo-box" style="margin-top:0.45rem;">${fullChapter.learningObjectivesHtml}</div></details>`
+          ? `<details style="margin-top:0.45rem; font-size:0.84rem; color:var(--text-secondary);"><summary style="cursor:pointer; color:var(--text-secondary); font-weight:600;">Xem Mục Tiêu Học Tập (Learning Objectives) &amp; Thời Lượng (${escapeHtml(fullChapter.durationText || '')})</summary><div class="syllabus-lo-box" style="margin-top:0.45rem;">${fullChapter.learningObjectivesHtml}</div></details>`
           : '';
 
         overviewEl.innerHTML = `
-          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem; padding:1rem 1.25rem; background:rgba(15,23,42,0.75); border:1px solid var(--border-subtle); border-radius:12px; margin:1rem 0;">
-            <div style="flex:1; min-width:260px;">
-              <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.35rem;">
-                <span class="meta-badge badge-cyan">${escapeHtml(ch.code)} • Trọng số thi: ${ch.examWeight} câu</span>
-                <span class="meta-badge badge-emerald">Tiến độ học: ${studiedCount}/${totalSectionCount} mục (${pct}%)</span>
-                ${fullChapter ? '<span class="meta-badge badge-amber">Giáo Trình HTML Full Tiếng Việt v4.0.1</span>' : ''}
-              </div>
-              <h3 style="font-size:1.15rem; font-weight:700; color:var(--text-primary); margin-bottom:0.25rem;">
-                ${escapeHtml(fullChapter ? fullChapter.title : ch.title)}
-              </h3>
-              <p style="font-size:0.88rem; color:var(--text-secondary); margin:0;">
-                ${escapeHtml(ch.summary)}
-              </p>
-              ${keywordsHtml}
-              ${loHtml}
+          <div style="flex:1; min-width:260px;">
+            <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.35rem;">
+              <span class="meta-badge">${escapeHtml(ch.code)} • ${ch.examWeight} câu thi</span>
+              <span class="meta-badge ${pct === 100 ? 'badge-emerald' : ''}">Tiến độ: ${studiedCount}/${totalSectionCount} mục (${pct}%)</span>
             </div>
-            <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
-              <button type="button" class="btn btn-primary" data-study-start-raid="${ch.id}">
-                BƯỚC 2: ĐÁNH TRÙM CHƯƠNG ${ch.id} (${escapeHtml(ch.bossName)})
-              </button>
-            </div>
+            <h3 style="font-size:1.12rem; font-weight:700; color:var(--text-primary); margin-bottom:0.25rem;">
+              ${escapeHtml(fullChapter ? fullChapter.title : ch.title)}
+            </h3>
+            <p style="font-size:0.88rem; color:var(--text-secondary); margin:0;">
+              ${escapeHtml(ch.summary)}
+            </p>
+            ${keywordsHtml}
+            ${loHtml}
+          </div>
+          <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" data-study-start-raid="${ch.id}">
+              Đánh Trùm Chương ${ch.id}
+            </button>
           </div>
         `;
 
@@ -1463,11 +1504,15 @@
         const chQuestions = this.questions.filter((q) => q.chapter === ch.id);
         const chFlashcards = this.flashcards.filter((f) => f.chapter === ch.id);
         const searchQ = (this.studySearchQuery || '').toLowerCase();
+        const keySyllabus = typeof window !== 'undefined' ? window.CTFL_SYLLABUS_KEY_VI : null;
+        const isFullMode = this.studyTextMode === 'full';
 
-        // Build unified section items from CTFL_FULL_SYLLABUS_VI + cheatSheet
+        // Build unified section items from CTFL_FULL_SYLLABUS_VI + CTFL_SYLLABUS_KEY_VI + cheatSheet
         let sectionItems = fullSections
           ? fullSections.map((fs) => {
               const cs = cheatSections.find((c) => c.section === fs.code) || {};
+              const kd = keySyllabus && typeof keySyllabus.getSection === 'function' ? keySyllabus.getSection(fs.code) : null;
+              const ks = keySyllabus && typeof keySyllabus.getSearchText === 'function' ? keySyllabus.getSearchText(fs.code) : '';
               return {
                 code: fs.code,
                 title: fs.title || cs.title || '',
@@ -1475,22 +1520,30 @@
                 rawText: fs.rawText || '',
                 subSections: Array.isArray(fs.subSections) ? fs.subSections : [],
                 points: cs.points || [],
+                keyData: kd,
+                keySearchText: ks,
                 interactiveCheck: fs.interactiveCheck || null
               };
             })
-          : cheatSections.map((cs) => ({
-              code: cs.section,
-              title: cs.title,
-              html: '',
-              rawText: (cs.points || []).join('\n'),
-              subSections: [],
-              points: cs.points || [],
-              interactiveCheck: null
-            }));
+          : cheatSections.map((cs) => {
+              const kd = keySyllabus && typeof keySyllabus.getSection === 'function' ? keySyllabus.getSection(cs.section) : null;
+              const ks = keySyllabus && typeof keySyllabus.getSearchText === 'function' ? keySyllabus.getSearchText(cs.section) : '';
+              return {
+                code: cs.section,
+                title: cs.title,
+                html: '',
+                rawText: (cs.points || []).join('\n'),
+                subSections: [],
+                points: cs.points || [],
+                keyData: kd,
+                keySearchText: ks,
+                interactiveCheck: null
+              };
+            });
 
         if (searchQ) {
           sectionItems = sectionItems.filter((item) =>
-            (item.code + ' ' + item.title + ' ' + item.rawText + ' ' + (item.points || []).join(' ')).toLowerCase().includes(searchQ)
+            (item.code + ' ' + item.title + ' ' + item.rawText + ' ' + (item.keySearchText || '') + ' ' + (item.points || []).join(' ')).toLowerCase().includes(searchQ)
           );
         }
 
@@ -1506,14 +1559,40 @@
           const matchFc = chFlashcards.find((f) => f.section && (f.section === sec.code || f.section.startsWith(sec.code) || sec.code.startsWith(f.section))) || chFlashcards[idx % Math.max(1, chFlashcards.length)];
           const matchQ = chQuestions.find((q) => q.section && (q.section === sec.code || q.section.startsWith(sec.code) || sec.code.startsWith(q.section))) || chQuestions[idx % Math.max(1, chQuestions.length)];
 
-          const fullHtmlBlock = sec.html
-            ? `<div class="syllabus-full-section">${sec.html}</div>`
-            : `<ul style="padding-left:1.2rem; display:flex; flex-direction:column; gap:0.45rem; font-size:0.92rem; color:var(--text-primary); line-height:1.55;">
-                ${(sec.points || []).map((pt) => `<li>${escapeHtml(pt)}</li>`).join('')}
-              </ul>`;
+          const fallbackPointsHtml = `<ul style="padding-left:1.2rem; display:flex; flex-direction:column; gap:0.45rem; font-size:0.92rem; color:var(--text-primary); line-height:1.55;">
+              ${(sec.points || []).map((pt) => `<li>${escapeHtml(pt)}</li>`).join('')}
+            </ul>`;
+          const keyBlockHtml = sec.keyData ? this._renderKeySectionHtml(sec.keyData) : '';
 
-          const cheatSummaryBlock = (sec.html && sec.points && sec.points.length > 0) ? `
-            <details style="margin-top:0.65rem; background:rgba(15,23,42,0.55); border:1px solid var(--border-subtle); border-radius:8px; padding:0.6rem 0.9rem;">
+          let mainBodyHtml = '';
+          let secondaryToggleHtml = '';
+
+          if (!isFullMode && keyBlockHtml) {
+            mainBodyHtml = keyBlockHtml;
+            if (sec.html) {
+              secondaryToggleHtml = `
+                <details class="study-full-toggle">
+                  <summary>Mở nguyên văn Giáo trình Full Mục ${escapeHtml(sec.code)} (đọc sâu khi cần)</summary>
+                  <div class="syllabus-full-section">${sec.html}</div>
+                </details>
+              `;
+            }
+          } else {
+            mainBodyHtml = sec.html
+              ? `<div class="syllabus-full-section">${sec.html}</div>`
+              : (keyBlockHtml || fallbackPointsHtml);
+            if (sec.html && keyBlockHtml) {
+              secondaryToggleHtml = `
+                <details class="study-full-toggle">
+                  <summary>Xem nhanh Key Thi Cử Mục ${escapeHtml(sec.code)}</summary>
+                  ${keyBlockHtml}
+                </details>
+              `;
+            }
+          }
+
+          const cheatSummaryBlock = (!keyBlockHtml && sec.html && sec.points && sec.points.length > 0) ? `
+            <details style="margin-top:0.65rem; background:var(--bg-obsidian); border:1px solid var(--border-subtle); border-radius:8px; padding:0.6rem 0.9rem;">
               <summary style="cursor:pointer; font-size:0.84rem; font-weight:700; color:var(--cyan-bright);">Tóm Tắt Trọng Tâm Thi Cử Mục ${escapeHtml(sec.code)}</summary>
               <ul style="padding-left:1.2rem; margin-top:0.45rem; display:flex; flex-direction:column; gap:0.35rem; font-size:0.88rem; color:var(--text-primary);">
                 ${sec.points.map((pt) => `<li>${escapeHtml(pt)}</li>`).join('')}
@@ -1522,15 +1601,15 @@
           ` : '';
 
           const hookHtml = matchFc ? `
-            <div style="margin-top:0.65rem; padding:0.65rem 0.9rem; background:rgba(245,158,11,0.08); border:1px dashed rgba(245,158,11,0.35); border-radius:8px; font-size:0.84rem;">
-              <strong style="color:var(--amber-bright);">Thuật ngữ &amp; Khẩu quyết nhớ nhanh (${escapeHtml(matchFc.term)}):</strong>
+            <div class="study-note-box">
+              <strong style="color:var(--text-primary);">Khẩu quyết nhớ nhanh (${escapeHtml(matchFc.term)}):</strong>
               <div style="color:var(--text-secondary); margin-top:0.2rem;">${escapeHtml(matchFc.memoryHook)}</div>
             </div>
           ` : '';
 
           const exampleHtml = matchQ ? `
-            <details style="margin-top:0.75rem; padding:0.75rem 1rem; background:rgba(6,182,212,0.06); border:1px solid var(--border-subtle); border-radius:8px;">
-              <summary style="cursor:pointer; font-size:0.82rem; font-weight:700; color:var(--cyan-bright); text-transform:uppercase;">
+            <details class="study-example-box">
+              <summary>
                 XEM VÍ DỤ BÀI TẬP MẪU &amp; LỜI GIẢI (${escapeHtml(matchQ.kLevel)})
               </summary>
               <p style="font-size:0.9rem; color:var(--text-primary); font-weight:600; margin:0.5rem 0;">
@@ -1542,40 +1621,41 @@
               <div style="font-size:0.84rem; color:var(--text-secondary); margin-bottom:0.3rem;">
                 <strong>Giải thích từng bước:</strong> ${escapeHtml(matchQ.explanation)}
               </div>
-              <div style="font-size:0.82rem; color:var(--amber-bright);">
+              <div style="font-size:0.82rem; color:var(--text-secondary);">
                 <strong>Mẹo nhớ nhanh:</strong> ${escapeHtml(matchQ.mnemonic)}
               </div>
             </details>
           ` : '';
 
           return `
-            <article class="codex-card" style="border:1px solid ${isStudied ? 'var(--emerald-bright)' : 'var(--border-subtle)'}; padding:1.25rem;">
+            <article class="codex-card" style="border:1px solid ${isStudied ? 'var(--border-emerald)' : 'var(--border-subtle)'}; padding:1.25rem;">
               <div class="q-meta-header" style="margin-bottom:0.75rem; padding-bottom:0.5rem;">
                 <div class="q-badges-left">
-                  <span class="meta-badge badge-cyan">GIÁO TRÌNH MỤC ${escapeHtml(sec.code)}</span>
-                  ${isStudied ? '<span class="meta-badge badge-emerald">ĐÃ CHINH PHỤC MỤC HỌC</span>' : '<span class="meta-badge badge-amber">CHƯA CHINH PHỤC</span>'}
+                  <span class="meta-badge">Mục ${escapeHtml(sec.code)}</span>
+                  ${isStudied ? '<span class="meta-badge badge-emerald">Đã hiểu</span>' : '<span class="meta-badge">Chưa học</span>'}
                 </div>
-                <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
-                  <button type="button" class="btn btn-sm btn-secondary" data-study-ai-sec="${escapeHtml(sec.code)}">
-                    [AI] Tạo Câu Hỏi Mới Cho Mục Này
+                <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-sm btn-ghost" data-study-ai-sec="${escapeHtml(sec.code)}">
+                    AI Soạn Bài
                   </button>
-                  <button type="button" class="btn btn-sm btn-secondary" data-study-tutor-sec="${escapeHtml(sec.code)}">
-                    Hỏi Gia Sư AI Về Mục Này
+                  <button type="button" class="btn btn-sm btn-ghost" data-study-tutor-sec="${escapeHtml(sec.code)}">
+                    Hỏi AI
                   </button>
                   <button type="button" class="btn ${isStudied ? 'btn-secondary' : 'btn-success'} btn-sm" data-mark-studied="${escapeHtml(secKey)}">
-                    ${isStudied ? 'Đã Hiểu Mục Này' : 'Đánh Dấu Đã Hiểu (+25 XP)'}
+                    ${isStudied ? '✓ Đã Hiểu' : 'Đã Hiểu (+25 XP)'}
                   </button>
                 </div>
               </div>
-              <h4 style="font-size:1.12rem; font-weight:700; margin-bottom:0.65rem; color:var(--cyan-bright);">
+              <h4 style="font-size:1.12rem; font-weight:700; margin-bottom:0.65rem; color:var(--text-primary);">
                 ${escapeHtml(sec.code)} — ${escapeHtml(sec.title)}
               </h4>
-              ${fullHtmlBlock}
+              ${mainBodyHtml}
+              ${secondaryToggleHtml}
               ${cheatSummaryBlock}
               ${hookHtml}
               ${exampleHtml}
               <div class="mini-lesson-battle-box" id="mini-battle-${escapeHtml(secKey)}" data-sec-code="${escapeHtml(sec.code)}"></div>
-              <div id="study-ai-box-${escapeHtml(sec.code.replace(/[^a-zA-Z0-9_-]/g, '_'))}" class="hidden" style="margin-top:0.75rem; padding:0.85rem 1rem; background:rgba(15,23,42,0.85); border:1px solid rgba(34,211,238,0.35); border-radius:8px; font-size:0.88rem;"></div>
+              <div id="study-ai-box-${escapeHtml(sec.code.replace(/[^a-zA-Z0-9_-]/g, '_'))}" class="hidden" style="margin-top:0.75rem; padding:0.85rem 1rem; background:var(--bg-slate-elevated); border:1px solid var(--border-cyan); border-radius:8px; font-size:0.88rem;"></div>
             </article>
           `;
         }).join('');
@@ -1618,7 +1698,7 @@
             if (!ai || !outBox) return;
 
             outBox.classList.remove('hidden');
-            outBox.innerHTML = `<span style="color:var(--cyan-bright);">[ĐANG TẢI] AI OpenRouter đang đọc Mục ${escapeHtml(secCode)} và soạn câu hỏi mới...</span>`;
+            outBox.innerHTML = `<span style="color:var(--cyan-bright);">AI đang soạn bài cho Mục ${escapeHtml(secCode)}...</span>`;
             try {
               const cfg = ai.getConfig ? ai.getConfig() : {};
               let newQs = [];
@@ -1669,7 +1749,7 @@
                 });
               });
             } catch (err) {
-              outBox.innerHTML = `<span style="color:var(--rose-bright);">[LỖI] ${escapeHtml(err.message || 'Lỗi kết nối AI. Hãy cấu hình API Key trong tab AI Soạn Đề Mới.')}</span>`;
+              outBox.innerHTML = `<span style="color:var(--rose-bright);">[LỖI] ${escapeHtml(err.message || 'Lỗi kết nối AI. Mở tab AI Soạn Bài → Cài đặt kết nối AI để kiểm tra key.')}</span>`;
             }
           });
         });
@@ -1700,7 +1780,7 @@
                 <div style="white-space:pre-wrap; color:var(--text-primary); line-height:1.55;">${escapeHtml(answerText)}</div>
               `;
             } catch (err) {
-              outBox.innerHTML = `<span style="color:var(--rose-bright);">[LỖI] ${escapeHtml(err.message || 'Chưa cấu hình API Key AI. Vào tab AI Soạn Đề Mới để thêm key OpenRouter.')}</span>`;
+              outBox.innerHTML = `<span style="color:var(--rose-bright);">[LỖI] ${escapeHtml(err.message || 'Chưa có API Key AI. Mở mục AI Soạn Bài → Cài đặt kết nối AI để thêm key.')}</span>`;
             }
           });
         });
@@ -1858,7 +1938,7 @@
       if (Array.isArray(customPool) && customPool.length > 0) {
         pool = customPool.slice();
         const ch = chapterId ? this.chapters.find((c) => c.id === Number(chapterId)) : null;
-        title = customTitle || (ch ? `[AI] Đột Kích Chương ${ch.id}: ${ch.title}` : '[AI] Đột Kích Đề Mới OpenRouter');
+        title = customTitle || (ch ? `[AI] Đột Kích Chương ${ch.id}: ${ch.title}` : '[AI] Luyện Đề Mới');
         if (ch) {
           boss = {
             icon: ch.bossIcon || 'B-00',
@@ -2358,8 +2438,28 @@
             return;
           }
           const ch = this.chapters.find((c) => c.id === q.chapter);
+          const keySyllabus = typeof window !== 'undefined' ? window.CTFL_SYLLABUS_KEY_VI : null;
           let snippet = '';
-          if (ch && Array.isArray(ch.cheatSheet) && ch.cheatSheet.length > 0) {
+
+          if (keySyllabus && typeof keySyllabus.getSection === 'function') {
+            const secStr = String(q.section || '');
+            const prefix2 = secStr.split('.').slice(0, 2).join('.');
+            const keySec = keySyllabus.getSection(secStr) || keySyllabus.getSection(prefix2) || (keySyllabus.getChapterSections(q.chapter)[0] || null);
+            if (keySec) {
+              const targetFl = `FL-${secStr}`;
+              const matchedCards = (keySec.cards || []).filter((c) => c.fl === targetFl);
+              snippet = `
+                <div style="margin-top:0.55rem;">
+                  <div style="font-weight:700; color:var(--cyan-bright); margin-bottom:0.35rem;">
+                    Key Mục ${escapeHtml(keySec.code)} — ${escapeHtml(keySec.title)}:
+                  </div>
+                  ${this._renderKeySectionHtml(keySec, matchedCards.length > 0 ? matchedCards : null)}
+                </div>
+              `;
+            }
+          }
+
+          if (!snippet && ch && Array.isArray(ch.cheatSheet) && ch.cheatSheet.length > 0) {
             const matchSec = ch.cheatSheet.find((s) => q.section && (q.section.startsWith(s.section) || s.section.startsWith(q.section))) || ch.cheatSheet[0];
             snippet = `
               <div style="margin-top:0.5rem;">
@@ -3420,10 +3520,41 @@
       const targetChapters = this.codexState.chapter === 'all'
         ? this.chapters
         : this.chapters.filter((c) => c.id === Number(this.codexState.chapter));
+      const keySyllabus = typeof window !== 'undefined' ? window.CTFL_SYLLABUS_KEY_VI : null;
 
       const cards = [];
 
       targetChapters.forEach((ch) => {
+        const keySections = keySyllabus && typeof keySyllabus.getChapterSections === 'function'
+          ? keySyllabus.getChapterSections(ch.id)
+          : [];
+
+        if (keySections.length > 0) {
+          keySections.forEach((keySec) => {
+            if (query) {
+              const hay = keySyllabus.getSearchText(keySec.code);
+              if (!hay.includes(query)) return;
+            }
+            cards.push(`
+              <article class="codex-card">
+                <div class="q-meta-header" style="margin-bottom:0.65rem; padding-bottom:0.5rem;">
+                  <div class="q-badges-left">
+                    <span class="meta-badge">Chương ${ch.id}</span>
+                    <span class="meta-badge">Mục ${escapeHtml(keySec.code)}</span>
+                    <span class="meta-badge">${(keySec.cards || []).length} Key FL</span>
+                  </div>
+                  <button type="button" class="btn btn-ghost btn-sm" data-codex-raid="${ch.id}">Đột Kích Chương ${ch.id}</button>
+                </div>
+                <h4 style="font-size:1rem; font-weight:700; margin-bottom:0.6rem; color:var(--text-primary);">
+                  ${escapeHtml(keySec.code)} — ${escapeHtml(keySec.title)}
+                </h4>
+                ${this._renderKeySectionHtml(keySec)}
+              </article>
+            `);
+          });
+          return;
+        }
+
         (ch.cheatSheet || []).forEach((sec) => {
           if (query) {
             const inTitle = (sec.title || '').toLowerCase().includes(query) || (sec.section || '').toLowerCase().includes(query);
@@ -3435,12 +3566,12 @@
             <article class="codex-card">
               <div class="q-meta-header" style="margin-bottom:0.65rem; padding-bottom:0.5rem;">
                 <div class="q-badges-left">
-                  <span class="meta-badge badge-cyan">Chương ${ch.id}</span>
-                  <span class="meta-badge badge-amber">Mục ${escapeHtml(sec.section)}</span>
+                  <span class="meta-badge">Chương ${ch.id}</span>
+                  <span class="meta-badge">Mục ${escapeHtml(sec.section)}</span>
                 </div>
                 <button type="button" class="btn btn-ghost btn-sm" data-codex-raid="${ch.id}">Đột Kích Chương ${ch.id}</button>
               </div>
-              <h4 style="font-size:1rem; font-weight:700; margin-bottom:0.6rem; color:var(--cyan-bright);">
+              <h4 style="font-size:1rem; font-weight:700; margin-bottom:0.6rem; color:var(--text-primary);">
                 ${escapeHtml(sec.title)}
               </h4>
               <ul style="padding-left:1.15rem; display:flex; flex-direction:column; gap:0.4rem; font-size:0.88rem; color:var(--text-secondary);">
@@ -3538,7 +3669,7 @@
       if (!tbody) return;
       const ai = typeof window !== 'undefined' ? window.CTFLAIProvider : null;
       const cfg = ai && typeof ai.getConfig === 'function' ? ai.getConfig() : {};
-      const providerLabel = String(cfg.provider || 'openrouter').toUpperCase();
+      const providerLabel = (cfg.provider && cfg.provider !== 'openrouter') ? String(cfg.provider).toUpperCase() : 'AI KEY';
       const list = Array.isArray(keys) ? keys : [];
 
       if (list.length === 0) {
@@ -3593,7 +3724,7 @@
         </div>
         <div style="display:flex; flex-direction:column; gap:0.65rem;">
           ${recent.map((q, idx) => `
-            <div style="padding:0.75rem 0.9rem; background:rgba(15,23,42,0.75); border:1px solid var(--border-subtle); border-radius:8px; font-size:0.86rem;">
+            <div style="padding:0.75rem 0.9rem; background:var(--bg-slate-elevated); border:1px solid var(--border-subtle); border-radius:8px; font-size:0.86rem;">
               <div style="display:flex; gap:0.4rem; margin-bottom:0.35rem;">
                 <span class="meta-badge badge-cyan">Câu ${idx + 1} • Chương ${q.chapter || 1}</span>
                 <span class="meta-badge badge-amber">${escapeHtml(q.kLevel || 'K2')}</span>
@@ -3671,7 +3802,7 @@
           const nextCfg = this._readAIFormConfig();
           ai.saveConfig(nextCfg);
           this._renderAIKeysTable(nextCfg.apiKeys);
-          this._showToast('Đã lưu cấu hình AI OpenRouter!');
+          this._showToast('Đã lưu cài đặt AI!');
         });
       }
 

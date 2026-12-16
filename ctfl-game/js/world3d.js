@@ -163,6 +163,11 @@
     pillars: [],
     starfield: null,
     arenaGridRing: null,
+    ambientLight: null,
+    dirLight: null,
+    gridHelper: null,
+    theme: 'dark',
+    _hudFlashTimers: {},
 
     // HTML Overlay for 3D Floating Vietnamese Labels & Prompts
     labelContainer: null,
@@ -261,6 +266,10 @@
         this._buildSpecialPortals3D(THREE);
         this._spawnInitialBugs3D(THREE, 8);
         this.updateChapters(this.chapters);
+        const initTheme = (typeof document !== 'undefined' && document.documentElement)
+          ? (document.documentElement.getAttribute('data-theme') || 'dark')
+          : 'dark';
+        this.setTheme(initTheme);
         this._startAnimationLoop();
       } catch (err) {
         // Fallback gracefully in headless test environments without WebGL
@@ -314,6 +323,7 @@
         if (!promptEl) {
           promptEl = document.createElement('div');
           promptEl.id = 'world3d-prompt-banner';
+          promptEl.className = 'w3d-prompt-banner';
           promptEl.style.cssText = [
             'position:fixed',
             'left:50%',
@@ -324,10 +334,6 @@
             'white-space:nowrap',
             'overflow:hidden',
             'text-overflow:ellipsis',
-            'background:rgba(6, 18, 34, 0.92)',
-            'border:1.5px solid #06b6d4',
-            'box-shadow:0 0 18px rgba(6, 182, 212, 0.45)',
-            'color:#f8fafc',
             'padding:7px 16px',
             'border-radius:8px',
             'font-weight:700',
@@ -372,11 +378,13 @@
       if (typeof THREE.AmbientLight === 'function') {
         const ambient = new THREE.AmbientLight(0x88b4ff, 0.65);
         this.scene.add(ambient);
+        this.ambientLight = ambient;
       }
       if (typeof THREE.DirectionalLight === 'function') {
         const dirLight = new THREE.DirectionalLight(0xe0f2fe, 0.95);
         dirLight.position.set(22, 40, 25);
         this.scene.add(dirLight);
+        this.dirLight = dirLight;
       }
       if (typeof THREE.PointLight === 'function') {
         this.centerLight = new THREE.PointLight(0x06b6d4, 1.6, 65);
@@ -433,6 +441,7 @@
         const grid = new THREE.GridHelper(140, 70, 0x06b6d4, 0x11284a);
         grid.position.y = 0.03;
         this.scene.add(grid);
+        this.gridHelper = grid;
       }
 
       // Concentric Cyber Arena Rings on the floor
@@ -513,7 +522,7 @@
 
         pGroup.lookAt(0, 0, 0);
         this.scene.add(pGroup);
-        this.pillars.push({ group: pGroup, holo, phase: i * 0.6 });
+        this.pillars.push({ group: pGroup, body, holo, phase: i * 0.6 });
       }
 
       // 3D Starfield & Cyber Data Particles
@@ -1128,13 +1137,8 @@
           'top:0',
           'transform:translate(-50%, -100%)',
           'width:max-content',
-          'max-width:210px',
-          'background:rgba(7, 13, 28, 0.88)',
-          `border:1.5px solid ${colorHex}`,
-          `box-shadow:0 4px 14px ${colorHex}33`,
-          'color:#f8fafc',
-          'padding:5px 10px',
-          'border-radius:8px',
+          `--w3d-accent:${colorHex}`,
+          `border-color:${colorHex}`,
           'pointer-events:auto',
           'cursor:pointer',
           'user-select:none',
@@ -1144,9 +1148,9 @@
         ].join(';');
 
         el.innerHTML = `
-          <div style="font-size:10px;font-weight:800;letter-spacing:0.8px;color:${colorHex};text-transform:uppercase;">${badge}</div>
-          <div class="w3d-label-title" style="font-size:12.5px;font-weight:700;color:#ffffff;margin-top:1px;">${title}</div>
-          <div class="w3d-label-sub" style="font-size:10.5px;color:#cbd5e1;margin-top:1px;max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${subtitle}</div>
+          <div class="w3d-label-badge" style="color:${colorHex};">${badge}</div>
+          <div class="w3d-label-title">${title}</div>
+          <div class="w3d-label-sub">${subtitle}</div>
         `;
 
         if (typeof onClick === 'function') {
@@ -1222,6 +1226,11 @@
         this.keys.right = false;
       };
       window.addEventListener('blur', clearDragAndKeys);
+      if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) clearDragAndKeys();
+        });
+      }
       window.addEventListener('pointercancel', () => {
         this.isDraggingCam = false;
       });
@@ -1250,36 +1259,47 @@
         const key = (e.key || '').toLowerCase();
 
         if (code === 'KeyW' || code === 'ArrowUp' || key === 'w') {
+          if (code === 'ArrowUp' && typeof e.preventDefault === 'function') e.preventDefault();
           this.keys.up = true;
           this.moveTarget = null;
         } else if (code === 'KeyS' || code === 'ArrowDown' || key === 's') {
+          if (code === 'ArrowDown' && typeof e.preventDefault === 'function') e.preventDefault();
           this.keys.down = true;
           this.moveTarget = null;
         } else if (code === 'KeyA' || code === 'ArrowLeft' || key === 'a') {
+          if (code === 'ArrowLeft' && typeof e.preventDefault === 'function') e.preventDefault();
           this.keys.left = true;
           this.moveTarget = null;
         } else if (code === 'KeyD' || code === 'ArrowRight' || key === 'd') {
+          if (code === 'ArrowRight' && typeof e.preventDefault === 'function') e.preventDefault();
           this.keys.right = true;
           this.moveTarget = null;
         } else if (isFreeroam && this.mode === 'freeroam') {
-          if (code === 'Space') {
-            if (tag !== 'button') {
-              e.preventDefault();
+          if (code === 'Space' || e.key === ' ') {
+            if (typeof e.preventDefault === 'function') e.preventDefault();
+            if (typeof document !== 'undefined' && document.activeElement && typeof document.activeElement.blur === 'function') {
+              document.activeElement.blur();
+            }
+            if (!e.repeat) {
               this.triggerDash();
             }
-          } else if (code === 'Digit1' || code === 'KeyJ' || key === '1' || key === 'j') {
-            e.preventDefault();
+          } else if (code === 'Digit1' || code === 'Numpad1' || code === 'KeyJ' || key === '1' || key === 'j') {
+            if (typeof e.preventDefault === 'function') e.preventDefault();
             this.triggerLaserSlash();
-          } else if (code === 'Digit2' || code === 'KeyK' || key === '2' || key === 'k') {
-            e.preventDefault();
+          } else if (code === 'Digit2' || code === 'Numpad2' || code === 'KeyK' || key === '2' || key === 'k') {
+            if (typeof e.preventDefault === 'function') e.preventDefault();
             this.triggerCrossLaser();
-          } else if (code === 'Digit3' || code === 'KeyL' || key === '3' || key === 'l') {
-            e.preventDefault();
+          } else if (code === 'Digit3' || code === 'Numpad3' || code === 'KeyL' || key === '3' || key === 'l') {
+            if (typeof e.preventDefault === 'function') e.preventDefault();
             this.triggerSpinLaser();
           } else if (code === 'KeyF' || key === 'f') {
+            if (typeof e.preventDefault === 'function') e.preventDefault();
             this.triggerShoot();
           } else if (code === 'KeyE' || key === 'e') {
-            this.triggerInteract();
+            if (typeof e.preventDefault === 'function') e.preventDefault();
+            if (!e.repeat) {
+              this.triggerInteract();
+            }
           }
         }
       });
@@ -1438,9 +1458,66 @@
     },
 
     /**
+     * Pulse visual active feedback on the matching #world3d-hud button
+     */
+    _flashHudButton(btnId, durationMs = 180) {
+      if (typeof document === 'undefined' || !btnId) return;
+      const btn = document.getElementById(btnId);
+      if (!btn || !btn.classList) return;
+      if (!this._hudFlashTimers) this._hudFlashTimers = {};
+      if (this._hudFlashTimers[btnId]) {
+        clearTimeout(this._hudFlashTimers[btnId]);
+      }
+      btn.classList.remove('is-triggered');
+      btn.classList.add('is-triggered');
+      this._hudFlashTimers[btnId] = setTimeout(() => {
+        btn.classList.remove('is-triggered');
+        delete this._hudFlashTimers[btnId];
+      }, durationMs);
+    },
+
+    /**
+     * Theme-aware VFX color palette so lasers/bolts/shockwaves contrast clearly on Light & Dark arenas
+     */
+    _getVfxPalette() {
+      if (this.theme === 'light') {
+        return {
+          slash: [0x0284c7, 0x059669, 0xd97706],
+          xPrimary: 0x0284c7,
+          xSecondary: 0xe11d48,
+          spinA: 0x0284c7,
+          spinB: 0x7c3aed,
+          dashRing: 0x0284c7,
+          dashBurst: 0x0369a1,
+          shootBolt: 0x0284c7,
+          shootCore: 0x0f172a,
+          core: 0x0f172a,
+          swordIdle: 0x0284c7
+        };
+      }
+      return {
+        slash: [0x00f5d4, 0x10b981, 0xfbbf24],
+        xPrimary: 0x00f5d4,
+        xSecondary: 0xff2a85,
+        spinA: 0x00f5d4,
+        spinB: 0xa855f7,
+        dashRing: 0x00f5d4,
+        dashBurst: 0x06b6d4,
+        shootBolt: 0x00f5d4,
+        shootCore: 0xffffff,
+        core: 0xffffff,
+        swordIdle: 0x00f5d4
+      };
+    },
+
+    /**
      * Public API for On-Screen D-Pad / Action Buttons (`up`, `down`, `left`, `right`, `slash`, `xslash`, `spinslash`, `dash`, `shoot`, `interact`)
      */
     setControlAction(action, active = true) {
+      if (typeof document !== 'undefined' && document.body &&
+          document.body.classList.contains('world3d-freeroam') && this.mode !== 'freeroam') {
+        this.mode = 'freeroam';
+      }
       if (action === 'up' || action === 'down' || action === 'left' || action === 'right') {
         this.keys[action] = Boolean(active);
         if (active) this.moveTarget = null;
@@ -1482,6 +1559,7 @@
     _spawnLaserWave3D(THREE, { angleY, colorHex, secondaryHex = 0xffffff, style = 'crescent', tiltZ = 0, speed = 36, life = 0.62, hitRadius = 3.2, piercing = true, xpReward = 20 }) {
       if (!THREE || !this.scene) return;
 
+      const vfx = this._getVfxPalette();
       const waveGroup = new THREE.Group();
       const dirX = Math.sin(angleY);
       const dirZ = Math.cos(angleY);
@@ -1495,7 +1573,7 @@
         const coreGeo = new THREE.BoxGeometry(4.1, 0.09, 0.22);
         const matA = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.95 });
         const matB = new THREE.MeshBasicMaterial({ color: secondaryHex, transparent: true, opacity: 0.95 });
-        const matCore = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.98 });
+        const matCore = new THREE.MeshBasicMaterial({ color: vfx.core, transparent: true, opacity: 0.98 });
 
         const blade1 = new THREE.Mesh(barGeo, matA);
         blade1.rotation.z = Math.PI * 0.24;
@@ -1523,7 +1601,7 @@
         arcHolder.add(arcMesh);
 
         const innerGeo = new THREE.TorusGeometry(2.2, 0.07, 8, 24, Math.PI * 0.86);
-        const innerMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.98 });
+        const innerMat = new THREE.MeshBasicMaterial({ color: vfx.core, transparent: true, opacity: 0.98 });
         const innerMesh = new THREE.Mesh(innerGeo, innerMat);
         innerMesh.rotation.x = Math.PI / 2;
         innerMesh.rotation.z = -Math.PI * 0.43;
@@ -1554,8 +1632,9 @@
      * Skill 1 [1 / J]: 3-Step Combo Crescent Laser Sword Slash (Chém Kiếm Laze)
      */
     triggerLaserSlash(targetBug = null) {
+      this._flashHudButton('btn-3d-slash', 180);
       if (this.slashCooldown > 0) return;
-      this.slashCooldown = 0.24;
+      this.slashCooldown = 0.18;
 
       this.slashComboStep = (this.slashComboStep % 3) + 1;
       this.slashComboResetTimer = 2.2;
@@ -1574,9 +1653,9 @@
         this.heroRotY = Math.atan2(chosenBug.x - this.heroPos.x, chosenBug.z - this.heroPos.z);
       }
 
-      const palette = [0x00f5d4, 0x10b981, 0xfbbf24];
+      const vfx = this._getVfxPalette();
       const tilts = [0.22, -0.26, 0];
-      const slashColor = palette[(step - 1) % palette.length];
+      const slashColor = vfx.slash[(step - 1) % vfx.slash.length];
       const tiltZ = tilts[(step - 1) % tilts.length];
 
       this.heroSlashAnim = {
@@ -1626,8 +1705,9 @@
      * Skill 2 [2 / K]: Twin Cross-Laser Wave (Chém X-Laze Xuyên Phá)
      */
     triggerCrossLaser() {
+      this._flashHudButton('btn-3d-xslash', 260);
       if (this.xSlashCooldown > 0) return;
-      this.xSlashCooldown = 0.9;
+      this.xSlashCooldown = 0.55;
 
       if (window.CTFLSound) {
         if (typeof window.CTFLSound.crossLaser === 'function') {
@@ -1642,12 +1722,13 @@
         this.heroRotY = Math.atan2(chosenBug.x - this.heroPos.x, chosenBug.z - this.heroPos.z);
       }
 
+      const vfx = this._getVfxPalette();
       this.heroSlashAnim = {
         type: 'xslash',
         step: 3,
         timer: 0.44,
         duration: 0.44,
-        colorHex: 0xff2a85
+        colorHex: vfx.xSecondary
       };
       this.shakeIntensity = Math.max(this.shakeIntensity, 0.38);
 
@@ -1655,12 +1736,12 @@
       const dirZ = Math.cos(this.heroRotY);
       const THREE = window.THREE;
       if (THREE && this.scene) {
-        this._spawnShockwave3D(THREE, this.heroPos.x + dirX * 1.8, 0.25, this.heroPos.z + dirZ * 1.8, 0xff2a85, 5.4);
-        this._spawnExplosion3D(THREE, this.heroPos.x + dirX * 1.8, 1.5, this.heroPos.z + dirZ * 1.8, 0x00f5d4, 18);
+        this._spawnShockwave3D(THREE, this.heroPos.x + dirX * 1.8, 0.25, this.heroPos.z + dirZ * 1.8, vfx.xSecondary, 5.4);
+        this._spawnExplosion3D(THREE, this.heroPos.x + dirX * 1.8, 1.5, this.heroPos.z + dirZ * 1.8, vfx.xPrimary, 18);
         this._spawnLaserWave3D(THREE, {
           angleY: this.heroRotY,
-          colorHex: 0x00f5d4,
-          secondaryHex: 0xff2a85,
+          colorHex: vfx.xPrimary,
+          secondaryHex: vfx.xSecondary,
           style: 'xslash',
           speed: 44,
           life: 0.75,
@@ -1676,8 +1757,9 @@
      * Skill 3 [3 / L]: 360° Whirlwind Laser Storm (Xoáy Kiếm Laze 360°)
      */
     triggerSpinLaser() {
+      this._flashHudButton('btn-3d-spinslash', 320);
       if (this.spinSlashCooldown > 0) return;
-      this.spinSlashCooldown = 1.45;
+      this.spinSlashCooldown = 0.9;
 
       if (window.CTFLSound) {
         if (typeof window.CTFLSound.spinLaser === 'function') {
@@ -1687,12 +1769,13 @@
         }
       }
 
+      const vfx = this._getVfxPalette();
       this.heroSlashAnim = {
         type: 'spinslash',
         step: 3,
         timer: 0.56,
         duration: 0.56,
-        colorHex: 0x00f5d4
+        colorHex: vfx.spinA
       };
       this.shakeIntensity = Math.max(this.shakeIntensity, 0.46);
 
@@ -1707,16 +1790,16 @@
 
       const THREE = window.THREE;
       if (THREE && this.scene) {
-        this._spawnShockwave3D(THREE, this.heroPos.x, 0.35, this.heroPos.z, 0x00f5d4, 8.2);
-        this._spawnShockwave3D(THREE, this.heroPos.x, 1.35, this.heroPos.z, 0xa855f7, 7.2);
-        this._spawnExplosion3D(THREE, this.heroPos.x, 1.6, this.heroPos.z, 0x00f5d4, 28);
+        this._spawnShockwave3D(THREE, this.heroPos.x, 0.35, this.heroPos.z, vfx.spinA, 8.2);
+        this._spawnShockwave3D(THREE, this.heroPos.x, 1.35, this.heroPos.z, vfx.spinB, 7.2);
+        this._spawnExplosion3D(THREE, this.heroPos.x, 1.6, this.heroPos.z, vfx.spinA, 28);
 
         // Fire 6 radial Crescent Laser Blades outward in 360 degrees
         for (let i = 0; i < 6; i++) {
           const radialAngle = this.heroRotY + (i / 6) * Math.PI * 2;
           this._spawnLaserWave3D(THREE, {
             angleY: radialAngle,
-            colorHex: i % 2 === 0 ? 0x00f5d4 : 0xa855f7,
+            colorHex: i % 2 === 0 ? vfx.spinA : vfx.spinB,
             style: 'crescent',
             tiltZ: 0,
             speed: 32,
@@ -1734,18 +1817,20 @@
      * Perform 3D Cyber-Dash / Jump with 3D Cyan Energy Burst
      */
     triggerDash() {
+      this._flashHudButton('btn-3d-dash', 240);
       if (this.dashCooldown > 0) return;
-      this.dashCooldown = 1.1;
+      this.dashCooldown = 0.65;
       this.dashActiveTimer = 0.28;
 
       if (window.CTFLSound && typeof window.CTFLSound.powerup === 'function') {
         window.CTFLSound.powerup();
       }
 
+      const vfx = this._getVfxPalette();
       const THREE = window.THREE;
       if (THREE && this.scene) {
-        this._spawnShockwave3D(THREE, this.heroPos.x, 0.25, this.heroPos.z, 0x00f5d4, 4.5);
-        this._spawnExplosion3D(THREE, this.heroPos.x, 1.2, this.heroPos.z, 0x06b6d4, 22);
+        this._spawnShockwave3D(THREE, this.heroPos.x, 0.25, this.heroPos.z, vfx.dashRing, 4.5);
+        this._spawnExplosion3D(THREE, this.heroPos.x, 1.2, this.heroPos.z, vfx.dashBurst, 22);
       }
 
       // Smash any bug monster within close dash range
@@ -1762,8 +1847,9 @@
      * Fire a 3D Laser Projectile from the Hero's Bug Blaster (auto-aims at nearest bug if none specified)
      */
     triggerShoot(targetBug = null) {
+      this._flashHudButton('btn-3d-shoot', 160);
       if (this.shootCooldown > 0) return;
-      this.shootCooldown = 0.18;
+      this.shootCooldown = 0.14;
 
       if (window.CTFLSound && typeof window.CTFLSound.click === 'function') {
         window.CTFLSound.click();
@@ -1790,20 +1876,31 @@
         this.heroRotY = Math.atan2(chosenBug.x - this.heroPos.x, chosenBug.z - this.heroPos.z);
       }
 
+      const vfx = this._getVfxPalette();
       const dirX = Math.sin(this.heroRotY);
       const dirZ = Math.cos(this.heroRotY);
 
-      const laserGeo = new THREE.SphereGeometry(0.28, 10, 10);
-      const laserMat = new THREE.MeshBasicMaterial({ color: 0x00f5d4 });
-      const laserMesh = new THREE.Mesh(laserGeo, laserMat);
+      const boltGroup = new THREE.Group();
+      const beamGeo = new THREE.CylinderGeometry(0.16, 0.16, 2.2, 8);
+      const beamMat = new THREE.MeshBasicMaterial({ color: vfx.shootBolt });
+      const beamMesh = new THREE.Mesh(beamGeo, beamMat);
+      beamMesh.rotation.x = Math.PI / 2;
+      boltGroup.add(beamMesh);
 
-      const startX = this.heroPos.x + dirX * 1.2;
-      const startZ = this.heroPos.z + dirZ * 1.2;
-      laserMesh.position.set(startX, 1.65, startZ);
-      this.scene.add(laserMesh);
+      const coreGeo = new THREE.SphereGeometry(0.28, 10, 10);
+      const coreMat = new THREE.MeshBasicMaterial({ color: vfx.shootCore });
+      const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+      boltGroup.add(coreMesh);
+
+      const startX = this.heroPos.x + dirX * 1.25;
+      const startZ = this.heroPos.z + dirZ * 1.25;
+      boltGroup.position.set(startX, 1.65, startZ);
+      boltGroup.rotation.y = this.heroRotY;
+      this.scene.add(boltGroup);
+      this._spawnShockwave3D(THREE, startX, 1.5, startZ, vfx.shootBolt, 1.9);
 
       this.projectiles.push({
-        mesh: laserMesh,
+        mesh: boltGroup,
         x: startX,
         y: 1.65,
         z: startZ,
@@ -1815,15 +1912,16 @@
     },
 
     /**
-     * Trigger interaction with the nearest 3D Boss or Portal (or default to Chapter 1 Boss if none nearby)
+     * Trigger interaction with the nearest 3D Boss or Portal (or closest station if none within prompt range)
      */
     triggerInteract() {
+      this._flashHudButton('btn-3d-interact', 220);
       if (this.activePromptTarget) {
         this._invokePortalCallback(this.activePromptTarget.type, this.activePromptTarget.id);
         return;
       }
 
-      // Find closest boss station
+      // Find closest boss station or special portal
       let closest = null;
       let minDist = Infinity;
       this.bossNodes.forEach((b) => {
@@ -1831,6 +1929,13 @@
         if (d < minDist) {
           minDist = d;
           closest = { type: 'chapter', id: b.config.id };
+        }
+      });
+      this.portalNodes.forEach((p) => {
+        const d = Math.hypot(p.x - this.heroPos.x, p.z - this.heroPos.z);
+        if (d < minDist) {
+          minDist = d;
+          closest = { type: p.config.type, id: null };
         }
       });
 
@@ -2154,7 +2259,7 @@
 
         if (moveX !== 0 || moveZ !== 0) {
           isMoving = true;
-          const inputAngle = Math.atan2(moveX, moveZ) + this.camYaw;
+          const inputAngle = Math.atan2(moveX, moveZ) - this.camYaw;
           this.heroRotY = inputAngle;
           this.heroPos.x += Math.sin(inputAngle) * baseSpeed * dt;
           this.heroPos.z += Math.cos(inputAngle) * baseSpeed * dt;
@@ -2177,6 +2282,10 @@
               this._invokePortalCallback(pending.type, pending.chapterId);
             }
           }
+        } else if (this.dashActiveTimer > 0) {
+          isMoving = true;
+          this.heroPos.x += Math.sin(this.heroRotY) * baseSpeed * dt;
+          this.heroPos.z += Math.cos(this.heroRotY) * baseSpeed * dt;
         }
 
         // Clamp hero inside Cyber Arena boundary
@@ -2257,7 +2366,7 @@
             parts.bladeGroup.scale.set(1, 1, 1);
           }
           if (parts.swordMat && parts.swordMat.color) {
-            parts.swordMat.color.setHex(0x00f5d4);
+            parts.swordMat.color.setHex(this._getVfxPalette().swordIdle);
           }
         }
       }
@@ -2334,7 +2443,7 @@
         if (hit || p.life <= 0) {
           if (this.scene) this.scene.remove(p.mesh);
           if (hit && THREE && this.scene) {
-            this._spawnExplosion3D(THREE, p.x, p.y, p.z, 0x00f5d4, 12);
+            this._spawnExplosion3D(THREE, p.x, p.y, p.z, this._getVfxPalette().shootBolt, 12);
           }
           this.projectiles.splice(i, 1);
         }
@@ -2623,6 +2732,105 @@
         this.camera.updateProjectionMatrix();
       }
       this.renderer.setSize(w, h);
+    },
+
+    /**
+     * Synchronize Three.js 3D scene sky, fog, lights, floor, grid & pillars with Dark / Light UI theme
+     */
+    setTheme(theme) {
+      this.theme = theme === 'light' ? 'light' : 'dark';
+      if (!this.scene || typeof window === 'undefined' || !window.THREE) return;
+      const THREE = window.THREE;
+      const isLight = this.theme === 'light';
+
+      try {
+        if (this.scene.background && typeof this.scene.background.setHex === 'function') {
+          this.scene.background.setHex(isLight ? 0xdbe5f1 : 0x050914);
+        } else if (typeof THREE.Color === 'function') {
+          this.scene.background = new THREE.Color(isLight ? 0xdbe5f1 : 0x050914);
+        }
+
+        if (this.scene.fog) {
+          if (this.scene.fog.color && typeof this.scene.fog.color.setHex === 'function') {
+            this.scene.fog.color.setHex(isLight ? 0xdbe5f1 : 0x050914);
+          }
+          this.scene.fog.density = isLight ? 0.0082 : 0.0115;
+        }
+
+        if (this.ambientLight) {
+          if (this.ambientLight.color && typeof this.ambientLight.color.setHex === 'function') {
+            this.ambientLight.color.setHex(isLight ? 0xf8fafc : 0x88b4ff);
+          }
+          this.ambientLight.intensity = isLight ? 1.2 : 0.65;
+        }
+
+        if (this.dirLight) {
+          if (this.dirLight.color && typeof this.dirLight.color.setHex === 'function') {
+            this.dirLight.color.setHex(isLight ? 0xfffbeb : 0xe0f2fe);
+          }
+          this.dirLight.intensity = isLight ? 1.15 : 0.95;
+        }
+
+        if (this.centerLight) {
+          if (this.centerLight.color && typeof this.centerLight.color.setHex === 'function') {
+            this.centerLight.color.setHex(isLight ? 0x38bdf8 : 0x06b6d4);
+          }
+          this.centerLight.intensity = isLight ? 0.75 : 1.6;
+        }
+
+        if (this.accentLightLeft) this.accentLightLeft.intensity = isLight ? 0.55 : 1.2;
+        if (this.accentLightRight) this.accentLightRight.intensity = isLight ? 0.55 : 1.2;
+
+        if (this.floorPlane && this.floorPlane.material) {
+          if (this.floorPlane.material.color && typeof this.floorPlane.material.color.setHex === 'function') {
+            this.floorPlane.material.color.setHex(isLight ? 0xcad6e5 : 0x070e1e);
+          }
+          this.floorPlane.material.roughness = isLight ? 0.85 : 0.75;
+          this.floorPlane.material.metalness = isLight ? 0.12 : 0.35;
+        }
+
+        if (typeof THREE.GridHelper === 'function') {
+          if (this.gridHelper && typeof this.scene.remove === 'function') {
+            this.scene.remove(this.gridHelper);
+            if (this.gridHelper.geometry && typeof this.gridHelper.geometry.dispose === 'function') {
+              this.gridHelper.geometry.dispose();
+            }
+            if (this.gridHelper.material && typeof this.gridHelper.material.dispose === 'function') {
+              this.gridHelper.material.dispose();
+            }
+          }
+          const newGrid = new THREE.GridHelper(140, 70, isLight ? 0x0284c7 : 0x06b6d4, isLight ? 0xa3b6cc : 0x11284a);
+          newGrid.position.y = 0.03;
+          this.scene.add(newGrid);
+          this.gridHelper = newGrid;
+        }
+
+        if (Array.isArray(this.pillars)) {
+          this.pillars.forEach((p, idx) => {
+            if (p && p.body && p.body.material) {
+              if (p.body.material.color && typeof p.body.material.color.setHex === 'function') {
+                p.body.material.color.setHex(isLight ? 0xe2e8f0 : 0x0f172a);
+              }
+              if (p.body.material.emissive && typeof p.body.material.emissive.setHex === 'function') {
+                p.body.material.emissive.setHex(isLight ? 0x000000 : (idx % 2 === 0 ? 0x083344 : 0x1e1b4b));
+              }
+              p.body.material.metalness = isLight ? 0.25 : 0.7;
+            }
+          });
+        }
+
+        if (Array.isArray(this.arenaFloorRings)) {
+          this.arenaFloorRings.forEach((ringMesh, idx) => {
+            if (ringMesh && ringMesh.material) {
+              ringMesh.material.opacity = isLight ? (idx === 2 ? 0.72 : 0.48) : (idx === 2 ? 0.65 : 0.4);
+            }
+          });
+        }
+
+        if (this.starfield && this.starfield.material) {
+          this.starfield.material.opacity = isLight ? 0.22 : 0.85;
+        }
+      } catch (_) {}
     }
   };
 

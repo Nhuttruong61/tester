@@ -76,6 +76,7 @@ const jsFiles = [
   'js/data-chap123.js',
   'js/data-chap456.js',
   'js/syllabus-full-vi.js',
+  'js/syllabus-key-vi.js',
   'js/ai-provider.js',
   'js/world3d.js',
   'js/battle-stage.js',
@@ -699,6 +700,7 @@ domWindow.self = domWindow;
 vm.createContext(domWindow);
 
 const syllabusViPath = path.join(ROOT_DIR, 'js/syllabus-full-vi.js');
+const syllabusKeyViPath = path.join(ROOT_DIR, 'js/syllabus-key-vi.js');
 const aiProviderPath = path.join(ROOT_DIR, 'js/ai-provider.js');
 const world3dPath = path.join(ROOT_DIR, 'js/world3d.js');
 const battleStagePath = path.join(ROOT_DIR, 'js/battle-stage.js');
@@ -707,6 +709,7 @@ try {
   vm.runInContext(fs.readFileSync(chap123Path, 'utf8'), domWindow, { filename: 'data-chap123.js' });
   vm.runInContext(fs.readFileSync(chap456Path, 'utf8'), domWindow, { filename: 'data-chap456.js' });
   vm.runInContext(fs.readFileSync(syllabusViPath, 'utf8'), domWindow, { filename: 'syllabus-full-vi.js' });
+  vm.runInContext(fs.readFileSync(syllabusKeyViPath, 'utf8'), domWindow, { filename: 'syllabus-key-vi.js' });
   vm.runInContext(fs.readFileSync(aiProviderPath, 'utf8'), domWindow, { filename: 'ai-provider.js' });
   vm.runInContext(fs.readFileSync(world3dPath, 'utf8'), domWindow, { filename: 'world3d.js' });
   vm.runInContext(fs.readFileSync(battleStagePath, 'utf8'), domWindow, { filename: 'battle-stage.js' });
@@ -734,6 +737,45 @@ try {
     assertCheck(hasSylApi, 'window.CTFL_FULL_SYLLABUS_VI exposes getChapter, getSection, search');
     const sec11 = syl.getSection(1, '1.1');
     assertCheck(Boolean(sec11 && sec11.html && sec11.rawText), 'CTFL_FULL_SYLLABUS_VI.getSection(1, "1.1") returns Vietnamese HTML & rawText');
+  }
+
+  const sylKey = domWindow.CTFL_SYLLABUS_KEY_VI;
+  assertCheck(Boolean(sylKey && sylKey.sections), 'window.CTFL_SYLLABUS_KEY_VI is defined');
+  if (syl && sylKey) {
+    const hasKeyApi = typeof sylKey.getSection === 'function'
+      && typeof sylKey.getChapterSections === 'function'
+      && typeof sylKey.getAllFlCodes === 'function'
+      && typeof sylKey.getSearchText === 'function';
+    assertCheck(hasKeyApi, 'window.CTFL_SYLLABUS_KEY_VI exposes getSection, getChapterSections, getAllFlCodes, getSearchText');
+
+    const fullSectionCodes = [];
+    const expectedFlCodes = new Set();
+    syl.chapters.forEach(c => {
+      const re = /<code>(FL-\d+\.\d+\.\d+)\s*\((K\d)\)<\/code>/g;
+      let m;
+      while ((m = re.exec(c.learningObjectivesHtml || '')) !== null) {
+        expectedFlCodes.add(m[1]);
+      }
+      (c.sections || []).forEach(s => fullSectionCodes.push(s.code));
+    });
+
+    const missingSecs = fullSectionCodes.filter(code => !sylKey.getSection(code));
+    assertCheck(missingSecs.length === 0, `CTFL_SYLLABUS_KEY_VI covers all ${fullSectionCodes.length} syllabus sections`, `Missing sections: ${missingSecs.join(', ')}`);
+
+    const keyFlCodes = new Set(sylKey.getAllFlCodes());
+    const missingFls = [...expectedFlCodes].filter(fl => !keyFlCodes.has(fl));
+    assertCheck(missingFls.length === 0 && expectedFlCodes.size === 64, `CTFL_SYLLABUS_KEY_VI covers all 64/64 Learning Objectives (FL-1.1.1..FL-6.2.1)`, `Missing: ${missingFls.join(', ')}`);
+
+    const invalidCards = [];
+    Object.keys(sylKey.sections).forEach(code => {
+      const sec = sylKey.sections[code];
+      (sec.cards || []).forEach(card => {
+        if (!card.fl || !['K1', 'K2', 'K3'].includes(card.kLevel) || !card.title || !Array.isArray(card.keys) || card.keys.length === 0) {
+          invalidCards.push(`${code}:${card.fl || 'unknown'}`);
+        }
+      });
+    });
+    assertCheck(invalidCards.length === 0, 'All Key FL cards satisfy schema (fl, kLevel, title, keys[])', `Invalid: ${invalidCards.join(', ')}`);
   }
 
   const ai = domWindow.CTFLAIProvider;
@@ -804,6 +846,63 @@ try {
     Boolean(w3d && typeof w3d.triggerLaserSlash === 'function' && typeof w3d.triggerCrossLaser === 'function' && typeof w3d.triggerSpinLaser === 'function'),
     'window.CTFLWorld3D exposes 3 outer-world Laser Slash skills (triggerLaserSlash, triggerCrossLaser, triggerSpinLaser)'
   );
+  let themeSwitchOk = Boolean(w3d && typeof w3d.setTheme === 'function');
+  if (themeSwitchOk) {
+    w3d.setTheme('light');
+    themeSwitchOk = w3d.theme === 'light';
+    w3d.setTheme('dark');
+    themeSwitchOk = themeSwitchOk && w3d.theme === 'dark';
+  }
+  assertCheck(themeSwitchOk, 'window.CTFLWorld3D.setTheme switches cleanly between light and dark themes');
+
+  // 3D control & physics regressions: standing dash forward, camera-relative WASD, and no 2D key hijack in freeroam
+  let standingDashOk = false;
+  let cameraRelativeWasdOk = false;
+  if (w3d && typeof w3d.triggerDash === 'function' && typeof w3d._updateHeroPhysics === 'function') {
+    const prevHero = w3d.hero;
+    w3d.hero = { position: { set() {} }, rotation: { y: 0 } };
+    w3d.mode = 'freeroam';
+    w3d.moveTarget = null;
+    w3d.keys = { up: false, down: false, left: false, right: false };
+    w3d.dashCooldown = 0;
+    w3d.dashActiveTimer = 0;
+    w3d.heroPos = { x: 0, y: 0, z: 0 };
+    w3d.heroRotY = 0; // +Z facing
+    w3d.triggerDash();
+    w3d._updateHeroPhysics(0.1, 1);
+    standingDashOk = w3d.heroPos.z > 2;
+
+    w3d.dashCooldown = 0;
+    w3d.dashActiveTimer = 0;
+    w3d.heroPos = { x: 0, y: 0, z: 0 };
+    w3d.camYaw = Math.PI / 2; // camera forward = (+sin(camYaw), -cos(camYaw)) = (+1, 0)
+    w3d.keys.up = true;
+    w3d._updateHeroPhysics(0.1, 1);
+    cameraRelativeWasdOk = w3d.heroPos.x > 1 && Math.abs(w3d.heroPos.z) < 0.01;
+
+    w3d.keys = { up: false, down: false, left: false, right: false };
+    w3d.camYaw = 0;
+    w3d.heroPos = { x: 0, y: 0, z: 8 };
+    w3d.heroRotY = Math.PI;
+    w3d.dashActiveTimer = 0;
+    w3d.hero = prevHero;
+  }
+  assertCheck(standingDashOk, 'CTFLWorld3D.triggerDash propels heroPos forward when standing still');
+  assertCheck(cameraRelativeWasdOk, 'CTFLWorld3D._updateHeroPhysics moves camera-forward (+X when camYaw=PI/2 & W held)');
+
+  let freeroamKeyIsolationOk = false;
+  const appInst = domWindow.CTFLApp;
+  if (appInst && typeof appInst.switchView === 'function' && typeof appInst._handleKeyDown === 'function') {
+    appInst.switchView('flashcards');
+    appInst.fcState.flipped = false;
+    domDocument.body.classList.add('world3d-freeroam');
+    appInst._handleKeyDown({ key: ' ', target: createMockElement('', 'BUTTON'), preventDefault() {} });
+    appInst._handleKeyDown({ key: 'f', target: createMockElement('', 'BUTTON'), preventDefault() {} });
+    freeroamKeyIsolationOk = appInst.fcState.flipped === false;
+    domDocument.body.classList.remove('world3d-freeroam');
+    appInst.switchView('campaign');
+  }
+  assertCheck(freeroamKeyIsolationOk, 'CTFLApp._handleKeyDown does not hijack Space/F for hidden 2D views during world3d-freeroam');
 
   const hasRightClickLock = /contextmenu/.test(appJsContent) && /contextmenu/.test(world3dText) && /contextmenu/.test(stageJsText);
   assertCheck(hasRightClickLock, 'Right-click contextmenu lock is enforced across app.js, world3d.js, and battle-stage.js');
@@ -834,7 +933,7 @@ try {
   if (startAiExamBtn) startAiExamBtn.click();
   const dynK3Btn = mockElements.get('btn-dynamic-k3-now');
   if (dynK3Btn) dynK3Btn.click();
-  ['btn-stage-slash', 'btn-stage-shoot', 'btn-stage-shield', 'btn-stage-ult', 'btn-3d-slash', 'btn-3d-xslash', 'btn-3d-spinslash', 'btn-study-mode-sim', 'btn-study-mode-full'].forEach(id => {
+  ['btn-stage-slash', 'btn-stage-shoot', 'btn-stage-shield', 'btn-stage-ult', 'btn-3d-slash', 'btn-3d-xslash', 'btn-3d-spinslash', 'btn-study-mode-sim', 'btn-study-mode-full', 'btn-study-mode-key'].forEach(id => {
     const el = mockElements.get(id);
     if (el) el.click();
   });
