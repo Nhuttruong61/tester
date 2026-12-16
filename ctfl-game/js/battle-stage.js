@@ -1949,9 +1949,11 @@
         var letters = ['A', 'B', 'C', 'D'];
         for (var i = 0; i < q.options.length; i++) {
           var cleanOpt = String(q.options[i] || '').replace(/^[A-Da-d][\.\)\:]\s*/, '');
+          var letterLabel = letters[i] || String.fromCharCode(65 + i);
           optsHtml +=
-            '<button type="button" class="mini-q-opt" data-idx="' + i + '" style="display:block;width:100%;text-align:left;padding:8px 12px;margin-top:6px;border-radius:8px;border:1px solid var(--border-strong);background:var(--bg-slate);color:var(--text-primary);cursor:pointer;font-size:13px;">' +
-              '<strong>' + letters[i] + '.</strong> ' + cleanOpt +
+            '<button type="button" class="mini-q-opt" data-idx="' + i + '">' +
+              '<span class="mini-q-letter">' + letterLabel + '</span>' +
+              '<span class="mini-q-text">' + cleanOpt + '</span>' +
             '</button>';
         }
 
@@ -1962,13 +1964,34 @@
 
         var btns = typeof quizBox.querySelectorAll === 'function' ? quizBox.querySelectorAll('.mini-q-opt') : [];
         var fb = typeof quizBox.querySelector === 'function' ? quizBox.querySelector('.mini-q-feedback') : null;
+        var answeredRight = false;
         for (var b = 0; b < btns.length; b++) {
           (function (btn) {
             if (typeof btn.addEventListener !== 'function') return;
             btn.addEventListener('click', function () {
+              if (answeredRight || btn.disabled) return;
+              for (var k = 0; k < btns.length; k++) {
+                if (btns[k] && btns[k].classList) {
+                  btns[k].classList.remove('is-selected');
+                }
+              }
+              if (btn.classList) btn.classList.add('is-selected');
+
               var picked = parseInt(btn.getAttribute('data-idx'), 10);
               var isRight = picked === correctIdx;
               if (isRight) {
+                answeredRight = true;
+                if (btn.classList) btn.classList.add('is-correct');
+                for (var j = 0; j < btns.length; j++) {
+                  if (!btns[j]) continue;
+                  btns[j].disabled = true;
+                  if (btns[j] !== btn && btns[j].classList) {
+                    btns[j].classList.add('is-muted');
+                  }
+                }
+                if (global.CTFLSound && typeof global.CTFLSound.correct === 'function') {
+                  global.CTFLSound.correct(1);
+                }
                 score++;
                 var dmg = Math.ceil(100 / questions.length);
                 bossHp = Math.max(0, bossHp - dmg);
@@ -1978,11 +2001,16 @@
                 if (fb) fb.innerHTML = '<span style="color:var(--emerald-bright);font-weight:600;">[CHÍNH XÁC] Chém bay ' + dmg + '% HP Quái! ' + (q.explanation || '') + '</span>';
                 qIndex++;
                 if (typeof global.setTimeout === 'function') {
-                  global.setTimeout(renderQuestion, 750);
+                  global.setTimeout(renderQuestion, 900);
                 } else {
                   renderQuestion();
                 }
               } else {
+                if (btn.classList) btn.classList.add('is-wrong');
+                btn.disabled = true;
+                if (global.CTFLSound && typeof global.CTFLSound.wrong === 'function') {
+                  global.CTFLSound.wrong();
+                }
                 heroHp = Math.max(15, heroHp - 20);
                 if (hpLabel) hpLabel.textContent = 'HP Quái: ' + bossHp + '% | HP Bạn: ' + heroHp + '%';
                 if (fb) fb.innerHTML = '<span style="color:var(--rose-bright);font-weight:600;">[SAI] Chưa chính xác! Quái phản đòn (-20% HP). Hãy thử chọn lại đáp án đúng!</span>';

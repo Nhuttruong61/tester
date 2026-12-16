@@ -1587,7 +1587,34 @@ input:focus-visible,
 .option-btn.selected,
 #exam-options-list button.selected {
   background: var(--cyan-soft);
-  border-color: var(--cyan-bright);
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 2px var(--cyan-soft);
+}
+
+.option-btn.selected .option-key,
+#exam-options-list button.selected .option-key {
+  background: var(--cyan);
+  border-color: var(--cyan);
+  color: #ffffff;
+}
+
+.option-btn.correct .option-key,
+.option-btn.is-correct .option-key,
+#q-options-list button.correct .option-key,
+#q-options-list button.is-correct .option-key {
+  background: var(--emerald);
+  border-color: var(--emerald);
+  color: #ffffff;
+}
+
+.option-btn.wrong .option-key,
+.option-btn.is-wrong .option-key,
+.option-btn.incorrect .option-key,
+#q-options-list button.wrong .option-key,
+#q-options-list button.is-wrong .option-key {
+  background: var(--rose);
+  border-color: var(--rose);
+  color: #ffffff;
 }
 
 .option-btn.correct,
@@ -3934,7 +3961,177 @@ body.arena-3d-battle #view-arena .question-terminal-card {
   background: rgba(15, 23, 42, 0.45);
 }
 
-[data-theme="light"] .mini-battle-card .mini-q-opt:hover {
+/* Mini-Battle & Sample Exercise Quiz Option States (Dark & Light) */
+.study-example-options {
+  display: flex;
+  flex-direction: column;
+}
+
+.study-example-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  margin-top: 0.65rem;
+}
+
+.study-example-status {
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.study-example-status.is-correct {
+  color: var(--emerald-bright);
+}
+
+.study-example-status.is-wrong {
+  color: var(--rose-bright);
+}
+
+.study-example-solution {
+  margin-top: 0.7rem;
+  padding-top: 0.7rem;
+  border-top: 1px dashed var(--border-subtle);
+}
+
+.mini-battle-card .mini-q-opt,
+.study-example-box .mini-q-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  width: 100%;
+  text-align: left;
+  padding: 0.6rem 0.85rem;
+  margin-top: 0.45rem;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-slate);
+  color: var(--text-primary);
+  font-size: 0.86rem;
+  line-height: 1.45;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease, transform 120ms ease, opacity 140ms ease;
+}
+
+.mini-battle-card .mini-q-letter,
+.study-example-box .mini-q-letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--bg-slate-elevated);
+  border: 1px solid var(--border-strong);
+  color: var(--cyan-bright);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.mini-battle-card .mini-q-text,
+.study-example-box .mini-q-text {
+  flex: 1;
+}
+
+.mini-battle-card .mini-q-opt:hover:not(:disabled),
+.study-example-box .mini-q-opt:hover:not(:disabled) {
   border-color: var(--cyan);
   background: var(--cyan-soft);
+  transform: translateX(2px);
+}
+
+.mini-battle-card .mini-q-opt:focus-visible,
+.study-example-box .mini-q-opt:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+.mini-battle-card .mini-q-opt.is-selected,
+.study-example-box .mini-q-opt.is-selected {
+  border-color: var(--cyan);
+  background: var(--cyan-soft);
+  box-shadow: 0 0 0 2px var(--cyan-soft);
+}
+
+.mini-battle-card .mini-q-opt.is-selected .mini-q-letter,
+.study-example-box .mini-q-opt.is-selected .mini-q-letter {
+  background: var(--cyan);
+  border-color: var(--cyan);
+  color: #ffffff;
+}
+
+.mini-battle-card .mini-q-opt.is-correct,
+.study-example-box .mini-q-opt.is-correct {
+  border-color: var(--emerald-bright);
+  background: var(--emerald-soft);
+  box-shadow: 0 0 0 2px var(--emerald-soft);
+  color: var(--text-primary);
+  font-weight: 600;
+  cursor: default;
+}
+
+.mini-battle-card .mini-q-opt.is-correct .mini-q-letter,
+.study-example-box .mini-q-opt.is-correct .mini-q-letter {
+  background: var(--emerald);
+  border-color: var(--emerald);
+  color: #ffffff;
+}
+
+.mini-battle-card .mini-q-opt.is-wrong,
+.study-example-box .mini-q-opt.is-wrong {
+  border-color: var(--rose-bright);
+  background: var(--rose-soft);
+  box-shadow: 0 0 0 2px var(--rose-soft);
+  color: var(--text-primary);
+  opacity: 0.9;
+  cursor: not-allowed;
+}
+
+.mini-battle-card .mini-q-opt.is-wrong .mini-q-letter,
+.study-example-box .mini-q-opt.is-wrong .mini-q-letter {
+  background: var(--rose);
+  border-color: var(--rose);
+  color: #ffffff;
+}
+
+.mini-battle-card .mini-q-opt.is-muted,
+.study-example-box .mini-q-opt.is-muted {
+  opacity: 0.55;
+  cursor: default;
+}
+
+[data-theme="light"] .mini-battle-card .mini-q-opt,
+[data-theme="light"] .study-example-box .mini-q-opt {
+  background: #FAFCFF;
+  border-color: #CBD5E1;
+}
+
+[data-theme="light"] .mini-battle-card .mini-q-opt:hover:not(:disabled),
+[data-theme="light"] .study-example-box .mini-q-opt:hover:not(:disabled) {
+  border-color: var(--cyan);
+  background: var(--cyan-soft);
+}
+
+[data-theme="light"] .mini-battle-card .mini-q-opt.is-selected,
+[data-theme="light"] .study-example-box .mini-q-opt.is-selected {
+  border-color: var(--cyan);
+  background: var(--cyan-soft);
+  box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.18);
+}
+
+[data-theme="light"] .mini-battle-card .mini-q-opt.is-correct,
+[data-theme="light"] .study-example-box .mini-q-opt.is-correct {
+  border-color: #059669;
+  background: #ECFDF5;
+  box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.22);
+}
+
+[data-theme="light"] .mini-battle-card .mini-q-opt.is-wrong,
+[data-theme="light"] .study-example-box .mini-q-opt.is-wrong {
+  border-color: #DC2626;
+  background: #FEF2F2;
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.18);
 }

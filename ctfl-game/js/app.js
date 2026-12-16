@@ -1607,22 +1607,45 @@
             </div>
           ` : '';
 
+          const exampleOptionsHtml = (matchQ && Array.isArray(matchQ.options))
+            ? matchQ.options.map((opt, oIdx) => {
+              const letters = ['A', 'B', 'C', 'D'];
+              const letterLabel = letters[oIdx] || String.fromCharCode(65 + oIdx);
+              const cleanOpt = String(opt || '').replace(/^[A-Da-d][\.\)\:]\s*/, '');
+              return `
+                <button type="button" class="mini-q-opt study-example-opt" data-ex-opt="${oIdx}">
+                  <span class="mini-q-letter">${letterLabel}</span>
+                  <span class="mini-q-text">${escapeHtml(cleanOpt)}</span>
+                </button>
+              `;
+            }).join('')
+            : '';
+
           const exampleHtml = matchQ ? `
             <details class="study-example-box">
               <summary>
                 XEM VÍ DỤ BÀI TẬP MẪU &amp; LỜI GIẢI (${escapeHtml(matchQ.kLevel)})
               </summary>
-              <p style="font-size:0.9rem; color:var(--text-primary); font-weight:600; margin:0.5rem 0;">
+              <p style="font-size:0.9rem; color:var(--text-primary); font-weight:600; margin:0.55rem 0 0.4rem;">
                 Tình huống: ${escapeHtml(matchQ.scenario)}
               </p>
-              <div style="font-size:0.85rem; color:var(--emerald-bright); font-weight:700; margin-bottom:0.35rem;">
-                Đáp án đúng: ${escapeHtml(matchQ.options[matchQ.correct])}
+              <div class="study-example-options" data-ex-correct="${Number(matchQ.correct) || 0}">
+                ${exampleOptionsHtml}
               </div>
-              <div style="font-size:0.84rem; color:var(--text-secondary); margin-bottom:0.3rem;">
-                <strong>Giải thích từng bước:</strong> ${escapeHtml(matchQ.explanation)}
+              <div class="study-example-actions">
+                <button type="button" class="btn btn-sm btn-secondary study-example-reveal-btn">Hiện đáp án &amp; lời giải</button>
+                <span class="study-example-status"></span>
               </div>
-              <div style="font-size:0.82rem; color:var(--text-secondary);">
-                <strong>Mẹo nhớ nhanh:</strong> ${escapeHtml(matchQ.mnemonic)}
+              <div class="study-example-solution hidden">
+                <div style="font-size:0.85rem; color:var(--emerald-bright); font-weight:700; margin-bottom:0.35rem;">
+                  Đáp án đúng: ${escapeHtml((matchQ.options && matchQ.options[matchQ.correct]) || '')}
+                </div>
+                <div style="font-size:0.84rem; color:var(--text-secondary); margin-bottom:0.3rem;">
+                  <strong>Giải thích từng bước:</strong> ${escapeHtml(matchQ.explanation)}
+                </div>
+                <div style="font-size:0.82rem; color:var(--text-secondary);">
+                  <strong>Mẹo nhớ nhanh:</strong> ${escapeHtml(matchQ.mnemonic)}
+                </div>
               </div>
             </details>
           ` : '';
@@ -1686,6 +1709,67 @@
             });
           });
         }
+
+        // Bind Interactive Sample Exercise options & solution reveal
+        listEl.querySelectorAll('.study-example-box').forEach((exBox) => {
+          const optsWrap = exBox.querySelector('.study-example-options');
+          const solutionEl = exBox.querySelector('.study-example-solution');
+          const revealBtn = exBox.querySelector('.study-example-reveal-btn');
+          const statusEl = exBox.querySelector('.study-example-status');
+          if (!optsWrap || !solutionEl) return;
+
+          const correctIdx = Number(optsWrap.getAttribute('data-ex-correct'));
+          const optBtns = optsWrap.querySelectorAll('.study-example-opt');
+          let revealed = false;
+
+          const revealSolution = (pickedIdx) => {
+            if (revealed) return;
+            revealed = true;
+            const hasPick = typeof pickedIdx === 'number' && !Number.isNaN(pickedIdx);
+            const isRight = hasPick && pickedIdx === correctIdx;
+
+            optBtns.forEach((b) => {
+              const idxVal = Number(b.getAttribute('data-ex-opt'));
+              b.disabled = true;
+              if (hasPick && idxVal === pickedIdx) {
+                b.classList.add('is-selected');
+              }
+              if (idxVal === correctIdx) {
+                b.classList.add('is-correct');
+              } else if (hasPick && idxVal === pickedIdx) {
+                b.classList.add('is-wrong');
+              } else {
+                b.classList.add('is-muted');
+              }
+            });
+
+            solutionEl.classList.remove('hidden');
+            if (revealBtn) revealBtn.classList.add('hidden');
+            if (statusEl && hasPick) {
+              statusEl.textContent = isRight ? '[CHÍNH XÁC]' : '[CHƯA ĐÚNG — Xem giải thích bên dưới]';
+              statusEl.className = `study-example-status ${isRight ? 'is-correct' : 'is-wrong'}`;
+            }
+
+            if (hasPick && window.CTFLSound) {
+              if (isRight && typeof window.CTFLSound.correct === 'function') {
+                window.CTFLSound.correct(1);
+              } else if (!isRight && typeof window.CTFLSound.wrong === 'function') {
+                window.CTFLSound.wrong();
+              }
+            } else if (!hasPick && window.CTFLSound && typeof window.CTFLSound.click === 'function') {
+              window.CTFLSound.click();
+            }
+          };
+
+          optBtns.forEach((optBtn) => {
+            optBtn.addEventListener('click', () => {
+              revealSolution(Number(optBtn.getAttribute('data-ex-opt')));
+            });
+          });
+          if (revealBtn) {
+            revealBtn.addEventListener('click', () => revealSolution(null));
+          }
+        });
 
         // Bind "AI Tạo Câu Hỏi Mới Cho Mục Này"
         listEl.querySelectorAll('[data-study-ai-sec]').forEach((btn) => {

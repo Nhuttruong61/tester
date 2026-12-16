@@ -800,6 +800,36 @@ try {
     const stageMethods = ['init', 'setCombatants', 'updateState', 'heroAttack', 'heroShoot', 'heroShieldBlock', 'heroUltimate', 'bossAttack', 'bossDefeat', 'destroy', 'renderMiniLessonBattle'];
     const missingStage = stageMethods.filter(m => typeof stage[m] !== 'function');
     assertCheck(missingStage.length === 0, 'window.CTFLBattleStage implements all required interactive stage methods', `Missing: ${missingStage.join(', ')}`);
+
+    // Regression: Mini-Lesson Battle option buttons mark is-wrong / is-correct / is-selected when clicked
+    const mockCanvas = createMockElement('', 'CANVAS');
+    const mockHp = createMockElement('', 'SPAN');
+    const mockFb = createMockElement('', 'DIV');
+    const btn0 = createMockElement('', 'BUTTON');
+    btn0.setAttribute('data-idx', '0');
+    const btn1 = createMockElement('', 'BUTTON');
+    btn1.setAttribute('data-idx', '1');
+    const mockQuizBox = createMockElement('', 'DIV');
+    mockQuizBox.querySelector = (sel) => (sel === '.mini-q-feedback' ? mockFb : null);
+    mockQuizBox.querySelectorAll = (sel) => (sel === '.mini-q-opt' ? [btn0, btn1] : []);
+    const mockContainer = createMockElement('', 'DIV');
+    mockContainer.querySelector = (sel) => {
+      if (sel === '.mini-battle-canvas') return mockCanvas;
+      if (sel === '.mini-battle-hp') return mockHp;
+      if (sel === '.mini-battle-quiz') return mockQuizBox;
+      return null;
+    };
+    const miniHandle = stage.renderMiniLessonBattle(mockContainer, {
+      chapterId: 1,
+      sectionCode: '1.1',
+      questions: [{ prompt: 'Q1?', options: ['A. Dung', 'B. Sai'], correctIndex: 0, explanation: 'OK' }]
+    });
+    btn1.click();
+    const wrongMarked = btn1.classList.contains('is-wrong') && btn1.disabled === true;
+    btn0.click();
+    const rightMarked = btn0.classList.contains('is-correct') && btn0.classList.contains('is-selected') && btn0.disabled === true;
+    if (miniHandle && typeof miniHandle.destroy === 'function') miniHandle.destroy();
+    assertCheck(wrongMarked && rightMarked, 'CTFLBattleStage.renderMiniLessonBattle marks clicked option is-wrong / is-correct & is-selected');
   }
 } catch (err) {
   assertCheck(false, 'New modules (Syllabus, AIProvider, BattleStage) verification', err.message);
