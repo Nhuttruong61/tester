@@ -152,857 +152,856 @@ window.CTFL_CHAPTERS_456 = [
 
 window.CTFL_QUESTIONS_456 = [
   {
-    id: "q4_01",
-    chapter: 4,
-    section: "4.1",
-    kLevel: "K2",
-    difficulty: "easy",
-    scenario: "Một kiểm thử viên thiết kế các ca kiểm thử bằng cách phân tích đồ thị dòng điều khiển (control flow graph) và các nhánh mã nguồn bên trong hệ thống mà không tham chiếu đến tài liệu đặc tả yêu cầu. Kiểm thử viên này đang áp dụng nhóm kỹ thuật kiểm thử nào?",
-    options: [
-      "A. Kỹ thuật kiểm thử hộp đen (Black-box test techniques)",
-      "B. Kỹ thuật kiểm thử hộp trắng (White-box test techniques)",
-      "C. Kỹ thuật kiểm thử dựa trên kinh nghiệm (Experience-based test techniques)",
-      "D. Cách tiếp cận kiểm thử dựa trên cộng tác (Collaboration-based test approaches)"
+    "id": "q4_01",
+    "chapter": 4,
+    "section": "4.1",
+    "kLevel": "K2",
+    "difficulty": "easy",
+    "scenario": "Một kiểm thử viên thiết kế các ca kiểm thử bằng cách phân tích đồ thị dòng điều khiển (control flow graph) và các nhánh mã nguồn bên trong hệ thống mà không tham chiếu đến tài liệu đặc tả yêu cầu. Kiểm thử viên này đang áp dụng nhóm kỹ thuật kiểm thử nào?",
+    "options": [
+      "A. Kỹ thuật kiểm thử hộp trắng (White-box test techniques)",
+      "B. Cách tiếp cận kiểm thử dựa trên cộng tác (Collaboration-based test approaches)",
+      "C. Kỹ thuật kiểm thử hộp đen (Black-box test techniques)",
+      "D. Kỹ thuật kiểm thử dựa trên kinh nghiệm (Experience-based test techniques)"
     ],
-    correct: 1,
-    explanation: "Kỹ thuật kiểm thử hộp trắng (dựa trên cấu trúc - structure-based) thiết kế test dựa trên cấu trúc bên trong, mã nguồn hoặc dòng điều khiển thay vì dựa vào tài liệu đặc tả bên ngoài.",
-    mnemonic: "Hộp trắng (White-box) = Nhìn thấu Code bên trong; Hộp đen (Black-box) = Chỉ nhìn Đặc tả bên ngoài."
+    "correct": 0,
+    "explanation": "Kỹ thuật kiểm thử hộp trắng (dựa trên cấu trúc - structure-based) thiết kế test dựa trên cấu trúc bên trong, mã nguồn hoặc dòng điều khiển thay vì dựa vào tài liệu đặc tả bên ngoài.",
+    "mnemonic": "Hộp trắng (White-box) = Nhìn thấu Code bên trong; Hộp đen (Black-box) = Chỉ nhìn Đặc tả bên ngoài."
   },
   {
-    id: "q4_02",
-    chapter: 4,
-    section: "4.2.1",
-    kLevel: "K3",
-    difficulty: "normal",
-    scenario: "Một cửa hàng trực tuyến chiết khấu theo tổng giá trị đơn hàng (số nguyên $): từ $1 đến $49 = 0%, từ $50 đến $99 = 5%, từ $100 đến $499 = 10%, từ $500 trở lên = 15%. Đơn hàng dưới $1 bị từ chối. Bộ giá trị đầu vào nào sau đây đạt độ bao phủ 100% Phân vùng tương đương (EP) với số lượng ca kiểm thử tối thiểu?",
-    options: [
-      "A. 0, 25, 75, 250, 600",
-      "B. 1, 50, 100, 500",
+    "id": "q4_02",
+    "chapter": 4,
+    "section": "4.2.1",
+    "kLevel": "K3",
+    "difficulty": "normal",
+    "scenario": "Một cửa hàng trực tuyến chiết khấu theo tổng giá trị đơn hàng (số nguyên $): từ $1 đến $49 = 0%, từ $50 đến $99 = 5%, từ $100 đến $499 = 10%, từ $500 trở lên = 15%. Đơn hàng dưới $1 bị từ chối. Bộ giá trị đầu vào nào sau đây đạt độ bao phủ 100% Phân vùng tương đương (EP) với số lượng ca kiểm thử tối thiểu?",
+    "options": [
+      "A. 1, 50, 100, 500",
+      "B. 0, 25, 75, 250, 600",
       "C. -10, 0, 49, 50, 100, 500",
       "D. 0, 10, 60, 80, 300"
     ],
-    correct: 0,
-    explanation: "Hệ thống có 1 phân vùng không hợp lệ (<= 0) và 4 phân vùng hợp lệ (1–49, 50–99, 100–499, >= 500). Bộ {0, 25, 75, 250, 600} lấy đúng 1 giá trị đại diện cho cả 5 phân vùng.",
-    mnemonic: "100% EP = Mỗi phân vùng (cả Hợp lệ lẫn Không hợp lệ) lấy đúng 1 đại diện."
+    "correct": 1,
+    "explanation": "Hệ thống có 1 phân vùng không hợp lệ (<= 0) và 4 phân vùng hợp lệ (1–49, 50–99, 100–499, >= 500). Bộ {0, 25, 75, 250, 600} lấy đúng 1 giá trị đại diện cho cả 5 phân vùng.",
+    "mnemonic": "100% EP = Mỗi phân vùng (cả Hợp lệ lẫn Không hợp lệ) lấy đúng 1 đại diện."
   },
   {
-    id: "q4_03",
-    chapter: 4,
-    section: "4.2.1",
-    kLevel: "K2",
-    difficulty: "normal",
-    scenario: "Khi thiết kế kiểm thử bằng kỹ thuật Phân vùng tương đương (EP) cho một biểu mẫu có 3 trường nhập liệu độc lập, tại sao các phân vùng KHÔNG hợp lệ nên được kiểm thử riêng lẻ từng trường thay vì gộp chung vào một ca kiểm thử âm tính duy nhất?",
-    options: [
-      "A. Vì gộp các giá trị không hợp lệ sẽ làm giảm độ bao phủ nhánh ở phía máy chủ.",
-      "B. Vì thông báo lỗi của một đầu vào không hợp lệ có thể che khuất việc kiểm tra các đầu vào không hợp lệ khác (hiện tượng che khuất lỗi - defect masking).",
-      "C. Vì kiểm thử riêng lẻ các phân vùng không hợp lệ là yêu cầu bắt buộc để đạt BVA 3 giá trị.",
-      "D. Vì các phân vùng không hợp lệ chỉ có thể thực thi trong kiểm thử tích hợp thành phần."
+    "id": "q4_03",
+    "chapter": 4,
+    "section": "4.2.1",
+    "kLevel": "K2",
+    "difficulty": "normal",
+    "scenario": "Khi thiết kế kiểm thử bằng kỹ thuật Phân vùng tương đương (EP) cho một biểu mẫu có 3 trường nhập liệu độc lập, tại sao các phân vùng KHÔNG hợp lệ nên được kiểm thử riêng lẻ từng trường thay vì gộp chung vào một ca kiểm thử âm tính duy nhất?",
+    "options": [
+      "A. Vì kiểm thử riêng lẻ các phân vùng không hợp lệ là yêu cầu bắt buộc để đạt BVA 3 giá trị.",
+      "B. Vì các phân vùng không hợp lệ chỉ có thể thực thi trong kiểm thử tích hợp thành phần.",
+      "C. Vì thông báo lỗi của một đầu vào không hợp lệ có thể che khuất việc kiểm tra các đầu vào không hợp lệ khác (hiện tượng che khuất lỗi - defect masking).",
+      "D. Vì gộp các giá trị không hợp lệ sẽ làm giảm độ bao phủ nhánh ở phía máy chủ."
     ],
-    correct: 1,
-    explanation: "Nếu nhập nhiều giá trị không hợp lệ cùng lúc và trường đầu tiên lập tức báo lỗi dừng xử lý, logic kiểm tra của các trường không hợp lệ còn lại sẽ không bao giờ được chạy (gây che khuất lỗi - defect masking).",
-    mnemonic: "Hợp lệ = Gộp chung để tối ưu; Không hợp lệ = Tách riêng để tránh Che khuất lỗi (Defect Masking)."
+    "correct": 2,
+    "explanation": "Nếu nhập nhiều giá trị không hợp lệ cùng lúc và trường đầu tiên lập tức báo lỗi dừng xử lý, logic kiểm tra của các trường không hợp lệ còn lại sẽ không bao giờ được chạy (gây che khuất lỗi - defect masking).",
+    "mnemonic": "Hợp lệ = Gộp chung để tối ưu; Không hợp lệ = Tách riêng để tránh Che khuất lỗi (Defect Masking)."
   },
   {
-    id: "q4_04",
-    chapter: 4,
-    section: "4.2.2",
-    kLevel: "K3",
-    difficulty: "normal",
-    scenario: "Trường độ dài mật khẩu chấp nhận số nguyên từ 8 đến 16 ký tự (bao gồm cả 8 và 16). Sử dụng kỹ thuật Phân tích giá trị biên 2 giá trị (2-value BVA), tập hợp các giá trị kiểm thử nào sau đây đạt độ bao phủ biên 100%?",
-    options: [
-      "A. 7, 8, 9, 15, 16, 17",
-      "B. 8, 16",
-      "C. 7, 8, 16, 17",
-      "D. 6, 7, 8, 16, 17, 18"
+    "id": "q4_04",
+    "chapter": 4,
+    "section": "4.2.2",
+    "kLevel": "K3",
+    "difficulty": "normal",
+    "scenario": "Trường độ dài mật khẩu chấp nhận số nguyên từ 8 đến 16 ký tự (bao gồm cả 8 và 16). Sử dụng kỹ thuật Phân tích giá trị biên 2 giá trị (2-value BVA), tập hợp các giá trị kiểm thử nào sau đây đạt độ bao phủ biên 100%?",
+    "options": [
+      "A. 6, 7, 8, 16, 17, 18",
+      "B. 7, 8, 9, 15, 16, 17",
+      "C. 8, 16",
+      "D. 7, 8, 16, 17"
     ],
-    correct: 2,
-    explanation: "Với khoảng [8..16], BVA 2 giá trị kiểm thử mỗi giá trị biên (8 và 16) cùng với giá trị láng giềng gần nhất nằm ở phân vùng kế cận (7 và 17).",
-    mnemonic: "BVA 2 giá trị trên [min, max] = {min-1, min, max, max+1}."
+    "correct": 3,
+    "explanation": "Với khoảng [8..16], BVA 2 giá trị kiểm thử mỗi giá trị biên (8 và 16) cùng với giá trị láng giềng gần nhất nằm ở phân vùng kế cận (7 và 17).",
+    "mnemonic": "BVA 2 giá trị trên [min, max] = {min-1, min, max, max+1}."
   },
   {
-    id: "q4_05",
-    chapter: 4,
-    section: "4.2.2",
-    kLevel: "K3",
-    difficulty: "hard",
-    scenario: "Một bộ điều nhiệt chấp nhận nhiệt độ mục tiêu là số nguyên từ 15°C đến 25°C (bao gồm cả 15 và 25). Nếu cần đạt độ bao phủ 100% Phân tích giá trị biên 3 giá trị (3-value BVA) cho phân vùng 15°C..25°C, cần sử dụng tập giá trị đầu vào nào?",
-    options: [
-      "A. 14, 15, 25, 26",
-      "B. 14, 15, 16, 24, 25, 26",
+    "id": "q4_05",
+    "chapter": 4,
+    "section": "4.2.2",
+    "kLevel": "K3",
+    "difficulty": "hard",
+    "scenario": "Một bộ điều nhiệt chấp nhận nhiệt độ mục tiêu là số nguyên từ 15°C đến 25°C (bao gồm cả 15 và 25). Nếu cần đạt độ bao phủ 100% Phân tích giá trị biên 3 giá trị (3-value BVA) cho phân vùng 15°C..25°C, cần sử dụng tập giá trị đầu vào nào?",
+    "options": [
+      "A. 14, 15, 16, 24, 25, 26",
+      "B. 14, 15, 25, 26",
       "C. 15, 16, 24, 25",
       "D. 13, 14, 15, 25, 26, 27"
     ],
-    correct: 1,
-    explanation: "BVA 3 giá trị kiểm thử mỗi giá trị biên (15 và 25) cùng CẢ HAI giá trị láng giềng ở hai phía của biên đó: {14, 15, 16} cho biên dưới và {24, 25, 26} cho biên trên.",
-    mnemonic: "BVA 3 giá trị trên [min, max] = {min-1, min, min+1, max-1, max, max+1}."
+    "correct": 0,
+    "explanation": "BVA 3 giá trị kiểm thử mỗi giá trị biên (15 và 25) cùng CẢ HAI giá trị láng giềng ở hai phía của biên đó: {14, 15, 16} cho biên dưới và {24, 25, 26} cho biên trên.",
+    "mnemonic": "BVA 3 giá trị trên [min, max] = {min-1, min, min+1, max-1, max, max+1}."
   },
   {
-    id: "q4_06",
-    chapter: 4,
-    section: "4.2.2",
-    kLevel: "K3",
-    difficulty: "hard",
-    scenario: "Hệ thống duyệt vay phân loại điểm tín dụng (số nguyên) thành 3 hạng liền kề: Hạng C (300–599), Hạng B (600–749) và Hạng A (750–850). Bạn đã kiểm thử 2 giá trị 599 và 600 bằng kỹ thuật 2-value BVA cho biên trên của Hạng C. Cần THÊM bao nhiêu giá trị kiểm thử nữa để hoàn tất 100% 2-value BVA cho cả 3 hạng (tính cả biên ngoài khoảng hợp lệ)?",
-    options: [
-      "A. Thêm 4 giá trị (299, 300, 850, 851)",
+    "id": "q4_06",
+    "chapter": 4,
+    "section": "4.2.2",
+    "kLevel": "K3",
+    "difficulty": "hard",
+    "scenario": "Hệ thống duyệt vay phân loại điểm tín dụng (số nguyên) thành 3 hạng liền kề: Hạng C (300–599), Hạng B (600–749) và Hạng A (750–850). Bạn đã kiểm thử 2 giá trị 599 và 600 bằng kỹ thuật 2-value BVA cho biên trên của Hạng C. Cần THÊM bao nhiêu giá trị kiểm thử nữa để hoàn tất 100% 2-value BVA cho cả 3 hạng (tính cả biên ngoài khoảng hợp lệ)?",
+    "options": [
+      "A. Thêm 8 giá trị (299, 300, 601, 748, 749, 750, 850, 851)",
       "B. Thêm 6 giá trị (299, 300, 749, 750, 850, 851)",
-      "C. Thêm 8 giá trị (299, 300, 601, 748, 749, 750, 850, 851)",
-      "D. Thêm 5 giá trị (300, 749, 750, 850, 851)"
+      "C. Thêm 5 giá trị (300, 749, 750, 850, 851)",
+      "D. Thêm 4 giá trị (299, 300, 850, 851)"
     ],
-    correct: 1,
-    explanation: "Tập 2-value BVA đầy đủ cho [300..599], [600..749], [750..850] gồm 8 giá trị: {299, 300, 599, 600, 749, 750, 850, 851}. Vì 599 và 600 đã được kiểm thử nên chỉ cần thêm 6 giá trị còn lại.",
-    mnemonic: "Các phân vùng liền kề dùng chung cặp biên tiếp giáp (599/600 và 749/750)."
+    "correct": 1,
+    "explanation": "Tập 2-value BVA đầy đủ cho [300..599], [600..749], [750..850] gồm 8 giá trị: {299, 300, 599, 600, 749, 750, 850, 851}. Vì 599 và 600 đã được kiểm thử nên chỉ cần thêm 6 giá trị còn lại.",
+    "mnemonic": "Các phân vùng liền kề dùng chung cặp biên tiếp giáp (599/600 và 749/750)."
   },
   {
-    id: "q4_07",
-    chapter: 4,
-    section: "4.2.3",
-    kLevel: "K3",
-    difficulty: "normal",
-    scenario: "Phòng tập cấp quyền vào hồ bơi dựa trên 3 điều kiện: C1 = Hội viên đang hoạt động (T/F), C2 = Đã mua gói bơi (T/F), C3 = Có vé mời khách (T/F). Quy tắc: Hội viên đang hoạt động được vào hồ bơi nếu đã mua gói bơi HOẶC có vé mời; người không phải hội viên không bao giờ được vào dù có vé mời hay gói bơi. Khi lập bảng quyết định rút gọn (collapsed decision table) với dấu '-' nghĩa là 'không quan tâm', bảng rút gọn có bao nhiêu cột (quy tắc)?",
-    options: [
-      "A. 8 cột",
-      "B. 4 cột",
-      "C. 3 cột",
-      "D. 5 cột"
+    "id": "q4_07",
+    "chapter": 4,
+    "section": "4.2.3",
+    "kLevel": "K3",
+    "difficulty": "normal",
+    "scenario": "Phòng tập cấp quyền vào hồ bơi dựa trên 3 điều kiện: C1 = Hội viên đang hoạt động (T/F), C2 = Đã mua gói bơi (T/F), C3 = Có vé mời khách (T/F). Quy tắc: Hội viên đang hoạt động được vào hồ bơi nếu đã mua gói bơi HOẶC có vé mời; người không phải hội viên không bao giờ được vào dù có vé mời hay gói bơi. Khi lập bảng quyết định rút gọn (collapsed decision table) với dấu '-' nghĩa là 'không quan tâm', bảng rút gọn có bao nhiêu cột (quy tắc)?",
+    "options": [
+      "A. 5 cột",
+      "B. 8 cột",
+      "C. 4 cột",
+      "D. 3 cột"
     ],
-    correct: 1,
-    explanation: "Bảng đầy đủ có 8 cột. Khi C1=F (4 tổ hợp của C2/C3), hành động luôn là Từ chối -> gộp thành 1 cột (F, -, -). Khi C1=T và C2=T (2 tổ hợp của C3), hành động luôn là Cho phép -> gộp thành 1 cột (T, T, -). Còn lại 2 cột: (T, F, T) -> Cho phép và (T, F, F) -> Từ chối. Tổng cộng = 4 cột.",
-    mnemonic: "Gộp các cặp cột có cùng hành động đầu ra và chỉ khác nhau ở 1 điều kiện duy nhất."
+    "correct": 2,
+    "explanation": "Bảng đầy đủ có 8 cột. Khi C1=F (4 tổ hợp của C2/C3), hành động luôn là Từ chối -> gộp thành 1 cột (F, -, -). Khi C1=T và C2=T (2 tổ hợp của C3), hành động luôn là Cho phép -> gộp thành 1 cột (T, T, -). Còn lại 2 cột: (T, F, T) -> Cho phép và (T, F, F) -> Từ chối. Tổng cộng = 4 cột.",
+    "mnemonic": "Gộp các cặp cột có cùng hành động đầu ra và chỉ khác nhau ở 1 điều kiện duy nhất."
   },
   {
-    id: "q4_08",
-    chapter: 4,
-    section: "4.2.3",
-    kLevel: "K3",
-    difficulty: "normal",
-    scenario: "Hệ thống lên máy bay kiểm tra 3 điều kiện: (1) Thẻ lên tàu hợp lệ? (Y/N), (2) Khách ưu tiên? (Y/N), (3) Hành lý xách tay quá khổ? (Y/N). Bạn đã chạy 3 ca kiểm thử: (Y, Y, N), (Y, N, Y) và (N, N, N). Cần bổ sung ca kiểm thử nào để kiểm tra trường hợp khách không ưu tiên, có thẻ hợp lệ và hành lý đúng chuẩn được lên tàu ở Nhóm 2?",
-    options: [
+    "id": "q4_08",
+    "chapter": 4,
+    "section": "4.2.3",
+    "kLevel": "K3",
+    "difficulty": "normal",
+    "scenario": "Hệ thống lên máy bay kiểm tra 3 điều kiện: (1) Thẻ lên tàu hợp lệ? (Y/N), (2) Khách ưu tiên? (Y/N), (3) Hành lý xách tay quá khổ? (Y/N). Bạn đã chạy 3 ca kiểm thử: (Y, Y, N), (Y, N, Y) và (N, N, N). Cần bổ sung ca kiểm thử nào để kiểm tra trường hợp khách không ưu tiên, có thẻ hợp lệ và hành lý đúng chuẩn được lên tàu ở Nhóm 2?",
+    "options": [
       "A. (Y, Y, Y)",
-      "B. (Y, N, N)",
-      "C. (N, Y, N)",
-      "D. (N, N, Y)"
+      "B. (N, Y, N)",
+      "C. (N, N, Y)",
+      "D. (Y, N, N)"
     ],
-    correct: 1,
-    explanation: "Thẻ hợp lệ = Y, Khách ưu tiên = N, Hành lý quá khổ = N tương ứng chính xác với bộ điều kiện (Y, N, N).",
-    mnemonic: "Ánh xạ từng điều kiện nghiệp vụ tương ứng theo đúng thứ tự dòng Y/N trong bảng quyết định."
+    "correct": 3,
+    "explanation": "Thẻ hợp lệ = Y, Khách ưu tiên = N, Hành lý quá khổ = N tương ứng chính xác với bộ điều kiện (Y, N, N).",
+    "mnemonic": "Ánh xạ từng điều kiện nghiệp vụ tương ứng theo đúng thứ tự dòng Y/N trong bảng quyết định."
   },
   {
-    id: "q4_09",
-    chapter: 4,
-    section: "4.2.4",
-    kLevel: "K3",
-    difficulty: "normal",
-    scenario: "Vòng đời đơn hàng có các trạng thái: Nháp (Draft) -> Đã gửi (Submitted) -> Đã thanh toán (Paid) -> Đã giao (Shipped). Từ Nháp hoặc Đã gửi, người dùng có thể chuyển sang Đã hủy (Cancelled). Khi đã ở trạng thái Đã thanh toán, Đã giao hoặc Đã hủy thì không thể hủy nữa (chỉ có Đã thanh toán -> Đã giao). Cần tối thiểu bao nhiêu ca kiểm thử bắt đầu từ Nháp để đạt độ bao phủ 100% các chuyển đổi hợp lệ (valid transitions)?",
-    options: [
-      "A. 1 ca kiểm thử",
+    "id": "q4_09",
+    "chapter": 4,
+    "section": "4.2.4",
+    "kLevel": "K3",
+    "difficulty": "normal",
+    "scenario": "Vòng đời đơn hàng có các trạng thái: Nháp (Draft) -> Đã gửi (Submitted) -> Đã thanh toán (Paid) -> Đã giao (Shipped). Từ Nháp hoặc Đã gửi, người dùng có thể chuyển sang Đã hủy (Cancelled). Khi đã ở trạng thái Đã thanh toán, Đã giao hoặc Đã hủy thì không thể hủy nữa (chỉ có Đã thanh toán -> Đã giao). Cần tối thiểu bao nhiêu ca kiểm thử bắt đầu từ Nháp để đạt độ bao phủ 100% các chuyển đổi hợp lệ (valid transitions)?",
+    "options": [
+      "A. 3 ca kiểm thử",
       "B. 2 ca kiểm thử",
-      "C. 3 ca kiểm thử",
-      "D. 4 ca kiểm thử"
+      "C. 4 ca kiểm thử",
+      "D. 1 ca kiểm thử"
     ],
-    correct: 2,
-    explanation: "Có 5 chuyển đổi hợp lệ: (1) Draft->Cancelled, (2) Draft->Submitted, (3) Submitted->Cancelled, (4) Submitted->Paid, (5) Paid->Shipped. Vì Cancelled và Shipped là trạng thái kết thúc nên cần 3 đường đi bắt đầu từ Draft: [Draft->Cancelled], [Draft->Submitted->Cancelled] và [Draft->Submitted->Paid->Shipped].",
-    mnemonic: "Đếm số nhánh kết thúc (terminal paths) cần thiết để đi qua mọi mũi tên hợp lệ ít nhất 1 lần."
+    "correct": 0,
+    "explanation": "Có 5 chuyển đổi hợp lệ: (1) Draft->Cancelled, (2) Draft->Submitted, (3) Submitted->Cancelled, (4) Submitted->Paid, (5) Paid->Shipped. Vì Cancelled và Shipped là trạng thái kết thúc nên cần 3 đường đi bắt đầu từ Draft: [Draft->Cancelled], [Draft->Submitted->Cancelled] và [Draft->Submitted->Paid->Shipped].",
+    "mnemonic": "Đếm số nhánh kết thúc (terminal paths) cần thiết để đi qua mọi mũi tên hợp lệ ít nhất 1 lần."
   },
   {
-    id: "q4_10",
-    chapter: 4,
-    section: "4.2.4",
-    kLevel: "K2",
-    difficulty: "normal",
-    scenario: "Trong kỹ thuật Kiểm thử chuyển đổi trạng thái (State Transition Testing), cách biểu diễn nào hiệu quả NHẤT để nhận diện và thiết kế ca kiểm thử cho các chuyển đổi KHÔNG hợp lệ (các sự kiện cần bị chặn ở một trạng thái nhất định)?",
-    options: [
-      "A. Sơ đồ chuyển đổi trạng thái (State transition diagram) chỉ vẽ các mũi tên hợp lệ",
+    "id": "q4_10",
+    "chapter": 4,
+    "section": "4.2.4",
+    "kLevel": "K2",
+    "difficulty": "normal",
+    "scenario": "Trong kỹ thuật Kiểm thử chuyển đổi trạng thái (State Transition Testing), cách biểu diễn nào hiệu quả NHẤT để nhận diện và thiết kế ca kiểm thử cho các chuyển đổi KHÔNG hợp lệ (các sự kiện cần bị chặn ở một trạng thái nhất định)?",
+    "options": [
+      "A. Đồ thị dòng điều khiển (Control flow graph) của mã nguồn",
       "B. Bảng trạng thái (State table) liệt kê mọi trạng thái theo hàng và mọi sự kiện theo cột",
-      "C. Bảng phân vùng tương đương của các biến trạng thái",
-      "D. Đồ thị dòng điều khiển (Control flow graph) của mã nguồn"
+      "C. Sơ đồ chuyển đổi trạng thái (State transition diagram) chỉ vẽ các mũi tên hợp lệ",
+      "D. Bảng phân vùng tương đương của các biến trạng thái"
     ],
-    correct: 1,
-    explanation: "Bảng trạng thái (State table) giao cắt từng trạng thái với từng sự kiện có thể xảy ra; các ô trống/null chính là các chuyển đổi không hợp lệ mà kiểm thử viên cần thiết kế test âm tính để kiểm tra.",
-    mnemonic: "Sơ đồ trạng thái = Xem chuyển đổi Hợp lệ; Bảng trạng thái (Ô trống) = Bắt chuyển đổi Không hợp lệ."
+    "correct": 1,
+    "explanation": "Bảng trạng thái (State table) giao cắt từng trạng thái với từng sự kiện có thể xảy ra; các ô trống/null chính là các chuyển đổi không hợp lệ mà kiểm thử viên cần thiết kế test âm tính để kiểm tra.",
+    "mnemonic": "Sơ đồ trạng thái = Xem chuyển đổi Hợp lệ; Bảng trạng thái (Ô trống) = Bắt chuyển đổi Không hợp lệ."
   },
   {
-    id: "q4_11",
-    chapter: 4,
-    section: "4.2.4",
-    kLevel: "K3",
-    difficulty: "hard",
-    scenario: "Một khóa thông minh bắt đầu ở trạng thái LOCKED. Nhập sai mã PIN sẽ chuyển LOCKED -> WARNING_1 -> WARNING_2 -> ALARM. Từ WARNING_1 hoặc WARNING_2, nếu nhập đúng PIN sẽ quay về LOCKED; từ LOCKED nhập đúng PIN sẽ sang UNLOCKED (và có thể khóa lại về LOCKED). Mối quan hệ giữa 'bao phủ tất cả trạng thái (all states coverage)' và 'bao phủ các chuyển đổi hợp lệ (valid transitions coverage)' là gì?",
-    options: [
+    "id": "q4_11",
+    "chapter": 4,
+    "section": "4.2.4",
+    "kLevel": "K3",
+    "difficulty": "hard",
+    "scenario": "Một khóa thông minh bắt đầu ở trạng thái LOCKED. Nhập sai mã PIN sẽ chuyển LOCKED -> WARNING_1 -> WARNING_2 -> ALARM. Từ WARNING_1 hoặc WARNING_2, nếu nhập đúng PIN sẽ quay về LOCKED; từ LOCKED nhập đúng PIN sẽ sang UNLOCKED (và có thể khóa lại về LOCKED). Mối quan hệ giữa 'bao phủ tất cả trạng thái (all states coverage)' và 'bao phủ các chuyển đổi hợp lệ (valid transitions coverage)' là gì?",
+    "options": [
       "A. Bao phủ tất cả trạng thái bao hàm (subsumes) bao phủ các chuyển đổi hợp lệ.",
-      "B. Bao phủ các chuyển đổi hợp lệ (0-switch) bao hàm (subsumes) bao phủ tất cả trạng thái.",
-      "C. Hai tiêu chí hoàn toàn độc lập, không cái nào đảm bảo cái nào.",
+      "B. Hai tiêu chí hoàn toàn độc lập, không cái nào đảm bảo cái nào.",
+      "C. Bao phủ các chuyển đổi hợp lệ (0-switch) bao hàm (subsumes) bao phủ tất cả trạng thái.",
       "D. Bao phủ tất cả trạng thái bắt buộc phải kiểm thử các chuyển đổi không hợp lệ trước."
     ],
-    correct: 1,
-    explanation: "Đạt 100% bao phủ các chuyển đổi hợp lệ (0-switch coverage) chắc chắn sẽ đi qua mọi trạng thái có thể tới được (đạt 100% all states coverage), trong khi chỉ đi qua đủ các trạng thái có thể bỏ sót các mũi tên quay lui (như WARNING_1 -> LOCKED).",
-    mnemonic: "Bao phủ mọi Chuyển đổi (0-Switch) > Bao phủ mọi Trạng thái (All States)."
+    "correct": 2,
+    "explanation": "Đạt 100% bao phủ các chuyển đổi hợp lệ (0-switch coverage) chắc chắn sẽ đi qua mọi trạng thái có thể tới được (đạt 100% all states coverage), trong khi chỉ đi qua đủ các trạng thái có thể bỏ sót các mũi tên quay lui (như WARNING_1 -> LOCKED).",
+    "mnemonic": "Bao phủ mọi Chuyển đổi (0-Switch) > Bao phủ mọi Trạng thái (All States)."
   },
   {
-    id: "q4_12",
-    chapter: 4,
-    section: "4.3.1",
-    kLevel: "K2",
-    difficulty: "easy",
-    scenario: "Cho đoạn mã giả sau:\n1: READ x\n2: IF x > 0 THEN\n3:   y = x * 2\n4: END IF\n5: PRINT x\nSố lượng ca kiểm thử tối thiểu để đạt 100% Bao phủ câu lệnh (Statement Coverage) so với 100% Bao phủ nhánh (Branch Coverage) là bao nhiêu?",
-    options: [
-      "A. 1 cho Bao phủ câu lệnh; 1 cho Bao phủ nhánh",
-      "B. 1 cho Bao phủ câu lệnh; 2 cho Bao phủ nhánh",
-      "C. 2 cho Bao phủ câu lệnh; 1 cho Bao phủ nhánh",
-      "D. 2 cho Bao phủ câu lệnh; 2 cho Bao phủ nhánh"
+    "id": "q4_12",
+    "chapter": 4,
+    "section": "4.3.1",
+    "kLevel": "K2",
+    "difficulty": "easy",
+    "scenario": "Cho đoạn mã giả sau:\n1: READ x\n2: IF x > 0 THEN\n3:   y = x * 2\n4: END IF\n5: PRINT x\nSố lượng ca kiểm thử tối thiểu để đạt 100% Bao phủ câu lệnh (Statement Coverage) so với 100% Bao phủ nhánh (Branch Coverage) là bao nhiêu?",
+    "options": [
+      "A. 2 cho Bao phủ câu lệnh; 1 cho Bao phủ nhánh",
+      "B. 2 cho Bao phủ câu lệnh; 2 cho Bao phủ nhánh",
+      "C. 1 cho Bao phủ câu lệnh; 1 cho Bao phủ nhánh",
+      "D. 1 cho Bao phủ câu lệnh; 2 cho Bao phủ nhánh"
     ],
-    correct: 1,
-    explanation: "Chỉ cần 1 test với x = 5 là chạy qua toàn bộ các dòng 1, 2, 3, 4, 5 (đạt 100% Statement Coverage), nhưng chưa đi qua nhánh Sai (False) của lệnh 'IF x > 0'. Để đạt 100% Branch Coverage cần thêm test thứ 2 (ví dụ x = -1).",
-    mnemonic: "Lệnh IF không có ELSE: 1 test phủ 100% Câu lệnh, 2 test phủ 100% Nhánh!"
+    "correct": 3,
+    "explanation": "Chỉ cần 1 test với x = 5 là chạy qua toàn bộ các dòng 1, 2, 3, 4, 5 (đạt 100% Statement Coverage), nhưng chưa đi qua nhánh Sai (False) của lệnh 'IF x > 0'. Để đạt 100% Branch Coverage cần thêm test thứ 2 (ví dụ x = -1).",
+    "mnemonic": "Lệnh IF không có ELSE: 1 test phủ 100% Câu lệnh, 2 test phủ 100% Nhánh!"
   },
   {
-    id: "q4_13",
-    chapter: 4,
-    section: "4.3.2",
-    kLevel: "K2",
-    difficulty: "normal",
-    scenario: "Một bộ kiểm thử đạt được 100% Độ bao phủ nhánh (Branch Coverage) trên một mô-đun phần mềm. Phát biểu nào sau đây LUÔN ĐÚNG?",
-    options: [
-      "A. Mô-đun đó hoàn toàn không còn lỗi trong các biểu thức điều kiện.",
-      "B. Bộ kiểm thử đó chắc chắn cũng đạt 100% Độ bao phủ câu lệnh (Statement Coverage) trên mô-đun đó.",
-      "C. Mọi tổ hợp điều kiện boolean phức hợp trong mô-đun đều đã được kiểm thử.",
-      "D. Tất cả các phân vùng tương đương không hợp lệ đều đã được kiểm thử."
+    "id": "q4_13",
+    "chapter": 4,
+    "section": "4.3.2",
+    "kLevel": "K2",
+    "difficulty": "normal",
+    "scenario": "Một bộ kiểm thử đạt được 100% Độ bao phủ nhánh (Branch Coverage) trên một mô-đun phần mềm. Phát biểu nào sau đây LUÔN ĐÚNG?",
+    "options": [
+      "A. Bộ kiểm thử đó chắc chắn cũng đạt 100% Độ bao phủ câu lệnh (Statement Coverage) trên mô-đun đó.",
+      "B. Tất cả các phân vùng tương đương không hợp lệ đều đã được kiểm thử.",
+      "C. Mô-đun đó hoàn toàn không còn lỗi trong các biểu thức điều kiện.",
+      "D. Mọi tổ hợp điều kiện boolean phức hợp trong mô-đun đều đã được kiểm thử."
     ],
-    correct: 1,
-    explanation: "Độ bao phủ nhánh bao hàm (subsumes) độ bao phủ câu lệnh: khi đã đi qua mọi nhánh trên đồ thị dòng điều khiển thì chắc chắn mọi câu lệnh thực thi được đều đã được chạy qua.",
-    mnemonic: "100% Bao phủ Nhánh => Chắc chắn đạt 100% Bao phủ Câu lệnh (Luôn đúng!)."
+    "correct": 0,
+    "explanation": "Độ bao phủ nhánh bao hàm (subsumes) độ bao phủ câu lệnh: khi đã đi qua mọi nhánh trên đồ thị dòng điều khiển thì chắc chắn mọi câu lệnh thực thi được đều đã được chạy qua.",
+    "mnemonic": "100% Bao phủ Nhánh => Chắc chắn đạt 100% Bao phủ Câu lệnh (Luôn đúng!)."
   },
   {
-    id: "q4_14",
-    chapter: 4,
-    section: "4.3.3",
-    kLevel: "K2",
-    difficulty: "normal",
-    scenario: "Điểm mạnh cốt lõi của các kỹ thuật kiểm thử hộp trắng so với các kỹ thuật kiểm thử hộp đen là gì?",
-    options: [
+    "id": "q4_14",
+    "chapter": 4,
+    "section": "4.3.3",
+    "kLevel": "K2",
+    "difficulty": "normal",
+    "scenario": "Điểm mạnh cốt lõi của các kỹ thuật kiểm thử hộp trắng so với các kỹ thuật kiểm thử hộp đen là gì?",
+    "options": [
       "A. Kiểm thử hộp trắng phát hiện được các yêu cầu bị thiếu chưa từng được lập trình trong code.",
       "B. Kiểm thử hộp trắng bao phủ toàn bộ phần mã nguồn đã cài đặt, giúp phát hiện các đoạn code thừa hoặc logic ẩn không được nêu trong đặc tả.",
       "C. Kiểm thử hộp trắng không đòi hỏi kiến thức về lập trình hay kiến trúc hệ thống.",
       "D. Kiểm thử hộp trắng giúp thẩm định xem phần mềm có đáp ứng đúng kỳ vọng thực tế của người dùng cuối hay không."
     ],
-    correct: 1,
-    explanation: "Vì kiểm thử hộp trắng dựa trực tiếp trên mã nguồn nên nó có thể phát hiện lỗi trong các đoạn code làm thừa (backdoor, logic phụ không có trong đặc tả) mà kiểm thử hộp đen không thể biết để kiểm tra; ngược lại hộp trắng không phát hiện được yêu cầu bị quên chưa viết code.",
-    mnemonic: "Hộp đen bắt lỗi Làm thiếu (Omission); Hộp trắng bắt lỗi Làm thừa/Code ẩn (Commission)."
+    "correct": 1,
+    "explanation": "Vì kiểm thử hộp trắng dựa trực tiếp trên mã nguồn nên nó có thể phát hiện lỗi trong các đoạn code làm thừa (backdoor, logic phụ không có trong đặc tả) mà kiểm thử hộp đen không thể biết để kiểm tra; ngược lại hộp trắng không phát hiện được yêu cầu bị quên chưa viết code.",
+    "mnemonic": "Hộp đen bắt lỗi Làm thiếu (Omission); Hộp trắng bắt lỗi Làm thừa/Code ẩn (Commission)."
   },
   {
-    id: "q4_15",
-    chapter: 4,
-    section: "4.4.1",
-    kLevel: "K2",
-    difficulty: "easy",
-    scenario: "Một kiểm thử viên giàu kinh nghiệm lập danh sách các lỗi phổ biến mà lập trình viên hay mắc phải khi tính toán ngày tháng (như ngày 29/02 năm nhuận, lệch múi giờ, giá trị thời gian null) và thiết kế các ca kiểm thử nhắm thẳng vào việc kích hoạt các lỗi đó. Phương pháp tiếp cận có hệ thống này của kỹ thuật Đoán lỗi (Error Guessing) được gọi là gì?",
-    options: [
-      "A. Kiểm thử nhánh (Branch Testing)",
-      "B. Tấn công lỗi (Fault Attack)",
-      "C. Quản lý kiểm thử theo phiên (Session-Based Test Management)",
-      "D. Phát triển hướng kiểm thử chấp nhận (ATDD)"
+    "id": "q4_15",
+    "chapter": 4,
+    "section": "4.4.1",
+    "kLevel": "K2",
+    "difficulty": "easy",
+    "scenario": "Một kiểm thử viên giàu kinh nghiệm lập danh sách các lỗi phổ biến mà lập trình viên hay mắc phải khi tính toán ngày tháng (như ngày 29/02 năm nhuận, lệch múi giờ, giá trị thời gian null) và thiết kế các ca kiểm thử nhắm thẳng vào việc kích hoạt các lỗi đó. Phương pháp tiếp cận có hệ thống này của kỹ thuật Đoán lỗi (Error Guessing) được gọi là gì?",
+    "options": [
+      "A. Quản lý kiểm thử theo phiên (Session-Based Test Management)",
+      "B. Phát triển hướng kiểm thử chấp nhận (ATDD)",
+      "C. Tấn công lỗi (Fault Attack)",
+      "D. Kiểm thử nhánh (Branch Testing)"
     ],
-    correct: 1,
-    explanation: "Tấn công lỗi (Fault attack) là cách tiếp cận có phương pháp của kỹ thuật đoán lỗi, trong đó kiểm thử viên tạo hoặc sử dụng danh sách các sai sót, khiếm khuyết và hỏng hóc có thể xảy ra để thiết kế test nhắm mục tiêu.",
-    mnemonic: "Đoán lỗi (Error Guessing) + Danh sách lỗi có hệ thống = Tấn công lỗi (Fault Attack)."
+    "correct": 2,
+    "explanation": "Tấn công lỗi (Fault attack) là cách tiếp cận có phương pháp của kỹ thuật đoán lỗi, trong đó kiểm thử viên tạo hoặc sử dụng danh sách các sai sót, khiếm khuyết và hỏng hóc có thể xảy ra để thiết kế test nhắm mục tiêu.",
+    "mnemonic": "Đoán lỗi (Error Guessing) + Danh sách lỗi có hệ thống = Tấn công lỗi (Fault Attack)."
   },
   {
-    id: "q4_16",
-    chapter: 4,
-    section: "4.4.2",
-    kLevel: "K2",
-    difficulty: "normal",
-    scenario: "Khi một dự án có rất ít tài liệu đặc tả viết sẵn và chịu áp lực thời gian gấp rút, trưởng nhóm kiểm thử giao cho các kiểm thử viên các phiên làm việc giới hạn 90 phút (time-boxed sessions) định hướng bởi một Điều lệ kiểm thử (Test Charter) nêu rõ mục tiêu khám phá. Kỹ thuật nào đang được áp dụng?",
-    options: [
-      "A. Kiểm thử bảng quyết định (Decision Table Testing)",
-      "B. Kiểm thử thăm dò (Exploratory Testing)",
+    "id": "q4_16",
+    "chapter": 4,
+    "section": "4.4.2",
+    "kLevel": "K2",
+    "difficulty": "normal",
+    "scenario": "Khi một dự án có rất ít tài liệu đặc tả viết sẵn và chịu áp lực thời gian gấp rút, trưởng nhóm kiểm thử giao cho các kiểm thử viên các phiên làm việc giới hạn 90 phút (time-boxed sessions) định hướng bởi một Điều lệ kiểm thử (Test Charter) nêu rõ mục tiêu khám phá. Kỹ thuật nào đang được áp dụng?",
+    "options": [
+      "A. Phân tích giá trị biên (Boundary Value Analysis)",
+      "B. Kiểm thử bảng quyết định (Decision Table Testing)",
       "C. Kiểm thử câu lệnh (Statement Testing)",
-      "D. Phân tích giá trị biên (Boundary Value Analysis)"
+      "D. Kiểm thử thăm dò (Exploratory Testing)"
     ],
-    correct: 1,
-    explanation: "Kiểm thử thăm dò (Exploratory testing) thực hiện đồng thời việc học hỏi, thiết kế kiểm thử và thực thi kiểm thử, thường được tổ chức theo các phiên giới hạn thời gian (session-based testing) dựa trên điều lệ kiểm thử (test charter).",
-    mnemonic: "Ít đặc tả + Phiên giới hạn giờ (Time-boxed Charter) + Vừa học vừa test = Kiểm thử thăm dò."
+    "correct": 3,
+    "explanation": "Kiểm thử thăm dò (Exploratory testing) thực hiện đồng thời việc học hỏi, thiết kế kiểm thử và thực thi kiểm thử, thường được tổ chức theo các phiên giới hạn thời gian (session-based testing) dựa trên điều lệ kiểm thử (test charter).",
+    "mnemonic": "Ít đặc tả + Phiên giới hạn giờ (Time-boxed Charter) + Vừa học vừa test = Kiểm thử thăm dò."
   },
   {
-    id: "q4_17",
-    chapter: 4,
-    section: "4.4.3",
-    kLevel: "K2",
-    difficulty: "normal",
-    scenario: "Nhóm kiểm thử nên duy trì và cập nhật danh sách kiểm tra (checklist) dùng cho Kiểm thử dựa trên danh sách kiểm tra (Checklist-Based Testing) qua nhiều đợt phát hành như thế nào để giữ được hiệu quả cao?",
-    options: [
-      "A. Không bao giờ xóa bất kỳ mục nào để danh sách ngày càng dài và đầy đủ vô hạn.",
-      "B. Chuyển toàn bộ các mục trong checklist thành unit test mức thấp rồi xóa bỏ hoàn toàn checklist.",
-      "C. Thường xuyên cập nhật checklist bằng cách bổ sung các mẫu lỗi nghiêm trọng mới phát hiện và loại bỏ hoặc tự động hóa các mục kiểm tra cơ bản lặp lại.",
+    "id": "q4_17",
+    "chapter": 4,
+    "section": "4.4.3",
+    "kLevel": "K2",
+    "difficulty": "normal",
+    "scenario": "Nhóm kiểm thử nên duy trì và cập nhật danh sách kiểm tra (checklist) dùng cho Kiểm thử dựa trên danh sách kiểm tra (Checklist-Based Testing) qua nhiều đợt phát hành như thế nào để giữ được hiệu quả cao?",
+    "options": [
+      "A. Thường xuyên cập nhật checklist bằng cách bổ sung các mẫu lỗi nghiêm trọng mới phát hiện và loại bỏ hoặc tự động hóa các mục kiểm tra cơ bản lặp lại.",
+      "B. Không bao giờ xóa bất kỳ mục nào để danh sách ngày càng dài và đầy đủ vô hạn.",
+      "C. Chuyển toàn bộ các mục trong checklist thành unit test mức thấp rồi xóa bỏ hoàn toàn checklist.",
       "D. Chỉ ghi các giá trị dữ liệu đầu vào cố định vào checklist thay vì các điều kiện kiểm thử tổng quát."
     ],
-    correct: 2,
-    explanation: "Do nghịch lý thuốc trừ sâu (pesticide paradox), checklist sẽ giảm dần hiệu quả theo thời gian nếu không được làm mới bằng các kinh nghiệm lỗi mới và lược bỏ những mục rủi ro thấp hoặc đã được tự động hóa.",
-    mnemonic: "Lược bỏ mục cũ/đã auto + Thêm mẫu lỗi mới = Giữ Checklist luôn sắc bén."
+    "correct": 0,
+    "explanation": "Do nghịch lý thuốc trừ sâu (pesticide paradox), checklist sẽ giảm dần hiệu quả theo thời gian nếu không được làm mới bằng các kinh nghiệm lỗi mới và lược bỏ những mục rủi ro thấp hoặc đã được tự động hóa.",
+    "mnemonic": "Lược bỏ mục cũ/đã auto + Thêm mẫu lỗi mới = Giữ Checklist luôn sắc bén."
   },
   {
-    id: "q4_18",
-    chapter: 4,
-    section: "4.5.1",
-    kLevel: "K2",
-    difficulty: "easy",
-    scenario: "Trong kỹ thuật Viết User Story cộng tác (Collaborative User Story Writing), mô hình '3 chữ C' (3 C's) mô tả ba khía cạnh thiết yếu của một User Story. Ba chữ C đó là gì?",
-    options: [
-      "A. Code, Coverage, Completion",
+    "id": "q4_18",
+    "chapter": 4,
+    "section": "4.5.1",
+    "kLevel": "K2",
+    "difficulty": "easy",
+    "scenario": "Trong kỹ thuật Viết User Story cộng tác (Collaborative User Story Writing), mô hình '3 chữ C' (3 C's) mô tả ba khía cạnh thiết yếu của một User Story. Ba chữ C đó là gì?",
+    "options": [
+      "A. Context, Condition, Consequence",
       "B. Card (Thẻ), Conversation (Cuộc trò chuyện), Confirmation (Sự xác nhận)",
-      "C. Context, Condition, Consequence",
-      "D. Charter, Checklist, Criteria"
+      "C. Charter, Checklist, Criteria",
+      "D. Code, Coverage, Completion"
     ],
-    correct: 1,
-    explanation: "Mô hình 3 C gồm: Card (phương tiện vật lý hoặc điện tử ghi câu chuyện), Conversation (cuộc trao đổi giải thích cách phần mềm sẽ được sử dụng), và Confirmation (các tiêu chí chấp nhận - acceptance criteria).",
-    mnemonic: "3 C của User Story = Card (Thẻ) + Conversation (Trò chuyện) + Confirmation (Tiêu chí chấp nhận)."
+    "correct": 1,
+    "explanation": "Mô hình 3 C gồm: Card (phương tiện vật lý hoặc điện tử ghi câu chuyện), Conversation (cuộc trao đổi giải thích cách phần mềm sẽ được sử dụng), và Confirmation (các tiêu chí chấp nhận - acceptance criteria).",
+    "mnemonic": "3 C của User Story = Card (Thẻ) + Conversation (Trò chuyện) + Confirmation (Tiêu chí chấp nhận)."
   },
   {
-    id: "q4_19",
-    chapter: 4,
-    section: "4.5.1",
-    kLevel: "K2",
-    difficulty: "normal",
-    scenario: "Trong buổi làm mịn backlog (backlog refinement), kiểm thử viên chỉ ra rằng một User Story ('Là người mua hàng, tôi muốn trang web thật thân thiện và dễ dùng') không có bất kỳ tiêu chí rõ ràng nào để kiểm tra xem nó đã đạt yêu cầu hay chưa. Chữ cái nào trong tiêu chuẩn INVEST đang bị vi phạm?",
-    options: [
-      "A. I — Independent (Độc lập)",
-      "B. N — Negotiable (Có thể thương lượng)",
-      "C. S — Small (Nhỏ gọn)",
-      "D. T — Testable (Kiểm thử được)"
+    "id": "q4_19",
+    "chapter": 4,
+    "section": "4.5.1",
+    "kLevel": "K2",
+    "difficulty": "normal",
+    "scenario": "Trong buổi làm mịn backlog (backlog refinement), kiểm thử viên chỉ ra rằng một User Story ('Là người mua hàng, tôi muốn trang web thật thân thiện và dễ dùng') không có bất kỳ tiêu chí rõ ràng nào để kiểm tra xem nó đã đạt yêu cầu hay chưa. Chữ cái nào trong tiêu chuẩn INVEST đang bị vi phạm?",
+    "options": [
+      "A. S — Small (Nhỏ gọn)",
+      "B. I — Independent (Độc lập)",
+      "C. T — Testable (Kiểm thử được)",
+      "D. N — Negotiable (Có thể thương lượng)"
     ],
-    correct: 3,
-    explanation: "INVEST viết tắt của Independent, Negotiable, Valuable, Estimable, Small và Testable. Các yêu cầu mơ hồ như 'thân thiện dễ dùng' mà không có tiêu chí chấp nhận đo lường được thì vi phạm tính Kiểm thử được (Testable).",
-    mnemonic: "INVEST: Independent, Negotiable, Valuable, Estimable, Small, Testable (Có thể kiểm thử)."
+    "correct": 2,
+    "explanation": "INVEST viết tắt của Independent, Negotiable, Valuable, Estimable, Small và Testable. Các yêu cầu mơ hồ như 'thân thiện dễ dùng' mà không có tiêu chí chấp nhận đo lường được thì vi phạm tính Kiểm thử được (Testable).",
+    "mnemonic": "INVEST: Independent, Negotiable, Valuable, Estimable, Small, Testable (Có thể kiểm thử)."
   },
   {
-    id: "q4_20",
-    chapter: 4,
-    section: "4.5.2",
-    kLevel: "K3",
-    difficulty: "normal",
-    scenario: "Bạn đang viết Tiêu chí chấp nhận hướng kịch bản (scenario-oriented acceptance criteria) theo định dạng Given/When/Then cho User Story rút tiền tại cây ATM. Phát biểu nào sau đây tuân thủ ĐÚNG cấu trúc Given/When/Then?",
-    options: [
+    "id": "q4_20",
+    "chapter": 4,
+    "section": "4.5.2",
+    "kLevel": "K2",
+    "difficulty": "normal",
+    "scenario": "Bạn đang viết Tiêu chí chấp nhận hướng kịch bản (scenario-oriented acceptance criteria) theo định dạng Given/When/Then cho User Story rút tiền tại cây ATM. Phát biểu nào sau đây tuân thủ ĐÚNG cấu trúc Given/When/Then?",
+    "options": [
       "A. GIVEN người dùng yêu cầu rút $100, WHEN tài khoản có $500, THEN thẻ ATM được đưa vào máy.",
-      "B. GIVEN tài khoản đã xác thực có số dư $500 và máy ATM còn đủ tiền, WHEN người dùng yêu cầu rút $100, THEN máy trả ra $100 và cập nhật số dư còn $400.",
-      "C. GIVEN máy trả ra $100, WHEN số dư còn $400, THEN người dùng đăng nhập.",
-      "D. GIVEN bảng cơ sở dữ liệu có cột balance, WHEN câu lệnh SQL UPDATE chạy, THEN trả về mã HTTP 200."
+      "B. GIVEN máy trả ra $100, WHEN số dư còn $400, THEN người dùng đăng nhập.",
+      "C. GIVEN bảng cơ sở dữ liệu có cột balance, WHEN câu lệnh SQL UPDATE chạy, THEN trả về mã HTTP 200.",
+      "D. GIVEN tài khoản đã xác thực có số dư $500 và máy ATM còn đủ tiền, WHEN người dùng yêu cầu rút $100, THEN máy trả ra $100 và cập nhật số dư còn $400."
     ],
-    correct: 1,
-    explanation: "GIVEN xác định điều kiện tiên quyết / trạng thái ban đầu, WHEN xác định hành động kích hoạt của tác nhân, và THEN xác định kết quả đầu ra mong đợi có thể kiểm chứng.",
-    mnemonic: "GIVEN [Điều kiện ban đầu], WHEN [Hành động kích hoạt], THEN [Kết quả mong đợi]."
+    "correct": 3,
+    "explanation": "GIVEN xác định điều kiện tiên quyết / trạng thái ban đầu, WHEN xác định hành động kích hoạt của tác nhân, và THEN xác định kết quả đầu ra mong đợi có thể kiểm chứng.",
+    "mnemonic": "GIVEN [Điều kiện ban đầu], WHEN [Hành động kích hoạt], THEN [Kết quả mong đợi]."
   },
   {
-    id: "q4_21",
-    chapter: 4,
-    section: "4.5.2",
-    kLevel: "K2",
-    difficulty: "easy",
-    scenario: "Hai định dạng chính nào được ISTQB CTFL v4.0 nhấn mạnh khi viết Tiêu chí chấp nhận (Acceptance Criteria) cho một User Story?",
-    options: [
+    "id": "q4_21",
+    "chapter": 4,
+    "section": "4.5.2",
+    "kLevel": "K2",
+    "difficulty": "easy",
+    "scenario": "Hai định dạng chính nào được ISTQB CTFL v4.0 nhấn mạnh khi viết Tiêu chí chấp nhận (Acceptance Criteria) cho một User Story?",
+    "options": [
       "A. Hướng kịch bản (Scenario-oriented, ví dụ Given/When/Then) và Hướng quy tắc (Rule-oriented, ví dụ danh sách gạch đầu dòng các quy tắc)",
-      "B. Lưu đồ hộp trắng (White-box flowcharts) và Công thức độ phức tạp Cyclomatic",
-      "C. Biểu đồ Gantt và Bảng ước lượng PERT",
-      "D. Chú thích trong mã nguồn (Source code comments) và Database triggers"
+      "B. Biểu đồ Gantt và Bảng ước lượng PERT",
+      "C. Chú thích trong mã nguồn (Source code comments) và Database triggers",
+      "D. Lưu đồ hộp trắng (White-box flowcharts) và Công thức độ phức tạp Cyclomatic"
     ],
-    correct: 0,
-    explanation: "Đề cương ISTQB v4.0 nêu rõ hai cách phổ biến để viết tiêu chí chấp nhận: hướng kịch bản (Scenario-oriented như Given/When/Then trong BDD) và hướng quy tắc (Rule-oriented như danh sách các quy tắc nghiệp vụ hoặc bảng ánh xạ đầu vào-đầu ra).",
-    mnemonic: "Định dạng Tiêu chí chấp nhận = Hướng Kịch bản (Given/When/Then) hoặc Hướng Quy tắc (Bullet Rules)."
+    "correct": 0,
+    "explanation": "Đề cương ISTQB v4.0 nêu rõ hai cách phổ biến để viết tiêu chí chấp nhận: hướng kịch bản (Scenario-oriented như Given/When/Then trong BDD) và hướng quy tắc (Rule-oriented như danh sách các quy tắc nghiệp vụ hoặc bảng ánh xạ đầu vào-đầu ra).",
+    "mnemonic": "Định dạng Tiêu chí chấp nhận = Hướng Kịch bản (Given/When/Then) hoặc Hướng Quy tắc (Bullet Rules)."
   },
   {
-    id: "q4_22",
-    chapter: 4,
-    section: "4.5.3",
-    kLevel: "K2",
-    difficulty: "normal",
-    scenario: "Phát biểu nào sau đây mô tả ĐÚNG NHẤT về Phát triển hướng kiểm thử chấp nhận (Acceptance Test-Driven Development - ATDD)?",
-    options: [
-      "A. Lập trình viên viết unit test sau khi mã nguồn ứng dụng đã được triển khai lên môi trường production.",
+    "id": "q4_22",
+    "chapter": 4,
+    "section": "4.5.3",
+    "kLevel": "K2",
+    "difficulty": "normal",
+    "scenario": "Phát biểu nào sau đây mô tả ĐÚNG NHẤT về Phát triển hướng kiểm thử chấp nhận (Acceptance Test-Driven Development - ATDD)?",
+    "options": [
+      "A. Quản lý dự án sử dụng các bài kiểm thử chấp nhận để đo tốc độ code của từng lập trình viên.",
       "B. Các thành viên từ nhiều góc nhìn (khách hàng/nghiệp vụ, lập trình viên, kiểm thử viên) cùng nhau xây dựng các ca kiểm thử chấp nhận từ tiêu chí chấp nhận TRƯỚC KHI bắt đầu lập trình tính năng.",
-      "C. Kiểm thử viên làm việc độc lập một mình sau giai đoạn tích hợp hệ thống để tự động hóa bộ kiểm thử hồi quy.",
-      "D. Quản lý dự án sử dụng các bài kiểm thử chấp nhận để đo tốc độ code của từng lập trình viên."
+      "C. Lập trình viên viết unit test sau khi mã nguồn ứng dụng đã được triển khai lên môi trường production.",
+      "D. Kiểm thử viên làm việc độc lập một mình sau giai đoạn tích hợp hệ thống để tự động hóa bộ kiểm thử hồi quy."
     ],
-    correct: 1,
-    explanation: "ATDD là phương pháp tiếp cận ưu tiên kiểm thử trước (test-first) dựa trên sự cộng tác của bộ ba 'Three Amigos' (Nghiệp vụ, Phát triển, Kiểm thử) nhằm định nghĩa các ca kiểm thử chấp nhận trước khi cài đặt mã nguồn cho User Story.",
-    mnemonic: "ATDD = Bộ ba Three Amigos cùng viết Kiểm thử chấp nhận TRƯỚC KHI viết Code."
+    "correct": 1,
+    "explanation": "ATDD là phương pháp tiếp cận ưu tiên kiểm thử trước (test-first) dựa trên sự cộng tác của bộ ba 'Three Amigos' (Nghiệp vụ, Phát triển, Kiểm thử) nhằm định nghĩa các ca kiểm thử chấp nhận trước khi cài đặt mã nguồn cho User Story.",
+    "mnemonic": "ATDD = Bộ ba Three Amigos cùng viết Kiểm thử chấp nhận TRƯỚC KHI viết Code."
   },
   {
-    id: "q5_01",
-    chapter: 5,
-    section: "5.1.1",
-    kLevel: "K2",
-    difficulty: "easy",
-    scenario: "Điều nào sau đây KHÔNG PHẢI là mục đích điển hình của Kế hoạch kiểm thử (Test Plan)?",
-    options: [
-      "A. Ghi lại phương tiện và lịch trình để đạt được các mục tiêu kiểm thử.",
-      "B. Giúp đảm bảo rằng các hoạt động kiểm thử được thực hiện sẽ đáp ứng các tiêu chí đã thiết lập.",
-      "C. Đóng vai trò là phương tiện giao tiếp với các thành viên trong nhóm và các bên liên quan khác.",
-      "D. Đóng băng cứng lịch trình dự án để không một thay đổi nào được phép xảy ra sau khi bắt đầu thực thi kiểm thử."
+    "id": "q5_01",
+    "chapter": 5,
+    "section": "5.1.1",
+    "kLevel": "K2",
+    "difficulty": "easy",
+    "scenario": "Điều nào sau đây KHÔNG PHẢI là mục đích điển hình của Kế hoạch kiểm thử (Test Plan)?",
+    "options": [
+      "A. Giúp đảm bảo rằng các hoạt động kiểm thử được thực hiện sẽ đáp ứng các tiêu chí đã thiết lập.",
+      "B. Đóng vai trò là phương tiện giao tiếp với các thành viên trong nhóm và các bên liên quan khác.",
+      "C. Đóng băng cứng lịch trình dự án để không một thay đổi nào được phép xảy ra sau khi bắt đầu thực thi kiểm thử.",
+      "D. Ghi lại phương tiện và lịch trình để đạt được các mục tiêu kiểm thử."
     ],
-    correct: 3,
-    explanation: "Lập kế hoạch kiểm thử là hoạt động diễn ra liên tục trong suốt vòng đời dự án; kế hoạch kiểm thử luôn được cập nhật linh hoạt khi rủi ro và thông tin phản hồi thay đổi, không bao giờ dùng để đóng băng thay đổi.",
-    mnemonic: "Kế hoạch kiểm thử (Test Plan) định hướng & giao tiếp — là tài liệu sống, KHÔNG đóng băng cứng."
+    "correct": 2,
+    "explanation": "Lập kế hoạch kiểm thử là hoạt động diễn ra liên tục trong suốt vòng đời dự án; kế hoạch kiểm thử luôn được cập nhật linh hoạt khi rủi ro và thông tin phản hồi thay đổi, không bao giờ dùng để đóng băng thay đổi.",
+    "mnemonic": "Kế hoạch kiểm thử (Test Plan) định hướng & giao tiếp — là tài liệu sống, KHÔNG đóng băng cứng."
   },
   {
-    id: "q5_02",
-    chapter: 5,
-    section: "5.1.2",
-    kLevel: "K2",
-    difficulty: "normal",
-    scenario: "Trong phát triển phần mềm Agile, Tiêu chí đầu vào (Entry Criteria) và Tiêu chí đầu ra (Exit Criteria) khi áp dụng cho một User Story thường được gọi bằng tên gì?",
-    options: [
-      "A. Tiêu chí đầu vào = Definition of Done (DoD); Tiêu chí đầu ra = Definition of Ready (DoR)",
-      "B. Tiêu chí đầu vào = Definition of Ready (DoR); Tiêu chí đầu ra = Definition of Done (DoD)",
+    "id": "q5_02",
+    "chapter": 5,
+    "section": "5.1.3",
+    "kLevel": "K2",
+    "difficulty": "normal",
+    "scenario": "Trong phát triển phần mềm Agile, Tiêu chí đầu vào (Entry Criteria) và Tiêu chí đầu ra (Exit Criteria) khi áp dụng cho một User Story thường được gọi bằng tên gì?",
+    "options": [
+      "A. Tiêu chí đầu vào = Biểu đồ Burn-down; Tiêu chí đầu ra = Ghi chú phát hành (Release Note)",
+      "B. Tiêu chí đầu vào = Definition of Done (DoD); Tiêu chí đầu ra = Definition of Ready (DoR)",
       "C. Tiêu chí đầu vào = Điều lệ kiểm thử (Test Charter); Tiêu chí đầu ra = Vận tốc nhóm (Velocity)",
-      "D. Tiêu chí đầu vào = Biểu đồ Burn-down; Tiêu chí đầu ra = Ghi chú phát hành (Release Note)"
+      "D. Tiêu chí đầu vào = Definition of Ready (DoR); Tiêu chí đầu ra = Definition of Done (DoD)"
     ],
-    correct: 1,
-    explanation: "Trong Agile, Tiêu chí đầu vào để một User Story đủ điều kiện đưa vào Sprint được gọi là Definition of Ready (DoR - Định nghĩa Sẵn sàng), còn Tiêu chí đầu ra để xác nhận hoàn tất được gọi là Definition of Done (DoD - Định nghĩa Hoàn thành).",
-    mnemonic: "Ready (DoR) = Đủ điều kiện VÀO Sprint; Done (DoD) = Đủ điều kiện HOÀN TẤT ra khỏi Sprint."
+    "correct": 3,
+    "explanation": "Trong Agile, Tiêu chí đầu vào để một User Story đủ điều kiện đưa vào Sprint được gọi là Definition of Ready (DoR - Định nghĩa Sẵn sàng), còn Tiêu chí đầu ra để xác nhận hoàn tất được gọi là Definition of Done (DoD - Định nghĩa Hoàn thành).",
+    "mnemonic": "Ready (DoR) = Đủ điều kiện VÀO Sprint; Done (DoD) = Đủ điều kiện HOÀN TẤT ra khỏi Sprint."
   },
   {
-    id: "q5_03",
-    chapter: 5,
-    section: "5.1.3",
-    kLevel: "K2",
-    difficulty: "normal",
-    scenario: "Cặp phân loại nào sau đây sắp xếp ĐÚNG 4 kỹ thuật ước lượng nỗ lực kiểm thử theo chương trình ISTQB CTFL v4.0?",
-    options: [
+    "id": "q5_03",
+    "chapter": 5,
+    "section": "5.1.4",
+    "kLevel": "K2",
+    "difficulty": "normal",
+    "scenario": "Cặp phân loại nào sau đây sắp xếp ĐÚNG 4 kỹ thuật ước lượng nỗ lực kiểm thử theo chương trình ISTQB CTFL v4.0?",
+    "options": [
       "A. Dựa trên số liệu (Metrics-based): Ước lượng theo tỷ lệ (Ratios), Ngoại suy (Extrapolation) | Dựa trên chuyên gia (Expert-based): Wideband Delphi, Ước lượng 3 điểm (Three-point estimation)",
       "B. Dựa trên số liệu: Wideband Delphi, Planning Poker | Dựa trên chuyên gia: Ngoại suy, Ước lượng 3 điểm",
       "C. Dựa trên số liệu: Ước lượng 3 điểm, Tỷ lệ | Dựa trên chuyên gia: Ngoại suy, Biểu đồ Burndown",
       "D. Dựa trên số liệu: Độ phức tạp Cyclomatic, BVA | Dựa trên chuyên gia: Đoán lỗi, Ước lượng theo Checklist"
     ],
-    correct: 0,
-    explanation: "Kỹ thuật dựa trên số liệu (Metrics-based) dựa vào dữ liệu/con số (Tỷ lệ từ các dự án cũ, Ngoại suy từ xu hướng của dự án hiện tại). Kỹ thuật dựa trên chuyên gia (Expert-based) dựa vào kinh nghiệm con người (Wideband Delphi/Planning Poker và Ước lượng 3 điểm).",
-    mnemonic: "Số liệu (Metrics) = Tỷ lệ (Ratios) + Ngoại suy (Extrapolation); Chuyên gia (Expert) = Wideband Delphi + Ước lượng 3 điểm (PERT)."
+    "correct": 0,
+    "explanation": "Kỹ thuật dựa trên số liệu (Metrics-based) dựa vào dữ liệu/con số (Tỷ lệ từ các dự án cũ, Ngoại suy từ xu hướng của dự án hiện tại). Kỹ thuật dựa trên chuyên gia (Expert-based) dựa vào kinh nghiệm con người (Wideband Delphi/Planning Poker và Ước lượng 3 điểm).",
+    "mnemonic": "Số liệu (Metrics) = Tỷ lệ (Ratios) + Ngoại suy (Extrapolation); Chuyên gia (Expert) = Wideband Delphi + Ước lượng 3 điểm (PERT)."
   },
   {
-    id: "q5_04",
-    chapter: 5,
-    section: "5.1.3",
-    kLevel: "K3",
-    difficulty: "normal",
-    scenario: "Sử dụng kỹ thuật Ước lượng 3 điểm (Three-Point Estimation), các chuyên gia ước lượng nỗ lực kiểm thử cho mô-đun thanh toán như sau: Lạc quan nhất (a) = 10 giờ-người, Khả dĩ nhất (m) = 19 giờ-người, và Bi quan nhất (b) = 34 giờ-người. Nỗ lực kỳ vọng (E) và Độ lệch chuẩn (SD) bằng bao nhiêu?",
-    options: [
-      "A. E = 21 giờ, SD = 4 giờ",
+    "id": "q5_04",
+    "chapter": 5,
+    "section": "5.1.4",
+    "kLevel": "K3",
+    "difficulty": "normal",
+    "scenario": "Sử dụng kỹ thuật Ước lượng 3 điểm (Three-Point Estimation), các chuyên gia ước lượng nỗ lực kiểm thử cho mô-đun thanh toán như sau: Lạc quan nhất (a) = 10 giờ-người, Khả dĩ nhất (m) = 19 giờ-người, và Bi quan nhất (b) = 34 giờ-người. Nỗ lực kỳ vọng (E) và Độ lệch chuẩn (SD) bằng bao nhiêu?",
+    "options": [
+      "A. E = 20 giờ, SD = 6 giờ",
       "B. E = 20 giờ, SD = 4 giờ",
-      "C. E = 20 giờ, SD = 6 giờ",
-      "D. E = 19 giờ, SD = 4 giờ"
+      "C. E = 19 giờ, SD = 4 giờ",
+      "D. E = 21 giờ, SD = 4 giờ"
     ],
-    correct: 1,
-    explanation: "Áp dụng công thức PERT: E = (a + 4m + b) / 6 = (10 + 4*19 + 34) / 6 = (10 + 76 + 34) / 6 = 120 / 6 = 20 giờ. Độ lệch chuẩn SD = (b - a) / 6 = (34 - 10) / 6 = 24 / 6 = 4 giờ.",
-    mnemonic: "Công thức PERT: E = (a + 4m + b) / 6; SD = (b - a) / 6."
+    "correct": 1,
+    "explanation": "Áp dụng công thức PERT: E = (a + 4m + b) / 6 = (10 + 4*19 + 34) / 6 = (10 + 76 + 34) / 6 = 120 / 6 = 20 giờ. Độ lệch chuẩn SD = (b - a) / 6 = (34 - 10) / 6 = 24 / 6 = 4 giờ.",
+    "mnemonic": "Công thức PERT: E = (a + 4m + b) / 6; SD = (b - a) / 6."
   },
   {
-    id: "q5_05",
-    chapter: 5,
-    section: "5.1.3",
-    kLevel: "K2",
-    difficulty: "easy",
-    scenario: "Trong các dự án trước đây tại công ty bạn, tỷ lệ nỗ lực giữa lập trình viên và kiểm thử viên luôn duy trì ổn định ở mức 3:2. Với một dự án mới có nỗ lực phát triển ước tính là 600 ngày-người, quản lý kiểm thử ước lượng cần 400 ngày-người cho kiểm thử. Kỹ thuật ước lượng nào đang được sử dụng?",
-    options: [
-      "A. Wideband Delphi",
-      "B. Ước lượng 3 điểm (Three-point estimation)",
+    "id": "q5_05",
+    "chapter": 5,
+    "section": "5.1.4",
+    "kLevel": "K2",
+    "difficulty": "easy",
+    "scenario": "Trong các dự án trước đây tại công ty bạn, tỷ lệ nỗ lực giữa lập trình viên và kiểm thử viên luôn duy trì ổn định ở mức 3:2. Với một dự án mới có nỗ lực phát triển ước tính là 600 ngày-người, quản lý kiểm thử ước lượng cần 400 ngày-người cho kiểm thử. Kỹ thuật ước lượng nào đang được sử dụng?",
+    "options": [
+      "A. Ngoại suy (Extrapolation)",
+      "B. Wideband Delphi",
       "C. Ước lượng dựa trên tỷ lệ (Estimation based on ratios)",
-      "D. Ngoại suy (Extrapolation)"
+      "D. Ước lượng 3 điểm (Three-point estimation)"
     ],
-    correct: 2,
-    explanation: "Ước lượng dựa trên tỷ lệ (Estimation based on ratios) sử dụng các tỷ lệ chuẩn thu thập từ dữ liệu lịch sử của các dự án trước đó (như tỷ lệ nỗ lực Dev:Test) để dự tính nỗ lực cho dự án mới.",
-    mnemonic: "Dùng Tỷ lệ lịch sử từ các dự án cũ (như Dev:Test = 3:2) = Ước lượng dựa trên tỷ lệ (Ratios)."
+    "correct": 2,
+    "explanation": "Ước lượng dựa trên tỷ lệ (Estimation based on ratios) sử dụng các tỷ lệ chuẩn thu thập từ dữ liệu lịch sử của các dự án trước đó (như tỷ lệ nỗ lực Dev:Test) để dự tính nỗ lực cho dự án mới.",
+    "mnemonic": "Dùng Tỷ lệ lịch sử từ các dự án cũ (như Dev:Test = 3:2) = Ước lượng dựa trên tỷ lệ (Ratios)."
   },
   {
-    id: "q5_06",
-    chapter: 5,
-    section: "5.1.4",
-    kLevel: "K3",
-    difficulty: "hard",
-    scenario: "Bạn cần thực thi 4 ca kiểm thử (TC1, TC2, TC3, TC4). Độ ưu tiên theo rủi ro của chúng là: TC2 (Cao nhất), TC4 (Cao), TC1 (Trung bình), TC3 (Thấp). Tuy nhiên, TC4 phụ thuộc vào dữ liệu kiểm thử do TC1 tạo ra, còn TC2 không phụ thuộc vào ai. Thứ tự thực thi kiểm thử tối ưu vừa tôn trọng sự phụ thuộc kỹ thuật vừa tối đa hóa độ bao phủ rủi ro sớm là gì?",
-    options: [
+    "id": "q5_06",
+    "chapter": 5,
+    "section": "5.1.5",
+    "kLevel": "K3",
+    "difficulty": "hard",
+    "scenario": "Bạn cần thực thi 4 ca kiểm thử (TC1, TC2, TC3, TC4). Độ ưu tiên theo rủi ro của chúng là: TC2 (Cao nhất), TC4 (Cao), TC1 (Trung bình), TC3 (Thấp). Tuy nhiên, TC4 phụ thuộc vào dữ liệu kiểm thử do TC1 tạo ra, còn TC2 không phụ thuộc vào ai. Thứ tự thực thi kiểm thử tối ưu vừa tôn trọng sự phụ thuộc kỹ thuật vừa tối đa hóa độ bao phủ rủi ro sớm là gì?",
+    "options": [
       "A. TC2 -> TC4 -> TC1 -> TC3",
-      "B. TC2 -> TC1 -> TC4 -> TC3",
-      "C. TC1 -> TC2 -> TC4 -> TC3",
-      "D. TC1 -> TC4 -> TC2 -> TC3"
+      "B. TC1 -> TC2 -> TC4 -> TC3",
+      "C. TC1 -> TC4 -> TC2 -> TC3",
+      "D. TC2 -> TC1 -> TC4 -> TC3"
     ],
-    correct: 1,
-    explanation: "TC2 có rủi ro cao nhất và không phụ thuộc vào ca nào nên chạy đầu tiên. TC4 có mức rủi ro cao tiếp theo nhưng bắt buộc phải có dữ liệu từ TC1 trước, vì vậy TC1 được đẩy lên chạy thứ hai để mở đường cho TC4 chạy ngay thứ ba, và cuối cùng là TC3.",
-    mnemonic: "Ưu tiên Rủi ro cao nhất trước, nhưng phải chạy ca điều kiện tiên quyết (Prerequisite) ngay trước ca phụ thuộc."
+    "correct": 3,
+    "explanation": "TC2 có rủi ro cao nhất và không phụ thuộc vào ca nào nên chạy đầu tiên. TC4 có mức rủi ro cao tiếp theo nhưng bắt buộc phải có dữ liệu từ TC1 trước, vì vậy TC1 được đẩy lên chạy thứ hai để mở đường cho TC4 chạy ngay thứ ba, và cuối cùng là TC3.",
+    "mnemonic": "Ưu tiên Rủi ro cao nhất trước, nhưng phải chạy ca điều kiện tiên quyết (Prerequisite) ngay trước ca phụ thuộc."
   },
   {
-    id: "q5_07",
-    chapter: 5,
-    section: "5.1.4",
-    kLevel: "K2",
-    difficulty: "normal",
-    scenario: "Một nhóm kiểm thử sắp xếp thứ tự bộ kiểm thử sao cho ca kiểm thử nào bao phủ được nhiều nhánh mã nguồn CHƯA ĐƯỢC BAO PHỦ nhất sẽ được chọn chạy tiếp theo, lặp lại cho đến khi toàn bộ các nhánh đều được bao phủ. Chiến lược ưu tiên ca kiểm thử nào đang được sử dụng?",
-    options: [
-      "A. Ưu tiên dựa trên rủi ro (Risk-based prioritization)",
-      "B. Ưu tiên theo độ bao phủ bổ sung (Additional coverage prioritization — một biến thể của ưu tiên dựa trên độ bao phủ)",
-      "C. Ưu tiên dựa trên yêu cầu (Requirements-based prioritization)",
-      "D. Ưu tiên dựa trên kinh nghiệm (Experience-based prioritization)"
+    "id": "q5_07",
+    "chapter": 5,
+    "section": "5.1.5",
+    "kLevel": "K2",
+    "difficulty": "normal",
+    "scenario": "Một nhóm kiểm thử sắp xếp thứ tự bộ kiểm thử sao cho ca kiểm thử nào bao phủ được nhiều nhánh mã nguồn CHƯA ĐƯỢC BAO PHỦ nhất sẽ được chọn chạy tiếp theo, lặp lại cho đến khi toàn bộ các nhánh đều được bao phủ. Chiến lược ưu tiên ca kiểm thử nào đang được sử dụng?",
+    "options": [
+      "A. Ưu tiên theo độ bao phủ bổ sung (Additional coverage prioritization — một biến thể của ưu tiên dựa trên độ bao phủ)",
+      "B. Ưu tiên dựa trên yêu cầu (Requirements-based prioritization)",
+      "C. Ưu tiên dựa trên kinh nghiệm (Experience-based prioritization)",
+      "D. Ưu tiên dựa trên rủi ro (Risk-based prioritization)"
     ],
-    correct: 1,
-    explanation: "Ưu tiên dựa trên độ bao phủ (Coverage-based prioritization) sắp xếp test theo độ phủ đạt được; trong biến thể 'Độ bao phủ bổ sung (Additional coverage)', mỗi ca kiểm thử tiếp theo được chọn dựa trên số lượng phần tử MỚI (chưa từng được phủ trước đó) mà nó đóng góp thêm.",
-    mnemonic: "Tổng độ bao phủ = Ca lớn nhất chạy trước; Độ bao phủ bổ sung = Ca phủ thêm nhiều phần tử MỚI nhất chạy tiếp theo."
+    "correct": 0,
+    "explanation": "Ưu tiên dựa trên độ bao phủ (Coverage-based prioritization) sắp xếp test theo độ phủ đạt được; trong biến thể 'Độ bao phủ bổ sung (Additional coverage)', mỗi ca kiểm thử tiếp theo được chọn dựa trên số lượng phần tử MỚI (chưa từng được phủ trước đó) mà nó đóng góp thêm.",
+    "mnemonic": "Tổng độ bao phủ = Ca lớn nhất chạy trước; Độ bao phủ bổ sung = Ca phủ thêm nhiều phần tử MỚI nhất chạy tiếp theo."
   },
   {
-    id: "q5_08",
-    chapter: 5,
-    section: "5.1.5",
-    kLevel: "K2",
-    difficulty: "easy",
-    scenario: "Trong mô hình Kim tự tháp kiểm thử (Test Pyramid), các bài kiểm thử ở tầng đáy (unit/component test) khác với các bài kiểm thử ở tầng đỉnh (end-to-end UI test) như thế nào?",
-    options: [
-      "A. Kiểm thử tầng đáy chạy chậm hơn, phạm vi rộng hơn và số lượng ít hơn tầng đỉnh.",
+    "id": "q5_08",
+    "chapter": 5,
+    "section": "5.1.6",
+    "kLevel": "K2",
+    "difficulty": "easy",
+    "scenario": "Trong mô hình Kim tự tháp kiểm thử (Test Pyramid), các bài kiểm thử ở tầng đáy (unit/component test) khác với các bài kiểm thử ở tầng đỉnh (end-to-end UI test) như thế nào?",
+    "options": [
+      "A. Cả hai tầng phải có số lượng ca kiểm thử bằng hệt nhau.",
       "B. Kiểm thử tầng đáy chạy nhanh hơn, tính cô lập cao hơn (độ mịn nhỏ hơn) và có số lượng nhiều hơn hẳn so với tầng đỉnh.",
-      "C. Kiểm thử tầng đáy hoàn toàn làm thủ công trong khi tầng đỉnh được tự động hóa.",
-      "D. Cả hai tầng phải có số lượng ca kiểm thử bằng hệt nhau."
+      "C. Kiểm thử tầng đáy chạy chậm hơn, phạm vi rộng hơn và số lượng ít hơn tầng đỉnh.",
+      "D. Kiểm thử tầng đáy hoàn toàn làm thủ công trong khi tầng đỉnh được tự động hóa."
     ],
-    correct: 1,
-    explanation: "Đáy của Kim tự tháp kiểm thử gồm rất nhiều unit test nhỏ gọn, cô lập và chạy cực nhanh, trong khi phần đỉnh chỉ gồm một số lượng nhỏ các bài kiểm thử đầu-cuối (End-to-End) có độ mịn lớn và chạy chậm hơn.",
-    mnemonic: "Đáy Kim tự tháp = Nhiều, Nhanh, Cô lập (Unit Test); Đỉnh Kim tự tháp = Ít, Chậm, Tích hợp toàn trình (E2E UI)."
+    "correct": 1,
+    "explanation": "Đáy của Kim tự tháp kiểm thử gồm rất nhiều unit test nhỏ gọn, cô lập và chạy cực nhanh, trong khi phần đỉnh chỉ gồm một số lượng nhỏ các bài kiểm thử đầu-cuối (End-to-End) có độ mịn lớn và chạy chậm hơn.",
+    "mnemonic": "Đáy Kim tự tháp = Nhiều, Nhanh, Cô lập (Unit Test); Đỉnh Kim tự tháp = Ít, Chậm, Tích hợp toàn trình (E2E UI)."
   },
   {
-    id: "q5_09",
-    chapter: 5,
-    section: "5.1.6",
-    kLevel: "K2",
-    difficulty: "normal",
-    scenario: "Trong mô hình 4 Góc phần tư kiểm thử (Testing Quadrants) của Brian Marick, góc phần tư nào chứa Kiểm thử thăm dò (Exploratory Testing), Kiểm thử khả dụng (Usability Testing) và Kiểm thử chấp nhận người dùng (UAT)?",
-    options: [
+    "id": "q5_09",
+    "chapter": 5,
+    "section": "5.1.7",
+    "kLevel": "K2",
+    "difficulty": "normal",
+    "scenario": "Trong mô hình 4 Góc phần tư kiểm thử (Testing Quadrants) của Brian Marick, góc phần tư nào chứa Kiểm thử thăm dò (Exploratory Testing), Kiểm thử khả dụng (Usability Testing) và Kiểm thử chấp nhận người dùng (UAT)?",
+    "options": [
       "A. Góc phần tư Q1 (Hướng công nghệ, hỗ trợ nhóm)",
       "B. Góc phần tư Q2 (Hướng nghiệp vụ, hỗ trợ nhóm)",
       "C. Góc phần tư Q3 (Hướng nghiệp vụ, phản biện sản phẩm)",
       "D. Góc phần tư Q4 (Hướng công nghệ, phản biện sản phẩm)"
     ],
-    correct: 2,
-    explanation: "Góc phần tư Q3 hướng về nghiệp vụ (Business-facing) và phản biện sản phẩm (Critique the product) thông qua các kịch bản người dùng thực tế, kiểm thử thăm dò, kiểm thử khả dụng và UAT.",
-    mnemonic: "Q1=Công nghệ+Hỗ trợ(Unit), Q2=Nghiệp vụ+Hỗ trợ(Story), Q3=Nghiệp vụ+Phản biện(Exploratory/UAT), Q4=Công nghệ+Phản biện(Hiệu năng/Bảo mật)."
+    "correct": 2,
+    "explanation": "Góc phần tư Q3 hướng về nghiệp vụ (Business-facing) và phản biện sản phẩm (Critique the product) thông qua các kịch bản người dùng thực tế, kiểm thử thăm dò, kiểm thử khả dụng và UAT.",
+    "mnemonic": "Q1=Công nghệ+Hỗ trợ(Unit), Q2=Nghiệp vụ+Hỗ trợ(Story), Q3=Nghiệp vụ+Phản biện(Exploratory/UAT), Q4=Công nghệ+Phản biện(Hiệu năng/Bảo mật)."
   },
   {
-    id: "q5_10",
-    chapter: 5,
-    section: "5.2.1",
-    kLevel: "K1",
-    difficulty: "easy",
-    scenario: "Hai yếu tố nào kết hợp với nhau để xác định Mức độ rủi ro (Risk Level) của một rủi ro đã được nhận diện?",
-    options: [
-      "A. Độ ưu tiên rủi ro và Mật độ lỗi (Defect Density)",
-      "B. Khả năng xảy ra rủi ro (Risk Likelihood) và Mức độ tác động của rủi ro (Risk Impact)",
-      "C. Nỗ lực kiểm thử và Độ bao phủ mã nguồn",
-      "D. Số lượng lập trình viên và Số lượng kiểm thử viên"
+    "id": "q5_10",
+    "chapter": 5,
+    "section": "5.2.1",
+    "kLevel": "K1",
+    "difficulty": "easy",
+    "scenario": "Hai yếu tố nào kết hợp với nhau để xác định Mức độ rủi ro (Risk Level) của một rủi ro đã được nhận diện?",
+    "options": [
+      "A. Nỗ lực kiểm thử và Độ bao phủ mã nguồn",
+      "B. Số lượng lập trình viên và Số lượng kiểm thử viên",
+      "C. Độ ưu tiên rủi ro và Mật độ lỗi (Defect Density)",
+      "D. Khả năng xảy ra rủi ro (Risk Likelihood) và Mức độ tác động của rủi ro (Risk Impact)"
     ],
-    correct: 1,
-    explanation: "Mức độ rủi ro (Risk Level) được xác định bằng cách kết hợp Khả năng xảy ra (Risk Likelihood - xác suất sự kiện rủi ro xuất hiện) và Mức độ tác động (Risk Impact - mức độ thiệt hại nếu rủi ro đó xảy ra).",
-    mnemonic: "Mức độ rủi ro (Risk Level) = Khả năng xảy ra (Likelihood) × Mức độ tác động (Impact)."
+    "correct": 3,
+    "explanation": "Mức độ rủi ro (Risk Level) được xác định bằng cách kết hợp Khả năng xảy ra (Risk Likelihood - xác suất sự kiện rủi ro xuất hiện) và Mức độ tác động (Risk Impact - mức độ thiệt hại nếu rủi ro đó xảy ra).",
+    "mnemonic": "Mức độ rủi ro (Risk Level) = Khả năng xảy ra (Likelihood) × Mức độ tác động (Impact)."
   },
   {
-    id: "q5_11",
-    chapter: 5,
-    section: "5.2.2",
-    kLevel: "K2",
-    difficulty: "normal",
-    scenario: "Trường hợp nào sau đây là RỦI RO SẢN PHẨM (Product Risk) chứ không phải Rủi ro dự án (Project Risk)?",
-    options: [
-      "A. Các kỹ sư tự động hóa chủ chốt nộp đơn nghỉ việc 2 tuần trước hạn phát hành.",
-      "B. Môi trường kiểm thử Staging bị bàn giao chậm 3 tuần do chậm trễ mua sắm phần cứng.",
-      "C. Ứng dụng ngân hàng di động có nguy cơ tính sai lãi kép cho các khoản vay rơi vào năm nhuận.",
-      "D. Ngân sách dành cho kiểm thử bị cắt giảm 25% vào giữa quý."
+    "id": "q5_11",
+    "chapter": 5,
+    "section": "5.2.2",
+    "kLevel": "K2",
+    "difficulty": "normal",
+    "scenario": "Trường hợp nào sau đây là RỦI RO SẢN PHẨM (Product Risk) chứ không phải Rủi ro dự án (Project Risk)?",
+    "options": [
+      "A. Ứng dụng ngân hàng di động có nguy cơ tính sai lãi kép cho các khoản vay rơi vào năm nhuận.",
+      "B. Ngân sách dành cho kiểm thử bị cắt giảm 25% vào giữa quý.",
+      "C. Các kỹ sư tự động hóa chủ chốt nộp đơn nghỉ việc 2 tuần trước hạn phát hành.",
+      "D. Môi trường kiểm thử Staging bị bàn giao chậm 3 tuần do chậm trễ mua sắm phần cứng."
     ],
-    correct: 2,
-    explanation: "Việc tính sai lãi suất ảnh hưởng trực tiếp đến chất lượng và tính đúng đắn chức năng của sản phẩm phần mềm (Rủi ro sản phẩm - Product risk), trong khi thiếu hụt nhân sự, chậm môi trường và cắt giảm ngân sách là Rủi ro dự án (Project risk).",
-    mnemonic: "Rủi ro Sản phẩm = Lỗi chất lượng phần mềm; Rủi ro Dự án = Trục trặc Tiến độ / Ngân sách / Nhân sự / Môi trường."
+    "correct": 0,
+    "explanation": "Việc tính sai lãi suất ảnh hưởng trực tiếp đến chất lượng và tính đúng đắn chức năng của sản phẩm phần mềm (Rủi ro sản phẩm - Product risk), trong khi thiếu hụt nhân sự, chậm môi trường và cắt giảm ngân sách là Rủi ro dự án (Project risk).",
+    "mnemonic": "Rủi ro Sản phẩm = Lỗi chất lượng phần mềm; Rủi ro Dự án = Trục trặc Tiến độ / Ngân sách / Nhân sự / Môi trường."
   },
   {
-    id: "q5_12",
-    chapter: 5,
-    section: "5.2.3",
-    kLevel: "K2",
-    difficulty: "normal",
-    scenario: "Trong quá trình Phân tích rủi ro sản phẩm (Product Risk Analysis), kết quả đánh giá rủi ro ảnh hưởng như thế nào đến việc lập kế hoạch và thực thi kiểm thử?",
-    options: [
+    "id": "q5_12",
+    "chapter": 5,
+    "section": "5.2.3",
+    "kLevel": "K2",
+    "difficulty": "normal",
+    "scenario": "Trong quá trình Phân tích rủi ro sản phẩm (Product Risk Analysis), kết quả đánh giá rủi ro ảnh hưởng như thế nào đến việc lập kế hoạch và thực thi kiểm thử?",
+    "options": [
       "A. Chỉ dùng để quy trách nhiệm cho lập trình viên khi mô-đun rủi ro cao bị lỗi trên production.",
       "B. Dùng để xác định phạm vi kiểm thử, chọn cấp độ và kỹ thuật kiểm thử phù hợp, mức độ nghiêm ngặt của độ bao phủ và thứ tự ưu tiên thực thi kiểm thử.",
       "C. Thay thế hoàn toàn nhu cầu về tiêu chí đầu ra và báo cáo lỗi.",
       "D. Bắt buộc phải kiểm thử các mục rủi ro thấp trước để lấy thành tích nhanh."
     ],
-    correct: 1,
-    explanation: "Phân tích rủi ro sản phẩm giúp tập trung nỗ lực kiểm thử vào nơi quan trọng nhất: quyết định phạm vi test, chọn kỹ thuật kiểm thử mạnh hơn, mục tiêu bao phủ sâu hơn và ưu tiên chạy các ca kiểm thử rủi ro cao sớm nhất.",
-    mnemonic: "Rủi ro sản phẩm càng cao => Chạy test càng sớm + Kỹ thuật càng chặt + Độ bao phủ càng sâu."
+    "correct": 1,
+    "explanation": "Phân tích rủi ro sản phẩm giúp tập trung nỗ lực kiểm thử vào nơi quan trọng nhất: quyết định phạm vi test, chọn kỹ thuật kiểm thử mạnh hơn, mục tiêu bao phủ sâu hơn và ưu tiên chạy các ca kiểm thử rủi ro cao sớm nhất.",
+    "mnemonic": "Rủi ro sản phẩm càng cao => Chạy test càng sớm + Kỹ thuật càng chặt + Độ bao phủ càng sâu."
   },
   {
-    id: "q5_13",
-    chapter: 5,
-    section: "5.2.4",
-    kLevel: "K2",
-    difficulty: "normal",
-    scenario: "Hai hoạt động chính nào cấu thành giai đoạn Kiểm soát rủi ro (Risk Control) trong quy trình quản lý rủi ro?",
-    options: [
-      "A. Nhận diện rủi ro (Risk Identification) và Đánh giá rủi ro (Risk Assessment)",
-      "B. Giảm thiểu rủi ro (Risk Mitigation) và Giám sát rủi ro (Risk Monitoring)",
-      "C. Ngoại suy rủi ro (Risk Extrapolation) và Ước lượng rủi ro (Risk Estimation)",
-      "D. Loại bỏ rủi ro và Tái cấu trúc mã nguồn (Code Refactoring)"
+    "id": "q5_13",
+    "chapter": 5,
+    "section": "5.2.4",
+    "kLevel": "K2",
+    "difficulty": "normal",
+    "scenario": "Hai hoạt động chính nào cấu thành giai đoạn Kiểm soát rủi ro (Risk Control) trong quy trình quản lý rủi ro?",
+    "options": [
+      "A. Ngoại suy rủi ro (Risk Extrapolation) và Ước lượng rủi ro (Risk Estimation)",
+      "B. Loại bỏ rủi ro và Tái cấu trúc mã nguồn (Code Refactoring)",
+      "C. Giảm thiểu rủi ro (Risk Mitigation) và Giám sát rủi ro (Risk Monitoring)",
+      "D. Nhận diện rủi ro (Risk Identification) và Đánh giá rủi ro (Risk Assessment)"
     ],
-    correct: 1,
-    explanation: "Theo ISTQB CTFL v4.0, Quản lý rủi ro gồm 2 phần: Phân tích rủi ro (Nhận diện rủi ro + Đánh giá rủi ro) và Kiểm soát rủi ro (Giảm thiểu rủi ro + Giám sát rủi ro).",
-    mnemonic: "Phân tích rủi ro = Nhận diện + Đánh giá; Kiểm soát rủi ro = Giảm thiểu (Mitigate) + Giám sát (Monitor)."
+    "correct": 2,
+    "explanation": "Theo ISTQB CTFL v4.0, Quản lý rủi ro gồm 2 phần: Phân tích rủi ro (Nhận diện rủi ro + Đánh giá rủi ro) và Kiểm soát rủi ro (Giảm thiểu rủi ro + Giám sát rủi ro).",
+    "mnemonic": "Phân tích rủi ro = Nhận diện + Đánh giá; Kiểm soát rủi ro = Giảm thiểu (Mitigate) + Giám sát (Monitor)."
   },
   {
-    id: "q5_14",
-    chapter: 5,
-    section: "5.3.1",
-    kLevel: "K2",
-    difficulty: "normal",
-    scenario: "Vào giữa Sprint, các chỉ số đo lường hằng ngày cho thấy các ca kiểm thử rủi ro nghiêm trọng đang bị chậm tiến độ. Để xử lý, trưởng nhóm kiểm thử điều chuyển 2 kiểm thử viên từ nhóm giao diện rủi ro thấp sang hỗ trợ kiểm thử API thanh toán rủi ro cao và tạm hoãn các bài kiểm thử ít quan trọng. Trưởng nhóm kiểm thử đang thực hiện hoạt động gì?",
-    options: [
-      "A. Giám sát kiểm thử (Test Monitoring)",
-      "B. Kiểm soát kiểm thử (Test Control)",
+    "id": "q5_14",
+    "chapter": 5,
+    "section": "5.3.1",
+    "kLevel": "K2",
+    "difficulty": "normal",
+    "scenario": "Vào giữa Sprint, các chỉ số đo lường hằng ngày cho thấy các ca kiểm thử rủi ro nghiêm trọng đang bị chậm tiến độ. Để xử lý, trưởng nhóm kiểm thử điều chuyển 2 kiểm thử viên từ nhóm giao diện rủi ro thấp sang hỗ trợ kiểm thử API thanh toán rủi ro cao và tạm hoãn các bài kiểm thử ít quan trọng. Trưởng nhóm kiểm thử đang thực hiện hoạt động gì?",
+    "options": [
+      "A. Định danh cấu hình (Configuration Identification)",
+      "B. Giám sát kiểm thử (Test Monitoring)",
       "C. Hoàn tất kiểm thử (Test Completion)",
-      "D. Định danh cấu hình (Configuration Identification)"
+      "D. Kiểm soát kiểm thử (Test Control)"
     ],
-    correct: 1,
-    explanation: "Thu thập các số liệu tiến độ là Giám sát kiểm thử (Test Monitoring), còn việc đưa ra quyết định và hành động điều chỉnh thực tế (phân bổ lại nhân sự, thay đổi thứ tự ưu tiên) để đạt mục tiêu kế hoạch là Kiểm soát kiểm thử (Test Control).",
-    mnemonic: "Giám sát (Monitoring) = Đo đạc & Quan sát; Kiểm soát (Control) = Hành động & Điều hướng."
+    "correct": 3,
+    "explanation": "Thu thập các số liệu tiến độ là Giám sát kiểm thử (Test Monitoring), còn việc đưa ra quyết định và hành động điều chỉnh thực tế (phân bổ lại nhân sự, thay đổi thứ tự ưu tiên) để đạt mục tiêu kế hoạch là Kiểm soát kiểm thử (Test Control).",
+    "mnemonic": "Giám sát (Monitoring) = Đo đạc & Quan sát; Kiểm soát (Control) = Hành động & Điều hướng."
   },
   {
-    id: "q5_15",
-    chapter: 5,
-    section: "5.3.3",
-    kLevel: "K2",
-    difficulty: "easy",
-    scenario: "Phương thức nào phù hợp NHẤT để truyền đạt tiến độ kiểm thử ngắn gọn, theo thời gian thực trong một nhóm Agile làm việc cùng nhau?",
-    options: [
-      "A. Một Báo cáo hoàn tất kiểm thử chính thức dài 150 trang gửi vào cuối năm",
-      "B. Trao đổi trực tiếp trong buổi họp đứng hằng ngày (daily stand-up) kết hợp với bảng công việc trực quan (task boards), biểu đồ burn-down và dashboard",
+    "id": "q5_15",
+    "chapter": 5,
+    "section": "5.3.3",
+    "kLevel": "K2",
+    "difficulty": "easy",
+    "scenario": "Phương thức nào phù hợp NHẤT để truyền đạt tiến độ kiểm thử ngắn gọn, theo thời gian thực trong một nhóm Agile làm việc cùng nhau?",
+    "options": [
+      "A. Trao đổi trực tiếp trong buổi họp đứng hằng ngày (daily stand-up) kết hợp với bảng công việc trực quan (task boards), biểu đồ burn-down và dashboard",
+      "B. Một Báo cáo hoàn tất kiểm thử chính thức dài 150 trang gửi vào cuối năm",
       "C. Nộp hồ sơ kiểm toán pháp lý cho cơ quan quản lý bên ngoài",
       "D. Giấu kín toàn bộ số liệu cho đến khi tất cả các lỗi được sửa xong"
     ],
-    correct: 1,
-    explanation: "Các nhóm Agile ưu tiên giao tiếp gọn nhẹ, minh bạch cao như họp daily stand-up và các bảng thông tin trực quan (task boards, burn-down charts, dashboards).",
-    mnemonic: "Báo cáo trong Agile = Họp Daily Stand-up + Bảng trực quan (Dashboard / Task Board / Burn-down)."
+    "correct": 0,
+    "explanation": "Các nhóm Agile ưu tiên giao tiếp gọn nhẹ, minh bạch cao như họp daily stand-up và các bảng thông tin trực quan (task boards, burn-down charts, dashboards).",
+    "mnemonic": "Báo cáo trong Agile = Họp Daily Stand-up + Bảng trực quan (Dashboard / Task Board / Burn-down)."
   },
   {
-    id: "q5_16",
-    chapter: 5,
-    section: "5.4",
-    kLevel: "K2",
-    difficulty: "normal",
-    scenario: "Tại sao Quản lý cấu hình (Configuration Management - CM) lại đóng vai trò thiết yếu đối với kiểm thử, đặc biệt trong các đường ống tích hợp liên tục (CI/CD) và tự động hóa?",
-    options: [
-      "A. Vì nó tự động viết tiêu chí chấp nhận cho các User Story.",
+    "id": "q5_16",
+    "chapter": 5,
+    "section": "5.4",
+    "kLevel": "K2",
+    "difficulty": "normal",
+    "scenario": "Tại sao Quản lý cấu hình (Configuration Management - CM) lại đóng vai trò thiết yếu đối với kiểm thử, đặc biệt trong các đường ống tích hợp liên tục (CI/CD) và tự động hóa?",
+    "options": [
+      "A. Vì nó thay thế hoàn toàn các công cụ quản lý lỗi.",
       "B. Vì nó đảm bảo mọi đối tượng kiểm thử, testware và phiên bản môi trường đều được định danh duy nhất, quản lý phiên bản và truy vết được về một đường cơ sở (baseline) xác định để tái lập kết quả kiểm thử.",
-      "C. Vì nó thay thế hoàn toàn các công cụ quản lý lỗi.",
-      "D. Vì nó đảm bảo đạt 100% độ bao phủ nhánh trên mọi bản commit."
+      "C. Vì nó đảm bảo đạt 100% độ bao phủ nhánh trên mọi bản commit.",
+      "D. Vì nó tự động viết tiêu chí chấp nhận cho các User Story."
     ],
-    correct: 1,
-    explanation: "Quản lý cấu hình (CM) theo dõi chính xác phiên bản của mã nguồn, kịch bản test, dữ liệu test và môi trường dưới dạng các đường cơ sở (baselines) để kết quả kiểm thử có thể tái lập và kiểm chứng đáng tin cậy.",
-    mnemonic: "Quản lý cấu hình (CM) = Quản lý Phiên bản + Đường cơ sở (Baseline) + Truy vết = Tái lập kiểm thử chính xác."
+    "correct": 1,
+    "explanation": "Quản lý cấu hình (CM) theo dõi chính xác phiên bản của mã nguồn, kịch bản test, dữ liệu test và môi trường dưới dạng các đường cơ sở (baselines) để kết quả kiểm thử có thể tái lập và kiểm chứng đáng tin cậy.",
+    "mnemonic": "Quản lý cấu hình (CM) = Quản lý Phiên bản + Đường cơ sở (Baseline) + Truy vết = Tái lập kiểm thử chính xác."
   },
   {
-    id: "q5_17",
-    chapter: 5,
-    section: "5.5",
-    kLevel: "K3",
-    difficulty: "normal",
-    scenario: "Một kiểm thử viên phát hiện khi bấm 'Thanh toán' với mã giảm giá chứa ký tự '%' thì trang thanh toán bị sập với lỗi HTTP 500 trên trình duyệt Chrome v124 ở môi trường Staging. Kiểm thử viên viết báo cáo lỗi gồm: Tiêu đề, Mô tả chung, Kết quả mong đợi, Kết quả thực tế, Mức độ nghiêm trọng (Severity) và Độ ưu tiên (Priority). Thông tin quan trọng nào đang BỊ THIẾU khiến lập trình viên khó tái hiện và sửa lỗi này?",
-    options: [
-      "A. Điểm đánh giá hiệu suất làm việc hằng năm của lập trình viên",
-      "B. Các bước tái hiện lỗi chi tiết (kèm dữ liệu mã giảm giá chứa '%'), thông tin môi trường/phiên bản kiểm thử (Staging, bản build, Chrome v124) và ảnh chụp màn hình/log lỗi",
-      "C. Bảng tính Ước lượng 3 điểm cho toàn bộ dự án",
-      "D. Đoạn mã nguồn sửa lỗi do chính kiểm thử viên tự viết sẵn"
+    "id": "q5_17",
+    "chapter": 5,
+    "section": "5.5",
+    "kLevel": "K3",
+    "difficulty": "normal",
+    "scenario": "Một kiểm thử viên phát hiện khi bấm 'Thanh toán' với mã giảm giá chứa ký tự '%' thì trang thanh toán bị sập với lỗi HTTP 500 trên trình duyệt Chrome v124 ở môi trường Staging. Kiểm thử viên viết báo cáo lỗi gồm: Tiêu đề, Mô tả chung, Kết quả mong đợi, Kết quả thực tế, Mức độ nghiêm trọng (Severity) và Độ ưu tiên (Priority). Thông tin quan trọng nào đang BỊ THIẾU khiến lập trình viên khó tái hiện và sửa lỗi này?",
+    "options": [
+      "A. Đoạn mã nguồn sửa lỗi do chính kiểm thử viên tự viết sẵn",
+      "B. Điểm đánh giá hiệu suất làm việc hằng năm của lập trình viên",
+      "C. Các bước tái hiện lỗi chi tiết (kèm dữ liệu mã giảm giá chứa '%'), thông tin môi trường/phiên bản kiểm thử (Staging, bản build, Chrome v124) và ảnh chụp màn hình/log lỗi",
+      "D. Bảng tính Ước lượng 3 điểm cho toàn bộ dự án"
     ],
-    correct: 1,
-    explanation: "Để lập trình viên tái hiện và khoanh vùng lỗi nhanh chóng, báo cáo lỗi bắt buộc phải có các bước tái hiện rõ ràng, dữ liệu đầu vào đã dùng, thông tin môi trường/phiên bản phần mềm và bằng chứng đính kèm (log/ảnh chụp màn hình).",
-    mnemonic: "Báo cáo lỗi chuẩn = Các bước tái hiện + Dữ liệu test + Môi trường/Phiên bản + Mong đợi vs Thực tế + Log/Ảnh chụp."
+    "correct": 2,
+    "explanation": "Để lập trình viên tái hiện và khoanh vùng lỗi nhanh chóng, báo cáo lỗi bắt buộc phải có các bước tái hiện rõ ràng, dữ liệu đầu vào đã dùng, thông tin môi trường/phiên bản phần mềm và bằng chứng đính kèm (log/ảnh chụp màn hình).",
+    "mnemonic": "Báo cáo lỗi chuẩn = Các bước tái hiện + Dữ liệu test + Môi trường/Phiên bản + Mong đợi vs Thực tế + Log/Ảnh chụp."
   },
   {
-    id: "q5_18",
-    chapter: 5,
-    section: "5.5",
-    kLevel: "K2",
-    difficulty: "easy",
-    scenario: "Mục tiêu chính của Quản lý lỗi (Defect Management) đối với các điểm bất thường (anomalies) được ghi nhận là gì?",
-    options: [
+    "id": "q5_18",
+    "chapter": 5,
+    "section": "5.5",
+    "kLevel": "K2",
+    "difficulty": "easy",
+    "scenario": "Mục tiêu chính của Quản lý lỗi (Defect Management) đối với các điểm bất thường (anomalies) được ghi nhận là gì?",
+    "options": [
       "A. Tối đa hóa tổng số lượng lỗi ghi nhận để kiểm thử viên được thưởng nhiều hơn.",
-      "B. Cung cấp đầy đủ thông tin để giải quyết các điểm bất thường và theo dõi chúng từ lúc phát hiện cho đến khi đóng lại (bao gồm cả phân loại và phân tích xu hướng thống kê).",
-      "C. Đảm bảo mọi điểm bất thường đều bắt buộc phải sửa code, kể cả khi đó là báo lỗi nhầm (false positive).",
-      "D. Bỏ qua bước kiểm thử xác nhận (confirmation testing) ngay khi lập trình viên chuyển trạng thái ticket sang đã sửa."
+      "B. Đảm bảo mọi điểm bất thường đều bắt buộc phải sửa code, kể cả khi đó là báo lỗi nhầm (false positive).",
+      "C. Bỏ qua bước kiểm thử xác nhận (confirmation testing) ngay khi lập trình viên chuyển trạng thái ticket sang đã sửa.",
+      "D. Cung cấp đầy đủ thông tin để giải quyết các điểm bất thường và theo dõi chúng từ lúc phát hiện cho đến khi đóng lại (bao gồm cả phân loại và phân tích xu hướng thống kê)."
     ],
-    correct: 1,
-    explanation: "Quản lý lỗi cung cấp quy trình khép kín để ghi nhận, phân loại, điều tra, khắc phục, kiểm thử xác nhận (hoặc đóng nếu là lỗi giả/hoãn lại) và phân tích xu hướng lỗi nhằm cải tiến quy trình.",
-    mnemonic: "Vòng đời lỗi: Ghi nhận -> Phân loại -> Điều tra -> Sửa lỗi -> Kiểm thử xác nhận (Confirmation Test) -> Đóng."
+    "correct": 3,
+    "explanation": "Quản lý lỗi cung cấp quy trình khép kín để ghi nhận, phân loại, điều tra, khắc phục, kiểm thử xác nhận (hoặc đóng nếu là lỗi giả/hoãn lại) và phân tích xu hướng lỗi nhằm cải tiến quy trình.",
+    "mnemonic": "Vòng đời lỗi: Ghi nhận -> Phân loại -> Điều tra -> Sửa lỗi -> Kiểm thử xác nhận (Confirmation Test) -> Đóng."
   },
   {
-    id: "q6_01",
-    chapter: 6,
-    section: "6.1",
-    kLevel: "K2",
-    difficulty: "easy",
-    scenario: "Một nhóm phát triển sử dụng công cụ quét mã nguồn trước khi biên dịch để kiểm tra quy chuẩn lập trình (coding standards), phát hiện các đoạn mã không bao giờ chạy tới (unreachable code) và tính độ phức tạp Cyclomatic mà không cần chạy chương trình. Đây là loại công cụ kiểm thử nào?",
-    options: [
-      "A. Công cụ đo độ bao phủ động (Dynamic coverage measurement tool)",
-      "B. Công cụ kiểm thử tĩnh / phân tích mã tĩnh (Static testing tool)",
-      "C. Công cụ tạo tải hiệu năng phi chức năng (Non-functional performance load generator)",
-      "D. Công cụ chuẩn bị dữ liệu kiểm thử (Test data preparation tool)"
+    "id": "q6_01",
+    "chapter": 6,
+    "section": "6.1",
+    "kLevel": "K2",
+    "difficulty": "easy",
+    "scenario": "Một nhóm phát triển sử dụng công cụ quét mã nguồn trước khi biên dịch để kiểm tra quy chuẩn lập trình (coding standards), phát hiện các đoạn mã không bao giờ chạy tới (unreachable code) và tính độ phức tạp Cyclomatic mà không cần chạy chương trình. Đây là loại công cụ kiểm thử nào?",
+    "options": [
+      "A. Công cụ kiểm thử tĩnh / phân tích mã tĩnh (Static testing tool)",
+      "B. Công cụ chuẩn bị dữ liệu kiểm thử (Test data preparation tool)",
+      "C. Công cụ đo độ bao phủ động (Dynamic coverage measurement tool)",
+      "D. Công cụ tạo tải hiệu năng phi chức năng (Non-functional performance load generator)"
     ],
-    correct: 1,
-    explanation: "Công cụ kiểm thử tĩnh (Static testing tools) phân tích mã nguồn hoặc sản phẩm công việc mà không cần thực thi phần mềm, giúp phát hiện vi phạm quy chuẩn code, lỗi cấu trúc và đo độ phức tạp.",
-    mnemonic: "Không chạy chương trình + Quét Linter/Độ phức tạp code = Công cụ kiểm thử tĩnh (Static Testing Tool)."
+    "correct": 0,
+    "explanation": "Công cụ kiểm thử tĩnh (Static testing tools) phân tích mã nguồn hoặc sản phẩm công việc mà không cần thực thi phần mềm, giúp phát hiện vi phạm quy chuẩn code, lỗi cấu trúc và đo độ phức tạp.",
+    "mnemonic": "Không chạy chương trình + Quét Linter/Độ phức tạp code = Công cụ kiểm thử tĩnh (Static Testing Tool)."
   },
   {
-    id: "q6_02",
-    chapter: 6,
-    section: "6.1",
-    kLevel: "K2",
-    difficulty: "easy",
-    scenario: "Nhóm công cụ nào giúp kiểm thử viên ẩn danh hóa dữ liệu thực tế (data anonymization/masking), sinh các bản ghi khách hàng giả lập và nạp dữ liệu vào cơ sở dữ liệu trước khi chạy kiểm thử?",
-    options: [
-      "A. Công cụ thiết kế và triển khai kiểm thử (cụ thể là công cụ chuẩn bị dữ liệu kiểm thử - test data preparation tools)",
-      "B. Công cụ hỗ trợ rà soát tĩnh (Static review tools)",
+    "id": "q6_02",
+    "chapter": 6,
+    "section": "6.1",
+    "kLevel": "K2",
+    "difficulty": "easy",
+    "scenario": "Nhóm công cụ nào giúp kiểm thử viên ẩn danh hóa dữ liệu thực tế (data anonymization/masking), sinh các bản ghi khách hàng giả lập và nạp dữ liệu vào cơ sở dữ liệu trước khi chạy kiểm thử?",
+    "options": [
+      "A. Công cụ hỗ trợ rà soát tĩnh (Static review tools)",
+      "B. Công cụ thiết kế và triển khai kiểm thử (cụ thể là công cụ chuẩn bị dữ liệu kiểm thử - test data preparation tools)",
       "C. Công cụ theo dõi lỗi (Defect tracking tools)",
       "D. Công cụ điều phối container (Container orchestration tools)"
     ],
-    correct: 0,
-    explanation: "Công cụ thiết kế và triển khai kiểm thử (Test design and implementation tools) hỗ trợ tạo ca kiểm thử, chuẩn bị dữ liệu kiểm thử (bao gồm làm mờ/ẩn danh dữ liệu nhạy cảm) và xây dựng thủ tục kiểm thử.",
-    mnemonic: "Ẩn danh dữ liệu (Data Masking) & Sinh bản ghi giả lập = Công cụ Thiết kế & Triển khai kiểm thử."
+    "correct": 1,
+    "explanation": "Công cụ thiết kế và triển khai kiểm thử (Test design and implementation tools) hỗ trợ tạo ca kiểm thử, chuẩn bị dữ liệu kiểm thử (bao gồm làm mờ/ẩn danh dữ liệu nhạy cảm) và xây dựng thủ tục kiểm thử.",
+    "mnemonic": "Ẩn danh dữ liệu (Data Masking) & Sinh bản ghi giả lập = Công cụ Thiết kế & Triển khai kiểm thử."
   },
   {
-    id: "q6_03",
-    chapter: 6,
-    section: "6.1",
-    kLevel: "K2",
-    difficulty: "normal",
-    scenario: "Tập hợp các hoạt động nào sau đây được hỗ trợ chính bởi Công cụ quản lý kiểm thử (Test Management Tools)?",
-    options: [
-      "A. Giả lập 10.000 người dùng ảo truy cập đồng thời để kiểm thử chịu tải máy chủ web",
-      "B. Quản lý testware, lập lịch thực thi kiểm thử, theo dõi lỗi, truy vết yêu cầu và tổng hợp số liệu báo cáo tiến độ",
-      "C. Biên dịch mã bytecode Java sang mã máy",
-      "D. Đo tỷ lệ trượt bộ nhớ đệm (cache misses) của CPU ở mức thanh ghi phần cứng"
+    "id": "q6_03",
+    "chapter": 6,
+    "section": "6.1",
+    "kLevel": "K2",
+    "difficulty": "normal",
+    "scenario": "Tập hợp các hoạt động nào sau đây được hỗ trợ chính bởi Công cụ quản lý kiểm thử (Test Management Tools)?",
+    "options": [
+      "A. Biên dịch mã bytecode Java sang mã máy",
+      "B. Đo tỷ lệ trượt bộ nhớ đệm (cache misses) của CPU ở mức thanh ghi phần cứng",
+      "C. Quản lý testware, lập lịch thực thi kiểm thử, theo dõi lỗi, truy vết yêu cầu và tổng hợp số liệu báo cáo tiến độ",
+      "D. Giả lập 10.000 người dùng ảo truy cập đồng thời để kiểm thử chịu tải máy chủ web"
     ],
-    correct: 1,
-    explanation: "Công cụ quản lý kiểm thử và ALM nâng cao hiệu quả quản lý bằng cách tổ chức các ca kiểm thử, liên kết truy vết yêu cầu, theo dõi lỗi và xuất báo cáo số liệu tiến độ kiểm thử.",
-    mnemonic: "Công cụ Quản lý = Truy vết yêu cầu + Lập lịch chạy + Theo dõi lỗi + Báo cáo số liệu."
+    "correct": 2,
+    "explanation": "Công cụ quản lý kiểm thử và ALM nâng cao hiệu quả quản lý bằng cách tổ chức các ca kiểm thử, liên kết truy vết yêu cầu, theo dõi lỗi và xuất báo cáo số liệu tiến độ kiểm thử.",
+    "mnemonic": "Công cụ Quản lý = Truy vết yêu cầu + Lập lịch chạy + Theo dõi lỗi + Báo cáo số liệu."
   },
   {
-    id: "q6_04",
-    chapter: 6,
-    section: "6.1",
-    kLevel: "K2",
-    difficulty: "normal",
-    scenario: "Một kiểm thử viên sử dụng công cụ để giả lập 5.000 khách hàng mua sắm thanh toán cùng lúc, đồng thời đo thời gian phản hồi, thông lượng (throughput) và mức sử dụng tài nguyên máy chủ. Nhóm công cụ nào đang được sử dụng?",
-    options: [
-      "A. Công cụ kiểm thử phi chức năng (cụ thể là công cụ kiểm thử hiệu năng/chịu tải)",
+    "id": "q6_04",
+    "chapter": 6,
+    "section": "6.1",
+    "kLevel": "K2",
+    "difficulty": "normal",
+    "scenario": "Một kiểm thử viên sử dụng công cụ để giả lập 5.000 khách hàng mua sắm thanh toán cùng lúc, đồng thời đo thời gian phản hồi, thông lượng (throughput) và mức sử dụng tài nguyên máy chủ. Nhóm công cụ nào đang được sử dụng?",
+    "options": [
+      "A. Công cụ thiết kế kiểm thử dựa trên mô hình (Model-based test design tool)",
       "B. Công cụ phân tích tĩnh (Static analysis tool)",
       "C. Công cụ quản lý cấu hình (Configuration management tool)",
-      "D. Công cụ thiết kế kiểm thử dựa trên mô hình (Model-based test design tool)"
+      "D. Công cụ kiểm thử phi chức năng (cụ thể là công cụ kiểm thử hiệu năng/chịu tải)"
     ],
-    correct: 0,
-    explanation: "Công cụ kiểm thử phi chức năng (Non-functional testing tools) cho phép thực hiện kiểm thử tải, kiểm thử áp lực (stress), đo hiệu năng và quét bảo mật — những việc không thể thực hiện thủ công bằng tay.",
-    mnemonic: "Giả lập Tải lớn, Stress, Thời gian phản hồi & Bảo mật = Công cụ kiểm thử Phi chức năng."
+    "correct": 3,
+    "explanation": "Công cụ kiểm thử phi chức năng (Non-functional testing tools) cho phép thực hiện kiểm thử tải, kiểm thử áp lực (stress), đo hiệu năng và quét bảo mật — những việc không thể thực hiện thủ công bằng tay.",
+    "mnemonic": "Giả lập Tải lớn, Stress, Thời gian phản hồi & Bảo mật = Công cụ kiểm thử Phi chức năng."
   },
   {
-    id: "q6_05",
-    chapter: 6,
-    section: "6.2",
-    kLevel: "K1",
-    difficulty: "easy",
-    scenario: "Điều nào sau đây là LỢI ÍCH được công nhận của tự động hóa thực thi kiểm thử (test execution automation)?",
-    options: [
-      "A. Loại bỏ hoàn toàn nhu cầu kiểm thử thăm dò thủ công của con người.",
-      "B. Không tốn bất kỳ công sức bảo trì nào sau khi kịch bản kiểm thử ban đầu được ghi lại.",
-      "C. Đảm bảo thực thi kiểm thử nhất quán, có thể lặp lại và ngăn ngừa sai sót của con người trong các tác vụ lặp đi lặp lại như kiểm thử hồi quy.",
+    "id": "q6_05",
+    "chapter": 6,
+    "section": "6.2",
+    "kLevel": "K1",
+    "difficulty": "easy",
+    "scenario": "Điều nào sau đây là LỢI ÍCH được công nhận của tự động hóa thực thi kiểm thử (test execution automation)?",
+    "options": [
+      "A. Đảm bảo thực thi kiểm thử nhất quán, có thể lặp lại và ngăn ngừa sai sót của con người trong các tác vụ lặp đi lặp lại như kiểm thử hồi quy.",
+      "B. Loại bỏ hoàn toàn nhu cầu kiểm thử thăm dò thủ công của con người.",
+      "C. Không tốn bất kỳ công sức bảo trì nào sau khi kịch bản kiểm thử ban đầu được ghi lại.",
       "D. Tự động đánh giá xem màu sắc giao diện có mang lại cảm xúc dễ chịu cho người dùng hay không."
     ],
-    correct: 2,
-    explanation: "Thực thi kiểm thử tự động vượt trội ở tính lặp lại, tính nhất quán, tốc độ cao và giải phóng kiểm thử viên khỏi các công việc kiểm thử hồi quy nhàm chán, dễ nhầm lẫn.",
-    mnemonic: "Lợi ích Tự động hóa = Nhanh, Nhất quán, Lặp lại chính xác không sợ nhầm lẫn con người."
+    "correct": 0,
+    "explanation": "Thực thi kiểm thử tự động vượt trội ở tính lặp lại, tính nhất quán, tốc độ cao và giải phóng kiểm thử viên khỏi các công việc kiểm thử hồi quy nhàm chán, dễ nhầm lẫn.",
+    "mnemonic": "Lợi ích Tự động hóa = Nhanh, Nhất quán, Lặp lại chính xác không sợ nhầm lẫn con người."
   },
   {
-    id: "q6_06",
-    chapter: 6,
-    section: "6.2",
-    kLevel: "K1",
-    difficulty: "easy",
-    scenario: "Tại sao tự động hóa kiểm thử lại giúp mang lại phản hồi nhanh hơn (faster feedback) trong đường ống CI/CD so với thực thi thủ công?",
-    options: [
-      "A. Vì kiểm thử tự động bỏ qua mọi bước kiểm tra kết quả (assertions) để chạy cho nhanh.",
+    "id": "q6_06",
+    "chapter": 6,
+    "section": "6.2",
+    "kLevel": "K1",
+    "difficulty": "easy",
+    "scenario": "Tại sao tự động hóa kiểm thử lại giúp mang lại phản hồi nhanh hơn (faster feedback) trong đường ống CI/CD so với thực thi thủ công?",
+    "options": [
+      "A. Vì công cụ tự động tự sửa lại mã nguồn ứng dụng bị lỗi.",
       "B. Vì bộ kiểm thử hồi quy và kiểm tra bản build tự động có thể chạy tự động ngay lập tức sau mỗi lần commit code, cảnh báo lập trình viên ngay khi bản build bị lỗi.",
-      "C. Vì công cụ tự động tự sửa lại mã nguồn ứng dụng bị lỗi.",
-      "D. Vì kiểm thử tự động chỉ kiểm tra đúng 1% ứng dụng."
+      "C. Vì kiểm thử tự động chỉ kiểm tra đúng 1% ứng dụng.",
+      "D. Vì kiểm thử tự động bỏ qua mọi bước kiểm tra kết quả (assertions) để chạy cho nhanh."
     ],
-    correct: 1,
-    explanation: "Thời gian chạy test được rút ngắn cùng khả năng kích hoạt tự động trên CI/CD giúp phát hiện lỗi hồi quy sớm và phản hồi tức thì cho lập trình viên trên từng bản build.",
-    mnemonic: "Chạy tự động trên CI/CD = Thực thi nhanh + Phản hồi lỗi hồi quy tức thì."
+    "correct": 1,
+    "explanation": "Thời gian chạy test được rút ngắn cùng khả năng kích hoạt tự động trên CI/CD giúp phát hiện lỗi hồi quy sớm và phản hồi tức thì cho lập trình viên trên từng bản build.",
+    "mnemonic": "Chạy tự động trên CI/CD = Thực thi nhanh + Phản hồi lỗi hồi quy tức thì."
   },
   {
-    id: "q6_07",
-    chapter: 6,
-    section: "6.2",
-    kLevel: "K1",
-    difficulty: "normal",
-    scenario: "Điều nào sau đây là RỦI RO hoặc cạm bẫy phổ biến khi đưa tự động hóa kiểm thử vào dự án?",
-    options: [
-      "A. Đánh giá khách quan hơn về các chỉ số độ bao phủ",
-      "B. Kỳ vọng phi thực tế về khả năng của công cụ và đánh giá thấp công sức, thời gian cần thiết để duy trì, bảo trì các kịch bản kiểm thử khi phần mềm thay đổi",
-      "C. Ngăn chặn các lỗi nhập liệu đơn giản của con người",
-      "D. Khả năng chạy các bộ kiểm thử ngoài giờ hành chính"
+    "id": "q6_07",
+    "chapter": 6,
+    "section": "6.2",
+    "kLevel": "K1",
+    "difficulty": "normal",
+    "scenario": "Điều nào sau đây là RỦI RO hoặc cạm bẫy phổ biến khi đưa tự động hóa kiểm thử vào dự án?",
+    "options": [
+      "A. Khả năng chạy các bộ kiểm thử ngoài giờ hành chính",
+      "B. Đánh giá khách quan hơn về các chỉ số độ bao phủ",
+      "C. Kỳ vọng phi thực tế về khả năng của công cụ và đánh giá thấp công sức, thời gian cần thiết để duy trì, bảo trì các kịch bản kiểm thử khi phần mềm thay đổi",
+      "D. Ngăn chặn các lỗi nhập liệu đơn giản của con người"
     ],
-    correct: 1,
-    explanation: "Ban quản lý và nhóm dự án rất hay đánh giá thấp thời gian, kỹ năng kỹ thuật và chi phí bảo trì liên tục cần thiết để giữ cho bộ kịch bản kiểm thử tự động hoạt động tốt khi giao diện hoặc nghiệp vụ thay đổi.",
-    mnemonic: "Rủi ro lớn nhất của Automation = Kỳ vọng phi thực tế + Đánh giá thấp chi phí bảo trì kịch bản."
+    "correct": 2,
+    "explanation": "Ban quản lý và nhóm dự án rất hay đánh giá thấp thời gian, kỹ năng kỹ thuật và chi phí bảo trì liên tục cần thiết để giữ cho bộ kịch bản kiểm thử tự động hoạt động tốt khi giao diện hoặc nghiệp vụ thay đổi.",
+    "mnemonic": "Rủi ro lớn nhất của Automation = Kỳ vọng phi thực tế + Đánh giá thấp chi phí bảo trì kịch bản."
   },
   {
-    id: "q6_08",
-    chapter: 6,
-    section: "6.2",
-    kLevel: "K2",
-    difficulty: "normal",
-    scenario: "Một nhóm tự động hóa 100% bộ kiểm thử hồi quy và sau đó ngừng hoàn toàn mọi hoạt động kiểm thử thăm dò (exploratory testing) cũng như kiểm thử khả dụng thủ công vì tin rằng bộ auto sẽ bắt được mọi lỗi. Rủi ro tự động hóa nào đã xảy ra?",
-    options: [
-      "A. Phụ thuộc quá mức vào công cụ (over-reliance on the tool), bỏ qua giá trị tư duy phản biện và kiểm thử thăm dò của con người",
-      "B. Không tương thích giấy phép bản quyền với các thư viện mã nguồn mở",
-      "C. Quá nhiều cảnh báo giả từ phân tích mã tĩnh",
-      "D. Thiếu các đường cơ sở quản lý cấu hình"
+    "id": "q6_08",
+    "chapter": 6,
+    "section": "6.2",
+    "kLevel": "K2",
+    "difficulty": "normal",
+    "scenario": "Một nhóm tự động hóa 100% bộ kiểm thử hồi quy và sau đó ngừng hoàn toàn mọi hoạt động kiểm thử thăm dò (exploratory testing) cũng như kiểm thử khả dụng thủ công vì tin rằng bộ auto sẽ bắt được mọi lỗi. Rủi ro tự động hóa nào đã xảy ra?",
+    "options": [
+      "A. Không tương thích giấy phép bản quyền với các thư viện mã nguồn mở",
+      "B. Quá nhiều cảnh báo giả từ phân tích mã tĩnh",
+      "C. Thiếu các đường cơ sở quản lý cấu hình",
+      "D. Phụ thuộc quá mức vào công cụ (over-reliance on the tool), bỏ qua giá trị tư duy phản biện và kiểm thử thăm dò của con người"
     ],
-    correct: 0,
-    explanation: "Kịch bản tự động chỉ kiểm tra được đúng những gì nó được lập trình sẵn; phụ thuộc quá mức vào công cụ sẽ khiến nhóm mù quáng trước các lỗi bất ngờ nằm ngoài kịch bản mà chỉ kiểm thử thăm dò của con người mới phát hiện ra.",
-    mnemonic: "Script chỉ kiểm tra những gì đã lập trình — Đừng bao giờ bỏ quên Kiểm thử thăm dò của con người!"
+    "correct": 3,
+    "explanation": "Kịch bản tự động chỉ kiểm tra được đúng những gì nó được lập trình sẵn; phụ thuộc quá mức vào công cụ sẽ khiến nhóm mù quáng trước các lỗi bất ngờ nằm ngoài kịch bản mà chỉ kiểm thử thăm dò của con người mới phát hiện ra.",
+    "mnemonic": "Script chỉ kiểm tra những gì đã lập trình — Đừng bao giờ bỏ quên Kiểm thử thăm dò của con người!"
   },
   {
-    id: "q6_09",
-    chapter: 6,
-    section: "6.2",
-    kLevel: "K2",
-    difficulty: "normal",
-    scenario: "Trước khi lựa chọn một công cụ kiểm thử tự động thương mại cho tổ chức, tại sao cần đánh giá sự ổn định của nhà cung cấp (vendor), mô hình cấp phép và khả năng tương thích kỹ thuật với nền tảng công nghệ hiện tại?",
-    options: [
+    "id": "q6_09",
+    "chapter": 6,
+    "section": "6.2",
+    "kLevel": "K2",
+    "difficulty": "normal",
+    "scenario": "Trước khi lựa chọn một công cụ kiểm thử tự động thương mại cho tổ chức, tại sao cần đánh giá sự ổn định của nhà cung cấp (vendor), mô hình cấp phép và khả năng tương thích kỹ thuật với nền tảng công nghệ hiện tại?",
+    "options": [
       "A. Để giảm thiểu rủi ro chọn nhầm công cụ không tích hợp được với hệ thống hoặc bị ngừng hỗ trợ nếu nhà cung cấp giải thể",
-      "B. Vì ISTQB bắt buộc mọi công cụ kiểm thử phải được viết bằng ngôn ngữ COBOL",
-      "C. Để đảm bảo công cụ có thể thay thế hoàn toàn vai trò của quản lý dự án",
-      "D. Vì các công cụ mã nguồn mở bị cấm sử dụng trong các dự án Agile"
+      "B. Để đảm bảo công cụ có thể thay thế hoàn toàn vai trò của quản lý dự án",
+      "C. Vì các công cụ mã nguồn mở bị cấm sử dụng trong các dự án Agile",
+      "D. Vì ISTQB bắt buộc mọi công cụ kiểm thử phải được viết bằng ngôn ngữ COBOL"
     ],
-    correct: 0,
-    explanation: "Chọn một công cụ không tương thích với nền tảng phát triển, không đáp ứng tiêu chuẩn hoặc phụ thuộc vào nhà cung cấp kém ổn định (vendor lock-in / ngừng hỗ trợ) là rủi ro chiến lược lớn trong tự động hóa kiểm thử.",
-    mnemonic: "Kiểm tra tính Tương thích công nghệ + Uy tín nhà cung cấp trước khi chọn mua Công cụ."
+    "correct": 0,
+    "explanation": "Chọn một công cụ không tương thích với nền tảng phát triển, không đáp ứng tiêu chuẩn hoặc phụ thuộc vào nhà cung cấp kém ổn định (vendor lock-in / ngừng hỗ trợ) là rủi ro chiến lược lớn trong tự động hóa kiểm thử.",
+    "mnemonic": "Kiểm tra tính Tương thích công nghệ + Uy tín nhà cung cấp trước khi chọn mua Công cụ."
   },
   {
-    id: "q6_10",
-    chapter: 6,
-    section: "6.1-6.2",
-    kLevel: "K2",
-    difficulty: "easy",
-    scenario: "Hoạt động kiểm thử nào sau đây gần như KHÔNG THỂ thực hiện hiệu quả nếu KHÔNG CÓ công cụ kiểm thử chuyên dụng?",
-    options: [
-      "A. Rà soát thẻ User Story trong buổi làm mịn backlog",
+    "id": "q6_10",
+    "chapter": 6,
+    "section": "6.1-6.2",
+    "kLevel": "K2",
+    "difficulty": "easy",
+    "scenario": "Hoạt động kiểm thử nào sau đây gần như KHÔNG THỂ thực hiện hiệu quả nếu KHÔNG CÓ công cụ kiểm thử chuyên dụng?",
+    "options": [
+      "A. Chạy một ca kiểm thử đăng nhập hợp lệ đơn lẻ trên trình duyệt máy tính",
       "B. Đo độ trễ mạng ở mức mili-giây dưới tải giả lập 50.000 yêu cầu API đồng thời",
-      "C. Thực hiện buổi đọc duyệt (walkthrough) không chính thức cho tài liệu yêu cầu",
-      "D. Chạy một ca kiểm thử đăng nhập hợp lệ đơn lẻ trên trình duyệt máy tính"
+      "C. Rà soát thẻ User Story trong buổi làm mịn backlog",
+      "D. Thực hiện buổi đọc duyệt (walkthrough) không chính thức cho tài liệu yêu cầu"
     ],
-    correct: 1,
-    explanation: "Việc tạo ra tải hàng chục ngàn người dùng ảo đồng thời và đo lường thông số hiệu năng chính xác tới từng mili-giây là lợi ích tiêu biểu của công cụ kiểm thử đối với những việc con người không thể làm thủ công.",
-    mnemonic: "Giả lập tải đồng thời cực lớn & Đo độ trễ mili-giây bắt buộc phải có Công cụ."
+    "correct": 1,
+    "explanation": "Việc tạo ra tải hàng chục ngàn người dùng ảo đồng thời và đo lường thông số hiệu năng chính xác tới từng mili-giây là lợi ích tiêu biểu của công cụ kiểm thử đối với những việc con người không thể làm thủ công.",
+    "mnemonic": "Giả lập tải đồng thời cực lớn & Đo độ trễ mili-giây bắt buộc phải có Công cụ."
   }
 ];
-
 
 window.CTFL_FLASHCARDS_456 = [
   {

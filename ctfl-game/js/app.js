@@ -147,6 +147,19 @@
     ]
   };
 
+  function stripOptionPrefix(text) {
+    return String(text || '').replace(/^[A-Da-d][\.\)\:]\s*/, '').trim();
+  }
+
+  function isPersistableQuestionId(id) {
+    return typeof id === 'string' && id.trim().length > 0 && !id.startsWith('dyn_');
+  }
+
+  function safeNonNegNum(val, fallback = 0) {
+    const n = Number(val);
+    return Number.isFinite(n) && n >= 0 ? n : fallback;
+  }
+
   function safeEl(id) {
     return document.getElementById(id);
   }
@@ -228,12 +241,26 @@
         flipped: false
       };
       this.codexState = {
-        chapter: 'all',
+        chapter: (typeof window !== 'undefined' && window.innerWidth > 0 && window.innerWidth <= 768) ? 1 : 'all',
         search: ''
       };
       this.studyChapter = 1;
       this.studyMode = 'key';
       this.studyTextMode = 'key';
+      this._miniBattleHandles = [];
+    }
+
+    _destroyStudyMiniBattles() {
+      if (!Array.isArray(this._miniBattleHandles)) {
+        this._miniBattleHandles = [];
+        return;
+      }
+      this._miniBattleHandles.forEach((h) => {
+        if (h && typeof h.destroy === 'function') {
+          try { h.destroy(); } catch (_) {}
+        }
+      });
+      this._miniBattleHandles = [];
     }
 
     _getDefaultState() {
@@ -245,6 +272,7 @@
         streak: 1,
         lastPlayedDate: getTodayString(),
         bugsSmashed: 0,
+        quizCorrect: 0,
         totalAnswered: 0,
         profile: {
           bugsSmashed: 0,
@@ -293,15 +321,16 @@
       } else {
         this.state.profile.bugsSmashed = this.state.bugsSmashed || 0;
       }
-      const lvl = this.getLevelFromXP(this.state.xp || 0);
+      const safeXp = safeNonNegNum(this.state.xp, 0);
+      this.state.xp = safeXp;
+      const lvl = this.getLevelFromXP(safeXp);
       this.state.level = lvl;
       const vnRank = this.getRankForLevel(lvl).title;
       this.state.rank = vnRank;
-      this.state.profile.xp = this.state.xp || 0;
+      this.state.profile.xp = safeXp;
       this.state.profile.level = lvl;
       this.state.profile.rank = vnRank;
       this.state.studiedSections = this.state.studiedSections || {};
-      this.state.chapters = this.chapters;
     }
 
     init() {
@@ -348,7 +377,6 @@
     onBugSmashed(xp) {
       const rewardXp = Number(xp) > 0 ? Number(xp) : 25;
       this.state.bugsSmashed = (this.state.bugsSmashed || 0) + 1;
-      this.state.totalAnswered = (this.state.totalAnswered || 0) + 1;
       this._syncProfileState();
 
       if (this.state.dailyQuest && this.state.dailyQuest.progress < this.state.dailyQuest.target) {
@@ -405,6 +433,12 @@
     _showToast(message) {
       const container = safeEl('toast-container');
       if (!container || typeof document === 'undefined') return;
+      let guard = 0;
+      while (container.children && container.children.length >= 3 && guard++ < 10) {
+        const first = container.firstElementChild || container.children[0];
+        if (!first) break;
+        container.removeChild(first);
+      }
       const toast = document.createElement('div');
       toast.className = 'tactical-toast';
       toast.textContent = message;
@@ -439,16 +473,37 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           const def = this._getDefaultState();
-          this.state = Object.assign({}, def, parsed);
-          this.state.chapterStats = Object.assign({}, def.chapterStats, parsed.chapterStats || {});
-          this.state.dailyQuest = Object.assign({}, def.dailyQuest, parsed.dailyQuest || {});
-          this.state.answeredRightMap = parsed.answeredRightMap || {};
-          this.state.bossDefeated = parsed.bossDefeated || {};
-          this.state.mistakes = Array.isArray(parsed.mistakes) ? parsed.mistakes : [];
-          this.state.mistakeRecovery = parsed.mistakeRecovery || {};
-          this.state.knownFlashcards = Array.isArray(parsed.knownFlashcards) ? parsed.knownFlashcards : [];
-          this.state.examHistory = Array.isArray(parsed.examHistory) ? parsed.examHistory : [];
-          this.state.unlockedAchievements = Array.isArray(parsed.unlockedAchievements) ? parsed.unlockedAchievements : [];
+          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+            this.state = Object.assign({}, def, parsed);
+            this.state.xp = safeNonNegNum(parsed.xp, 0);
+            this.state.streak = Math.max(1, Math.floor(safeNonNegNum(parsed.streak, 1)));
+            this.state.bugsSmashed = Math.floor(safeNonNegNum(parsed.bugsSmashed, 0));
+            this.state.totalAnswered = Math.floor(safeNonNegNum(parsed.totalAnswered, 0));
+            this.state.quizCorrect = parsed.quizCorrect !== undefined
+              ? Math.floor(safeNonNegNum(parsed.quizCorrect, 0))
+              : Math.min(this.state.totalAnswered, this.state.bugsSmashed);
+            this.state.blitzHighScore = Math.floor(safeNonNegNum(parsed.blitzHighScore, 0));
+            this.state.blitzBestStreak = Math.floor(safeNonNegNum(parsed.blitzBestStreak, 0));
+            this.state.mistakesClearedCount = Math.floor(safeNonNegNum(parsed.mistakesClearedCount, 0));
+            this.state.chapterStats = Object.assign({}, def.chapterStats, parsed.chapterStats || {});
+            this.state.dailyQuest = Object.assign({}, def.dailyQuest, parsed.dailyQuest || {});
+            this.state.answeredRightMap = (parsed.answeredRightMap && typeof parsed.answeredRightMap === 'object') ? parsed.answeredRightMap : {};
+            this.state.bossDefeated = (parsed.bossDefeated && typeof parsed.bossDefeated === 'object') ? parsed.bossDefeated : {};
+            this.state.mistakes = Array.isArray(parsed.mistakes)
+              ? parsed.mistakes.filter(isPersistableQuestionId)
+              : [];
+            this.state.mistakeRecovery = (parsed.mistakeRecovery && typeof parsed.mistakeRecovery === 'object') ? parsed.mistakeRecovery : {};
+            this.state.knownFlashcards = Array.isArray(parsed.knownFlashcards) ? parsed.knownFlashcards.filter((x) => typeof x === 'string') : [];
+            this.state.examHistory = Array.isArray(parsed.examHistory) ? parsed.examHistory : [];
+            this.state.unlockedAchievements = Array.isArray(parsed.unlockedAchievements) ? parsed.unlockedAchievements : [];
+            this.state.theme = parsed.theme === 'light' ? 'light' : 'dark';
+            if (this.state.profile && typeof this.state.profile === 'object') {
+              this.state.profile.bugsSmashed = this.state.bugsSmashed;
+              this.state.profile.xp = this.state.xp;
+            }
+          } else {
+            this.state = def;
+          }
         }
       } catch (_) {
         this.state = this._getDefaultState();
@@ -459,7 +514,9 @@
     saveState() {
       this._syncProfileState();
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
+        const snapshot = Object.assign({}, this.state);
+        delete snapshot.chapters;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
       } catch (_) {
         // Ignore storage errors
       }
@@ -586,9 +643,11 @@
       const rank = this.getRankForLevel(level);
       const xpInLevel = this.state.xp % 200;
       const xpPercent = Math.min(100, Math.round((xpInLevel / 200) * 100));
-      const accuracy = this.state.totalAnswered > 0
-        ? Math.round((this.state.bugsSmashed / this.state.totalAnswered) * 100)
-        : 100;
+      const quizCorrect = safeNonNegNum(this.state.quizCorrect, 0);
+      const totalAns = safeNonNegNum(this.state.totalAnswered, 0);
+      const accuracyText = totalAns > 0
+        ? Math.min(100, Math.round((quizCorrect / totalAns) * 100)) + '%'
+        : '—';
 
       const elLevel = safeEl('hud-level');
       if (elLevel) elLevel.textContent = String(level);
@@ -600,7 +659,12 @@
       if (elXpText) elXpText.textContent = xpInLevel + ' / 200 XP';
 
       const elXpBar = safeEl('hud-xp-bar');
-      if (elXpBar) elXpBar.style.width = xpPercent + '%';
+      if (elXpBar) {
+        elXpBar.style.width = xpPercent + '%';
+        if (elXpBar.parentElement && typeof elXpBar.parentElement.setAttribute === 'function') {
+          elXpBar.parentElement.setAttribute('aria-valuenow', String(xpPercent));
+        }
+      }
 
       const elStreak = safeEl('hud-streak');
       if (elStreak) elStreak.textContent = String(this.state.streak || 1);
@@ -609,7 +673,7 @@
       if (elBugs) elBugs.textContent = String(this.state.bugsSmashed || 0);
 
       const elAcc = safeEl('hud-accuracy');
-      if (elAcc) elAcc.textContent = accuracy + '%';
+      if (elAcc) elAcc.textContent = accuracyText;
 
       const elMistakeCount = safeEl('mistake-count');
       if (elMistakeCount) elMistakeCount.textContent = String(this.state.mistakes.length);
@@ -638,6 +702,9 @@
           tab.classList.toggle('active', target === this.currentView || (this.currentView === 'arena' && target === 'campaign'));
         }
       });
+      if (typeof window !== 'undefined' && window.CTFLMobileShell && typeof window.CTFLMobileShell.syncState === 'function') {
+        window.CTFLMobileShell.syncState(this.currentView);
+      }
       return active;
     }
 
@@ -668,6 +735,9 @@
         this._updateFreeroamToggleText();
       }
 
+      if (this.currentView === 'study' && viewName !== 'study') {
+        this._destroyStudyMiniBattles();
+      }
       if (this.currentView === 'arena' && viewName !== 'arena') {
         if (typeof window !== 'undefined' && window.CTFLWorld3D && typeof window.CTFLWorld3D.exitBattle === 'function') {
           window.CTFLWorld3D.exitBattle();
@@ -681,9 +751,21 @@
         clearInterval(this.arena.timerInterval);
         this.arena.timerInterval = null;
       }
-      if (this.blitz && this.blitz.timerInterval && viewName !== 'blitz') {
-        clearInterval(this.blitz.timerInterval);
-        this.blitz.timerInterval = null;
+      if (this.blitz && viewName !== 'blitz') {
+        if (this.blitz.timerInterval) {
+          clearInterval(this.blitz.timerInterval);
+          this.blitz.timerInterval = null;
+        }
+        if (this.blitz.active) {
+          this.blitz.active = false;
+          this.saveState();
+          this.updateHUD();
+        }
+      }
+      if (this.exam && !this.exam.submitted && viewName !== 'exam' && this.exam.timerInterval) {
+        clearInterval(this.exam.timerInterval);
+        this.exam.timerInterval = null;
+        this._showToast('[THI THỬ] Đã tạm dừng đồng hồ thi. Quay lại tab Thi Thử để tiếp tục.');
       }
 
       this.currentView = viewName;
@@ -724,14 +806,21 @@
         this.renderStudyView();
       } else if (viewName === 'campaign') {
         this.renderCampaignView();
-      } else if (viewName === 'exam' && (!this.exam || this.exam.submitted)) {
-        this.renderExamIntro();
+      } else if (viewName === 'exam') {
+        if (!this.exam || this.exam.submitted) {
+          this.renderExamIntro();
+        } else if (!this.exam.timerInterval) {
+          this._startExamTimer();
+        }
       } else if (viewName === 'flashcards') {
         this.renderFlashcard();
       } else if (viewName === 'codex') {
         this.renderCodexView();
       } else if (viewName === 'ai') {
         this.renderAIView();
+      }
+      if (typeof window !== 'undefined' && window.CTFLMobileShell && typeof window.CTFLMobileShell.syncState === 'function') {
+        window.CTFLMobileShell.syncState(viewName);
       }
     }
 
@@ -870,11 +959,25 @@
           if (typeof window.confirm === 'function' && !window.confirm('Bạn có chắc muốn đặt lại toàn bộ tiến trình học tập và kinh nghiệm (XP) không?')) {
             return;
           }
+          if (this.arena && this.arena.timerInterval) clearInterval(this.arena.timerInterval);
+          if (this.exam && this.exam.timerInterval) clearInterval(this.exam.timerInterval);
+          if (this.blitz && this.blitz.timerInterval) clearInterval(this.blitz.timerInterval);
+          this.arena = null;
+          this.exam = null;
+          this.blitz = null;
+          this._destroyStudyMiniBattles();
+          this.closeResultModal();
+
           this.state = this._getDefaultState();
           this._syncProfileState();
           this.saveState();
           this._applyTheme();
           this.updateHUD();
+          this.renderExamIntro();
+          this.renderBlitzIntro();
+          this.initFlashcardsView();
+          this.renderStudyView();
+          this.renderCampaignView();
           this.switchView('campaign');
         });
       }
@@ -1044,7 +1147,7 @@
       if (btnExamRetry) {
         btnExamRetry.addEventListener('click', () => {
           if (window.CTFLSound) window.CTFLSound.click();
-          this.startMockExam();
+          this.startMockExam(Boolean(this.exam && this.exam.useAiMode));
         });
       }
 
@@ -1116,6 +1219,10 @@
 
       if (e.key === 'Escape') {
         e.preventDefault();
+        if (typeof window !== 'undefined' && window.CTFLMobileStudyStage && window.CTFLMobileStudyStage.isOpen) {
+          window.CTFLMobileStudyStage.close();
+          return;
+        }
         const modal = safeEl('modal-result');
         if (modal && !modal.classList.contains('hidden')) {
           this.closeResultModal();
@@ -1257,17 +1364,22 @@
               const aiRes = await ai.generateQuestionsFromSyllabus({ chapterId: chId, count: 5, kLevel: 'mixed' });
               newQs = Array.isArray(aiRes) ? aiRes : (aiRes && Array.isArray(aiRes.questions) ? aiRes.questions : []);
               this._loadDataPools();
-            } else {
+            } else if (chId === 4 || chId === 5) {
               newQs = ai.generateDynamicK3Questions(5, chId);
               this._showToast(`[K3] Đã tạo 5 bài tập biến thể K3 mới cho Chương ${chId}!`);
+            } else {
+              newQs = shuffleArray(this.questions.filter((q) => q.chapter === chId)).slice(0, 5).map(_permuteQuestionOptions);
+              this._showToast(`[Ôn Tập] Chưa có API Key — Tạo 5 câu luyện tập Chương ${chId} (K3 động chỉ hỗ trợ Chương 4–5).`);
             }
             if (newQs && newQs.length > 0) {
               this.startArenaSession('chapter', chId, newQs, `[AI] Luyện Tập Chương ${chId} (${newQs.length} câu mới)`);
             }
           } catch (err) {
-            const fallbackQs = ai.generateDynamicK3Questions(5, chId);
-            this._showToast(`[CẢNH BÁO] AI đang bận (${err.message || 'lỗi mạng'}). Đã tạo 5 câu biến thể K3 offline!`);
-            this.startArenaSession('chapter', chId, fallbackQs, `[K3] Luyện Tập Biến Thể Chương ${chId}`);
+            const fallbackQs = (chId === 4 || chId === 5)
+              ? ai.generateDynamicK3Questions(5, chId)
+              : shuffleArray(this.questions.filter((q) => q.chapter === chId)).slice(0, 5).map(_permuteQuestionOptions);
+            this._showToast(`[CẢNH BÁO] AI đang bận (${err.message || 'lỗi mạng'}). Đã tạo 5 câu luyện tập Chương ${chId} offline!`);
+            this.startArenaSession('chapter', chId, fallbackQs, `[Offline] Luyện Tập Chương ${chId}`);
           }
         });
       }
@@ -1283,70 +1395,104 @@
       const pertM = this._simPertM !== undefined ? this._simPertM : 7;
       const pertP = this._simPertP !== undefined ? this._simPertP : 16;
 
-      const bva2 = [minVal - 1, minVal, maxVal, maxVal + 1];
-      const bva3 = [minVal - 1, minVal, minVal + 1, maxVal - 1, maxVal, maxVal + 1];
-      const pertE = ((pertO + 4 * pertM + pertP) / 6).toFixed(2);
-      const pertSD = ((pertP - pertO) / 6).toFixed(2);
+      if (!safeEl('sim-bva-min') || !safeEl('sim-bva-output') || !safeEl('sim-pert-output')) {
+        simEl.innerHTML = `
+          <div class="k3-sim-box">
+            <h3 class="card-section-title">PHÒNG THÍ NGHIỆM TƯƠNG TÁC K3 (BVA, EP &amp; ƯỚC LƯỢNG 3 ĐIỂM PERT)</h3>
+            <p class="section-hint">Thay đổi trực tiếp khoảng giá trị [Min, Max] hoặc bộ số (O, M, P) để kiểm tra kết quả tức thì chuẩn ISTQB CTFL v4.0.1.</p>
 
-      simEl.innerHTML = `
-        <div class="k3-sim-box">
-          <h3 class="card-section-title">PHÒNG THÍ NGHIỆM TƯƠNG TÁC K3 (BVA, EP &amp; ƯỚC LƯỢNG 3 ĐIỂM PERT)</h3>
-          <p class="section-hint">Thay đổi trực tiếp khoảng giá trị [Min, Max] hoặc bộ số (O, M, P) để kiểm tra kết quả tức thì chuẩn ISTQB CTFL v4.0.1.</p>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:1rem; margin-top:0.85rem;">
+              <div style="background:var(--bg-slate-elevated); border:1px solid var(--border-subtle); border-radius:10px; padding:1rem;">
+                <h4 style="color:var(--text-primary); margin-bottom:0.6rem;">1. Phân Tích Giá Trị Biên (BVA 2 &amp; 3 Giá Trị)</h4>
+                <div style="display:flex; gap:0.65rem; align-items:center; margin-bottom:0.75rem;">
+                  <label style="font-size:0.84rem;">Min: <input id="sim-bva-min" type="number" inputmode="decimal" class="tactical-input" style="width:90px;" value="${minVal}" /></label>
+                  <label style="font-size:0.84rem;">Max: <input id="sim-bva-max" type="number" inputmode="decimal" class="tactical-input" style="width:90px;" value="${maxVal}" /></label>
+                </div>
+                <div id="sim-bva-output"></div>
+              </div>
 
-          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:1rem; margin-top:0.85rem;">
-            <div style="background:var(--bg-slate-elevated); border:1px solid var(--border-subtle); border-radius:10px; padding:1rem;">
-              <h4 style="color:var(--text-primary); margin-bottom:0.6rem;">1. Phân Tích Giá Trị Biên (BVA 2 &amp; 3 Giá Trị)</h4>
-              <div style="display:flex; gap:0.65rem; align-items:center; margin-bottom:0.75rem;">
-                <label style="font-size:0.84rem;">Min: <input id="sim-bva-min" type="number" class="tactical-input" style="width:90px;" value="${minVal}" /></label>
-                <label style="font-size:0.84rem;">Max: <input id="sim-bva-max" type="number" class="tactical-input" style="width:90px;" value="${maxVal}" /></label>
-              </div>
-              <div style="font-size:0.86rem; line-height:1.6;">
-                <div><strong>Phân vùng hợp lệ (EP):</strong> [${minVal} .. ${maxVal}] | Không hợp lệ: &lt; ${minVal} và &gt; ${maxVal}</div>
-                <div style="color:var(--text-primary); margin-top:0.35rem;"><strong>BVA 2 giá trị (4 điểm):</strong> ${bva2.join(', ')}</div>
-                <div style="color:var(--text-secondary); margin-top:0.2rem;"><strong>BVA 3 giá trị (6 điểm):</strong> ${bva3.join(', ')}</div>
-              </div>
-              <div style="margin-top:0.75rem; display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap;">
-                ${bva3.map((v) => {
-                  const valid = v >= minVal && v <= maxVal;
-                  return `<span class="meta-badge ${valid ? 'badge-emerald' : 'badge-rose'}">${v} (${valid ? 'Hợp lệ' : 'Biên ngoài'})</span>`;
-                }).join('')}
-              </div>
-            </div>
-
-            <div style="background:var(--bg-slate-elevated); border:1px solid var(--border-subtle); border-radius:10px; padding:1rem;">
-              <h4 style="color:var(--text-primary); margin-bottom:0.6rem;">2. Ước Lượng 3 Điểm (Three-Point / PERT)</h4>
-              <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.75rem;">
-                <label style="font-size:0.84rem;">Lạc quan (O): <input id="sim-pert-o" type="number" class="tactical-input" style="width:76px;" value="${pertO}" /></label>
-                <label style="font-size:0.84rem;">Khả dĩ (M): <input id="sim-pert-m" type="number" class="tactical-input" style="width:76px;" value="${pertM}" /></label>
-                <label style="font-size:0.84rem;">Bi quan (P): <input id="sim-pert-p" type="number" class="tactical-input" style="width:76px;" value="${pertP}" /></label>
-              </div>
-              <div style="font-size:0.88rem; line-height:1.65;">
-                <div>Công thức: <code>E = (O + 4M + P) / 6</code> | <code>SD = (P - O) / 6</code></div>
-                <div style="color:var(--text-primary); font-weight:700; margin-top:0.35rem;">Giá trị kỳ vọng E = ${pertE}</div>
-                <div style="color:var(--cyan-bright); font-weight:700;">Độ lệch chuẩn SD = ${pertSD} (Khoảng tin cậy 68%: ${(Number(pertE) - Number(pertSD)).toFixed(2)} .. ${(Number(pertE) + Number(pertSD)).toFixed(2)})</div>
+              <div style="background:var(--bg-slate-elevated); border:1px solid var(--border-subtle); border-radius:10px; padding:1rem;">
+                <h4 style="color:var(--text-primary); margin-bottom:0.6rem;">2. Ước Lượng 3 Điểm (Three-Point / PERT)</h4>
+                <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.75rem;">
+                  <label style="font-size:0.84rem;">Lạc quan (O): <input id="sim-pert-o" type="number" inputmode="decimal" class="tactical-input" style="width:76px;" value="${pertO}" /></label>
+                  <label style="font-size:0.84rem;">Khả dĩ (M): <input id="sim-pert-m" type="number" inputmode="decimal" class="tactical-input" style="width:76px;" value="${pertM}" /></label>
+                  <label style="font-size:0.84rem;">Bi quan (P): <input id="sim-pert-p" type="number" inputmode="decimal" class="tactical-input" style="width:76px;" value="${pertP}" /></label>
+                </div>
+                <div id="sim-pert-output"></div>
               </div>
             </div>
           </div>
-        </div>
-      `;
+        `;
 
-      const bindSim = (id, prop) => {
-        const el = safeEl(id);
-        if (el) {
-          el.addEventListener('input', () => {
-            const val = Number(el.value);
-            if (!Number.isNaN(val)) {
-              this[prop] = val;
-              this._renderK3Simulator();
-            }
-          });
+        const bindSim = (id, prop) => {
+          const el = safeEl(id);
+          if (el) {
+            el.addEventListener('input', () => {
+              if (el.value === '') return;
+              const val = Number(el.value);
+              if (Number.isFinite(val)) {
+                this[prop] = val;
+                this._updateK3SimulatorOutputs();
+              }
+            });
+          }
+        };
+        bindSim('sim-bva-min', '_simBvaMin');
+        bindSim('sim-bva-max', '_simBvaMax');
+        bindSim('sim-pert-o', '_simPertO');
+        bindSim('sim-pert-m', '_simPertM');
+        bindSim('sim-pert-p', '_simPertP');
+      }
+
+      this._updateK3SimulatorOutputs();
+    }
+
+    _updateK3SimulatorOutputs() {
+      const minVal = this._simBvaMin !== undefined ? this._simBvaMin : 10;
+      const maxVal = this._simBvaMax !== undefined ? this._simBvaMax : 50;
+      const pertO = this._simPertO !== undefined ? this._simPertO : 4;
+      const pertM = this._simPertM !== undefined ? this._simPertM : 7;
+      const pertP = this._simPertP !== undefined ? this._simPertP : 16;
+
+      const bvaOut = safeEl('sim-bva-output');
+      if (bvaOut) {
+        if (minVal >= maxVal) {
+          bvaOut.innerHTML = `<div style="color:var(--rose-bright); font-weight:700; font-size:0.86rem;">[LỖI] Giá trị Min (${minVal}) phải nhỏ hơn Max (${maxVal}) để phân tích biên hợp lệ!</div>`;
+        } else {
+          const bva2 = [minVal - 1, minVal, maxVal, maxVal + 1];
+          const bva3 = [minVal - 1, minVal, minVal + 1, maxVal - 1, maxVal, maxVal + 1];
+          bvaOut.innerHTML = `
+            <div style="font-size:0.86rem; line-height:1.6;">
+              <div><strong>Phân vùng hợp lệ (EP):</strong> [${minVal} .. ${maxVal}] | Không hợp lệ: &lt; ${minVal} và &gt; ${maxVal}</div>
+              <div style="color:var(--text-primary); margin-top:0.35rem;"><strong>BVA 2 giá trị (4 điểm):</strong> ${bva2.join(', ')}</div>
+              <div style="color:var(--text-secondary); margin-top:0.2rem;"><strong>BVA 3 giá trị (6 điểm):</strong> ${bva3.join(', ')}</div>
+            </div>
+            <div style="margin-top:0.75rem; display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap;">
+              ${bva3.map((v) => {
+                const valid = v >= minVal && v <= maxVal;
+                return `<span class="meta-badge ${valid ? 'badge-emerald' : 'badge-rose'}">${v} (${valid ? 'Hợp lệ' : 'Biên ngoài'})</span>`;
+              }).join('')}
+            </div>
+          `;
         }
-      };
-      bindSim('sim-bva-min', '_simBvaMin');
-      bindSim('sim-bva-max', '_simBvaMax');
-      bindSim('sim-pert-o', '_simPertO');
-      bindSim('sim-pert-m', '_simPertM');
-      bindSim('sim-pert-p', '_simPertP');
+      }
+
+      const pertOut = safeEl('sim-pert-output');
+      if (pertOut) {
+        if (!(pertO <= pertM && pertM <= pertP)) {
+          pertOut.innerHTML = `<div style="color:var(--rose-bright); font-weight:700; font-size:0.86rem;">[LỖI] Cần đảm bảo thứ tự O ≤ M ≤ P (hiện tại: O=${pertO}, M=${pertM}, P=${pertP})!</div>`;
+        } else {
+          const pertE = ((pertO + 4 * pertM + pertP) / 6).toFixed(2);
+          const pertSD = ((pertP - pertO) / 6).toFixed(2);
+          pertOut.innerHTML = `
+            <div style="font-size:0.88rem; line-height:1.65;">
+              <div>Công thức: <code>E = (O + 4M + P) / 6</code> | <code>SD = (P - O) / 6</code></div>
+              <div style="color:var(--text-primary); font-weight:700; margin-top:0.35rem;">Giá trị kỳ vọng E = ${pertE}</div>
+              <div style="color:var(--cyan-bright); font-weight:700;">Độ lệch chuẩn SD = ${pertSD} (Khoảng tin cậy 68%: ${(Number(pertE) - Number(pertSD)).toFixed(2)} .. ${(Number(pertE) + Number(pertSD)).toFixed(2)})</div>
+            </div>
+          `;
+        }
+      }
     }
 
     _renderKeySectionHtml(keySec, filterCards = null) {
@@ -1416,6 +1562,7 @@
     }
 
     renderStudyView() {
+      this._destroyStudyMiniBattles();
       const chId = Number(this.studyChapter) || 1;
       const ch = this.chapters.find((c) => c.id === chId) || this.chapters[0];
       if (!ch) return;
@@ -1557,7 +1704,8 @@
           const isStudied = !!(this.state.studiedSections && this.state.studiedSections[secKey]);
 
           const matchFc = chFlashcards.find((f) => f.section && (f.section === sec.code || f.section.startsWith(sec.code) || sec.code.startsWith(f.section))) || chFlashcards[idx % Math.max(1, chFlashcards.length)];
-          const matchQ = chQuestions.find((q) => q.section && (q.section === sec.code || q.section.startsWith(sec.code) || sec.code.startsWith(q.section))) || chQuestions[idx % Math.max(1, chQuestions.length)];
+          const rawMatchQ = chQuestions.find((q) => q.section && (q.section === sec.code || q.section.startsWith(sec.code) || sec.code.startsWith(q.section))) || chQuestions[idx % Math.max(1, chQuestions.length)];
+          const matchQ = rawMatchQ ? _permuteQuestionOptions(rawMatchQ) : null;
 
           const fallbackPointsHtml = `<ul style="padding-left:1.2rem; display:flex; flex-direction:column; gap:0.45rem; font-size:0.92rem; color:var(--text-primary); line-height:1.55;">
               ${(sec.points || []).map((pt) => `<li>${escapeHtml(pt)}</li>`).join('')}
@@ -1651,7 +1799,7 @@
           ` : '';
 
           return `
-            <article class="codex-card" style="border:1px solid ${isStudied ? 'var(--border-emerald)' : 'var(--border-subtle)'}; padding:1.25rem;">
+            <article class="codex-card" data-study-sec-code="${escapeHtml(sec.code)}" data-study-sec-title="${escapeHtml(sec.title)}" style="border:1px solid ${isStudied ? 'var(--border-emerald)' : 'var(--border-subtle)'}; padding:1.25rem;">
               <div class="q-meta-header" style="margin-bottom:0.75rem; padding-bottom:0.5rem;">
                 <div class="q-badges-left">
                   <span class="meta-badge">Mục ${escapeHtml(sec.code)}</span>
@@ -1691,7 +1839,7 @@
             if (!boxEl) return;
             const secQs = chQuestions.filter((q) => q.section && (q.section === sec.code || q.section.startsWith(sec.code) || sec.code.startsWith(q.section)));
             const battleQs = (secQs.length > 0 ? secQs : [chQuestions[idx % Math.max(1, chQuestions.length)]]).filter(Boolean).map(_permuteQuestionOptions);
-            window.CTFLBattleStage.renderMiniLessonBattle(boxEl, {
+            const battleHandle = window.CTFLBattleStage.renderMiniLessonBattle(boxEl, {
               chapterId: ch.id,
               sectionCode: sec.code,
               sectionTitle: sec.title,
@@ -1707,6 +1855,9 @@
                 }
               }
             });
+            if (battleHandle && typeof battleHandle.destroy === 'function') {
+              this._miniBattleHandles.push(battleHandle);
+            }
           });
         }
 
@@ -1790,8 +1941,10 @@
                 const aiRes = await ai.generateQuestionsFromSyllabus({ chapterId: ch.id, sectionCode: secCode, count: 2, kLevel: 'mixed' });
                 newQs = Array.isArray(aiRes) ? aiRes : (aiRes && Array.isArray(aiRes.questions) ? aiRes.questions : []);
                 this._loadDataPools();
-              } else {
+              } else if (ch.id === 4 || ch.id === 5) {
                 newQs = ai.generateDynamicK3Questions(2, ch.id);
+              } else {
+                newQs = shuffleArray(chQuestions).slice(0, 2);
               }
               const permuted = newQs.map(_permuteQuestionOptions);
               const q0 = permuted[0];
@@ -1886,6 +2039,10 @@
             this.renderStudyView();
           });
         });
+
+        if (typeof window !== 'undefined' && window.CTFLMobileStudyStage && typeof window.CTFLMobileStudyStage.enhanceStudyView === 'function') {
+          window.CTFLMobileStudyStage.enhanceStudyView(this);
+        }
       }
     }
 
@@ -1933,8 +2090,12 @@
           const defeated = !!this.state.bossDefeated[ch.id];
           const chQuestions = this.questions.filter((q) => q.chapter === ch.id);
           const kBadges = (ch.kLevels || []).map((k) => `<span class="meta-badge ${k === 'K3' ? 'badge-amber' : 'badge-cyan'}">${escapeHtml(k)}</span>`).join(' ');
-          const sections = Array.isArray(ch.cheatSheet) ? ch.cheatSheet : [];
-          const studiedCount = sections.filter((s) => this.state.studiedSections && this.state.studiedSections[`${ch.id}_${s.section}`]).length;
+          const fullSyl = typeof window !== 'undefined' ? window.CTFL_FULL_SYLLABUS_VI : null;
+          const fCh = fullSyl && typeof fullSyl.getChapter === 'function' ? fullSyl.getChapter(ch.id) : null;
+          const sectionCodes = (fCh && Array.isArray(fCh.sections) && fCh.sections.length > 0)
+            ? fCh.sections.map((s) => s.code)
+            : (Array.isArray(ch.cheatSheet) ? ch.cheatSheet.map((s) => s.section) : []);
+          const studiedCount = sectionCodes.filter((code) => this.state.studiedSections && this.state.studiedSections[`${ch.id}_${code}`]).length;
 
           return `
             <article class="chapter-card ${defeated ? 'defeated' : ''}" role="listitem" data-chapter-id="${ch.id}">
@@ -1954,7 +2115,7 @@
               </div>
               <div>
                 <div class="chapter-meta-row" style="margin-bottom:0.4rem;">
-                  <span>Mức độ: ${kBadges} • Đã học: <strong>${studiedCount}/${sections.length} mục</strong></span>
+                  <span>Mức độ: ${kBadges} • Đã học: <strong>${studiedCount}/${sectionCodes.length} mục</strong></span>
                   <span>Thông thạo: <strong class="text-cyan">${mastery}%</strong> (${chQuestions.length} câu)</span>
                 </div>
                 <div class="progress-track" style="margin-bottom:0.85rem;">
@@ -2011,6 +2172,10 @@
     }
 
     startArenaSession(mode, chapterId, customPool = null, customTitle = '') {
+      if (this.arena && this.arena.timerInterval) {
+        clearInterval(this.arena.timerInterval);
+        this.arena.timerInterval = null;
+      }
       let pool = [];
       let title = '';
       let boss = {
@@ -2099,6 +2264,9 @@
         fury: 0,
         shieldGuardActive: false,
         ultUsed: false,
+        lastStageActionAt: 0,
+        stageChipDmgOnQ: 0,
+        weakpointXpClaimedOnQ: false,
         correctCount: 0,
         xpEarned: 0,
         answered: false,
@@ -2164,6 +2332,8 @@
     renderArenaState() {
       if (!this.arena) return;
       const a = this.arena;
+      a.stageChipDmgOnQ = 0;
+      a.weakpointXpClaimedOnQ = false;
       const q = a.questions[a.index];
       if (!q) return;
 
@@ -2261,7 +2431,7 @@
         elOptions.innerHTML = q.options.map((optText, idx) => `
           <button type="button" class="option-btn" data-opt-index="${idx}">
             <span class="option-key">${keys[idx] || idx + 1}</span>
-            <span class="option-text">${escapeHtml(optText)}</span>
+            <span class="option-text">${escapeHtml(stripOptionPrefix(optText))}</span>
           </button>
         `).join('');
 
@@ -2286,7 +2456,7 @@
 
       const elCombo = safeEl('player-combo-badge');
       if (elCombo) {
-        elCombo.textContent = a.combo > 1 ? `LIÊN KÍCH x${a.combo}` : 'LIÊN KÍCH x1';
+        elCombo.textContent = a.combo > 0 ? `LIÊN KÍCH x${a.combo}` : 'LIÊN KÍCH x0';
       }
 
       const elBhpBar = safeEl('boss-hp-bar');
@@ -2301,10 +2471,10 @@
 
       const btnUlt = safeEl('btn-stage-ult');
       if (btnUlt) {
-        const canUlt = furyVal >= 100 || !a.ultUsed;
+        const canUlt = furyVal >= 100;
         btnUlt.disabled = !canUlt;
-        btnUlt.classList.toggle('btn-primary', furyVal >= 100);
-        btnUlt.classList.toggle('btn-secondary', furyVal < 100);
+        btnUlt.classList.toggle('btn-primary', canUlt);
+        btnUlt.classList.toggle('btn-secondary', !canUlt);
       }
 
       const btnShield = safeEl('btn-stage-shield');
@@ -2352,37 +2522,55 @@
       const a = this.arena;
       const q = a.questions[a.index];
       const act = (action && typeof action === 'object') ? action.type : action;
+      const now = Date.now();
+      const applyChipDamage = (rawDmg) => {
+        const remCap = Math.max(0, 6 - (a.stageChipDmgOnQ || 0));
+        const dmg = Math.min(rawDmg, remCap);
+        if (dmg > 0) {
+          a.stageChipDmgOnQ = (a.stageChipDmgOnQ || 0) + dmg;
+          a.bossHp = Math.max(1, a.bossHp - dmg);
+        }
+        return dmg;
+      };
+
+      if (act === 'slash' || act === 'shoot' || act === 'weakpoint_hit' || act === 'weakpoint') {
+        if (a.lastStageActionAt && (now - a.lastStageActionAt) < 500) return;
+        a.lastStageActionAt = now;
+      }
 
       if (act === 'slash') {
         if (window.CTFLSound) window.CTFLSound.click();
         if (window.CTFLBattleStage && typeof window.CTFLBattleStage.heroAttack === 'function' && typeof action !== 'object') {
           window.CTFLBattleStage.heroAttack(false);
         }
-        a.bossHp = Math.max(0, a.bossHp - 2);
-        a.fury = Math.min(100, (a.fury || 0) + 15);
+        const dmg = applyChipDamage(2);
+        a.fury = Math.min(100, (a.fury || 0) + 10);
         const elBossAvatar = safeEl('boss-avatar');
-        if (elBossAvatar) this._spawnFloatingDamage(elBossAvatar, '-2 HP CHÉM KIẾM!', '');
+        if (elBossAvatar) this._spawnFloatingDamage(elBossAvatar, dmg > 0 ? `-${dmg} HP CHÉM KIẾM!` : 'CHÉM KIẾM!', '');
         this._updateArenaCombatHUD();
       } else if (act === 'weakpoint_hit' || act === 'weakpoint') {
         if (window.CTFLSound) window.CTFLSound.criticalHit();
         if (window.CTFLBattleStage && typeof window.CTFLBattleStage.heroAttack === 'function' && typeof action !== 'object') {
           window.CTFLBattleStage.heroAttack(true);
         }
-        a.bossHp = Math.max(0, a.bossHp - 3);
-        a.fury = Math.min(100, (a.fury || 0) + 20);
-        this.addXP(5);
+        const dmg = applyChipDamage(3);
+        a.fury = Math.min(100, (a.fury || 0) + 15);
+        if (!a.weakpointXpClaimedOnQ) {
+          a.weakpointXpClaimedOnQ = true;
+          this.addXP(5);
+        }
         const elBossAvatar = safeEl('boss-avatar');
-        if (elBossAvatar) this._spawnFloatingDamage(elBossAvatar, '-3 HP ĐIỂM YẾU!', 'dmg-crit');
+        if (elBossAvatar) this._spawnFloatingDamage(elBossAvatar, dmg > 0 ? `-${dmg} HP ĐIỂM YẾU!` : 'ĐIỂM YẾU!', 'dmg-crit');
         this._updateArenaCombatHUD();
       } else if (act === 'shoot') {
         if (window.CTFLSound) window.CTFLSound.select();
         if (window.CTFLBattleStage && typeof window.CTFLBattleStage.heroShoot === 'function' && typeof action !== 'object') {
           window.CTFLBattleStage.heroShoot();
         }
-        a.bossHp = Math.max(0, a.bossHp - 2);
-        a.fury = Math.min(100, (a.fury || 0) + 15);
+        const dmg = applyChipDamage(2);
+        a.fury = Math.min(100, (a.fury || 0) + 10);
         const elBossAvatar = safeEl('boss-avatar');
-        if (elBossAvatar) this._spawnFloatingDamage(elBossAvatar, '-2 HP LASER!', '');
+        if (elBossAvatar) this._spawnFloatingDamage(elBossAvatar, dmg > 0 ? `-${dmg} HP LASER!` : 'LASER!', '');
         this._updateArenaCombatHUD();
       } else if (act === 'shield') {
         if (window.CTFLSound) window.CTFLSound.powerup();
@@ -2393,20 +2581,17 @@
         this._updateArenaCombatHUD();
         this._showToast('[KHIÊN] Khiên Năng Lượng đã bật! Giảm 75% sát thương nếu trả lời sai câu này.');
       } else if (act === 'ultimate' || act === 'ult') {
-        if ((a.fury || 0) < 100 && a.ultUsed) {
-          this._showToast('Cần tích đủ 100% Nộ để tung thêm Tuyệt Kỹ!');
+        if ((a.fury || 0) < 100) {
+          this._showToast('Cần tích đủ 100% Nộ để tung Tuyệt Kỹ!');
           return;
         }
         if (window.CTFLSound) window.CTFLSound.criticalHit();
-        if ((a.fury || 0) >= 100) {
-          a.fury = 0;
-        } else {
-          a.ultUsed = true;
-        }
+        a.fury = 0;
+        a.ultUsed = true;
         if (window.CTFLBattleStage && typeof window.CTFLBattleStage.heroUltimate === 'function') {
           window.CTFLBattleStage.heroUltimate();
         }
-        a.bossHp = Math.max(0, a.bossHp - 15);
+        a.bossHp = Math.max(1, a.bossHp - 15);
         const elBossAvatar = safeEl('boss-avatar');
         if (elBossAvatar) this._spawnFloatingDamage(elBossAvatar, '-15 HP TUYỆT KỸ!', 'dmg-crit');
 
@@ -2477,6 +2662,25 @@
       const q = a.questions[a.index];
       if (!q) return;
 
+      if (type === 'shield' && a.playerHp >= 100) {
+        this._showToast('Máu của bạn đang đầy (100/100 HP)!');
+        return;
+      }
+
+      if (type === '5050') {
+        const elOptionsPre = safeEl('q-options-list');
+        const activeWrong = [0, 1, 2, 3].filter((i) => {
+          if (i === q.correct) return false;
+          if (!elOptionsPre) return true;
+          const b = elOptionsPre.querySelector(`[data-opt-index="${i}"]`);
+          return b ? !b.disabled : false;
+        });
+        if (activeWrong.length <= 1) {
+          this._showToast('Không còn đủ phương án sai để dùng 50/50!');
+          return;
+        }
+      }
+
       if (window.CTFLSound) window.CTFLSound.powerup();
       if (type !== 'peek') {
         a.powerups[type] = true;
@@ -2497,9 +2701,15 @@
       }
 
       if (type === '5050') {
-        const wrongIndices = [0, 1, 2, 3].filter((i) => i !== q.correct);
-        const toDisable = shuffleArray(wrongIndices).slice(0, 2);
         const elOptions = safeEl('q-options-list');
+        const wrongIndices = [0, 1, 2, 3].filter((i) => {
+          if (i === q.correct) return false;
+          if (!elOptions) return true;
+          const b = elOptions.querySelector(`[data-opt-index="${i}"]`);
+          return b ? !b.disabled : false;
+        });
+        const maxElim = Math.max(0, wrongIndices.length - 1);
+        const toDisable = shuffleArray(wrongIndices).slice(0, Math.min(2, maxElim));
         if (elOptions) {
           toDisable.forEach((idx) => {
             const optBtn = elOptions.querySelector(`[data-opt-index="${idx}"]`);
@@ -2608,6 +2818,7 @@
         if (a.combo > a.maxCombo) a.maxCombo = a.combo;
         a.correctCount++;
         this.state.bugsSmashed++;
+        this.state.quizCorrect = safeNonNegNum(this.state.quizCorrect, 0) + 1;
         this._syncProfileState();
         this.state.chapterStats[q.chapter].correct++;
         this.state.answeredRightMap[q.id] = (this.state.answeredRightMap[q.id] || 0) + 1;
@@ -2659,8 +2870,8 @@
         a.xpEarned += xpGain;
         this.addXP(xpGain);
 
-        // Mistake recovery tracking (cleared when answered right twice)
-        if (this.state.mistakes.includes(q.id)) {
+        // Mistake recovery tracking (cleared when answered right twice in Mistake Raid)
+        if (a.mode === 'mistake' && this.state.mistakes.includes(q.id)) {
           const prevRec = this.state.mistakeRecovery[q.id] || 0;
           const nextRec = prevRec + 1;
           this.state.mistakeRecovery[q.id] = nextRec;
@@ -2716,10 +2927,12 @@
           }
         }
 
-        if (!this.state.mistakes.includes(q.id)) {
-          this.state.mistakes.push(q.id);
+        if (isPersistableQuestionId(q.id)) {
+          if (!this.state.mistakes.includes(q.id)) {
+            this.state.mistakes.push(q.id);
+          }
+          this.state.mistakeRecovery[q.id] = 0;
         }
-        this.state.mistakeRecovery[q.id] = 0;
 
         if (window.CTFLSound) window.CTFLSound.wrong();
         if (elBossDialogue) {
@@ -2771,7 +2984,7 @@
         }
         elFbTitle.textContent = isCorrect
           ? `[CHÍ MẠNG] CHÍNH XÁC! (Chuẩn ${q.kLevel})${extraMsg}`
-          : '[PHẢN ĐÒN] SAI RỒI! (-20 HP • Đã ghi vào Sổ Thù Vặt)';
+          : `[PHẢN ĐÒN] SAI RỒI! (-${a.shieldGuardActive ? 5 : (elBossDialogue && elBossDialogue.textContent.includes('75%') ? 5 : 20)} HP${isPersistableQuestionId(q.id) ? ' • Đã ghi vào Sổ Thù Vặt' : ''})`;
         elFbTitle.className = isCorrect ? 'feedback-title text-emerald' : 'feedback-title text-rose';
       }
       if (elExp) elExp.textContent = q.explanation || '';
@@ -2825,7 +3038,7 @@
 
       const answeredTotal = a.index + 1;
       const accuracy = answeredTotal > 0 ? Math.round((a.correctCount / answeredTotal) * 100) : 0;
-      const victory = a.playerHp > 0 && (a.bossHp <= 0 || accuracy >= 65);
+      const victory = a.playerHp > 0 && a.correctCount > 0 && (a.bossHp <= 0 || accuracy >= 65);
 
       if (victory) {
         if (a.mode === 'chapter' && a.chapterId) {
@@ -2966,12 +3179,32 @@
       } else if (useAiOrDynamic && typeof window !== 'undefined' && window.CTFLAIProvider) {
         const ai = window.CTFLAIProvider;
         const aiStored = typeof ai.getGeneratedQuestions === 'function' ? ai.getGeneratedQuestions() : [];
-        const dynK3 = typeof ai.generateDynamicK3Questions === 'function' ? ai.generateDynamicK3Questions(12) : [];
-        const mixedAi = shuffleArray(aiStored).slice(0, 14).concat(dynK3);
-        const base = this._generateWeightedExamQuestions();
-        const usedIds = new Set(mixedAi.map((q) => q.id));
-        qs = shuffleArray(mixedAi.concat(base.filter((q) => !usedIds.has(q.id))).slice(0, 40));
-        this._showToast(`[AI] Đã tạo đề thi mới gồm ${mixedAi.length} câu AI/Biến thể K3 & đảo vị trí A/B/C/D!`);
+        const dynK3Ch4 = typeof ai.generateDynamicK3Questions === 'function' ? ai.generateDynamicK3Questions(6, 4) : [];
+        const dynK3Ch5 = typeof ai.generateDynamicK3Questions === 'function' ? ai.generateDynamicK3Questions(4, 5) : [];
+        const aiCandidates = shuffleArray(aiStored).concat(dynK3Ch4, dynK3Ch5);
+        const usedIds = new Set();
+        let replacedCount = 0;
+
+        Object.keys(EXAM_WEIGHTS).forEach((chStr) => {
+          const chId = Number(chStr);
+          const needed = EXAM_WEIGHTS[chId];
+          const fromAi = shuffleArray(aiCandidates.filter((q) => Number(q.chapter) === chId && !usedIds.has(q.id))).slice(0, needed);
+          fromAi.forEach((q) => {
+            usedIds.add(q.id);
+            qs.push(q);
+            replacedCount++;
+          });
+          const rem = needed - fromAi.length;
+          if (rem > 0) {
+            const fromBase = shuffleArray(this.questions.filter((q) => Number(q.chapter) === chId && !usedIds.has(q.id))).slice(0, rem);
+            fromBase.forEach((q) => {
+              usedIds.add(q.id);
+              qs.push(q);
+            });
+          }
+        });
+        qs = shuffleArray(qs);
+        this._showToast(`[AI] Đã tạo đề thi chuẩn ma trận 40 câu (${replacedCount} câu AI/Biến thể K3 & đảo vị trí A/B/C/D)!`);
       } else {
         qs = this._generateWeightedExamQuestions();
       }
@@ -2986,6 +3219,7 @@
         currentIndex: 0,
         remainingSeconds: 60 * 60,
         submitted: false,
+        useAiMode: Boolean(useAiOrDynamic),
         timerInterval: null
       };
 
@@ -2997,8 +3231,15 @@
       if (result) result.classList.add('hidden');
       if (workspace) workspace.classList.remove('hidden');
 
+      this._startExamTimer();
+      this.renderExamQuestion();
+    }
+
+    _startExamTimer() {
+      if (!this.exam || this.exam.submitted) return;
+      if (this.exam.timerInterval) clearInterval(this.exam.timerInterval);
       const elTimer = safeEl('exam-timer');
-      if (elTimer) elTimer.textContent = '60:00';
+      if (elTimer) elTimer.textContent = formatTimeMMSS(this.exam.remainingSeconds);
 
       this.exam.timerInterval = setInterval(() => {
         if (!this.exam || this.exam.submitted) return;
@@ -3010,8 +3251,6 @@
           this.submitMockExam();
         }
       }, 1000);
-
-      this.renderExamQuestion();
     }
 
     renderExamQuestion() {
@@ -3059,7 +3298,7 @@
           return `
             <button type="button" class="option-btn ${selected ? 'selected' : ''}" data-exam-opt="${idx}">
               <span class="option-key">${keys[idx] || idx + 1}</span>
-              <span class="option-text">${escapeHtml(opt)}</span>
+              <span class="option-text">${escapeHtml(stripOptionPrefix(opt))}</span>
             </button>
           `;
         }).join('');
@@ -3149,10 +3388,14 @@
           score++;
           chapterBreakdown[q.chapter].correct++;
           this.state.bugsSmashed++;
+          this.state.quizCorrect = safeNonNegNum(this.state.quizCorrect, 0) + 1;
           this.state.answeredRightMap[q.id] = (this.state.answeredRightMap[q.id] || 0) + 1;
         } else {
-          if (!this.state.mistakes.includes(q.id)) {
-            this.state.mistakes.push(q.id);
+          if (isPersistableQuestionId(q.id)) {
+            if (!this.state.mistakes.includes(q.id)) {
+              this.state.mistakes.push(q.id);
+            }
+            this.state.mistakeRecovery[q.id] = 0;
           }
         }
       });
@@ -3352,7 +3595,7 @@
           ${q.options.map((opt, idx) => `
             <button type="button" class="option-btn" data-blitz-opt="${idx}">
               <span class="option-key">${keys[idx] || idx + 1}</span>
-              <span class="option-text">${escapeHtml(opt)}</span>
+              <span class="option-text">${escapeHtml(stripOptionPrefix(opt))}</span>
             </button>
           `).join('')}
         </div>
@@ -3383,22 +3626,28 @@
         const pts = 100 * b.multiplier;
         b.score += pts;
         this.state.bugsSmashed++;
+        this.state.quizCorrect = safeNonNegNum(this.state.quizCorrect, 0) + 1;
         this._syncProfileState();
 
         if (b.streak % 5 === 0) {
-          b.timeLeft += 2; // Thưởng +2 giây mỗi chuỗi 5 câu đúng
+          b.timeLeft = Math.min(60, b.timeLeft + 2); // Thưởng +2 giây mỗi chuỗi 5 câu đúng (tối đa 60s)
           if (window.CTFLParticles) window.CTFLParticles.comboBurst(b.multiplier);
         }
         if (window.CTFLSound) window.CTFLSound.correct(b.multiplier);
       } else {
         b.streak = 0;
         b.multiplier = 1;
-        if (!this.state.mistakes.includes(q.id)) {
-          this.state.mistakes.push(q.id);
+        if (isPersistableQuestionId(q.id)) {
+          if (!this.state.mistakes.includes(q.id)) {
+            this.state.mistakes.push(q.id);
+          }
+          this.state.mistakeRecovery[q.id] = 0;
         }
         if (window.CTFLSound) window.CTFLSound.wrong();
       }
 
+      this.saveState();
+      this.updateHUD();
       b.index++;
       this._updateBlitzHUD();
       this.renderBlitzQuestion();
@@ -3483,9 +3732,6 @@
       } else if (this.fcState.filter === 'review') {
         const knownSet = new Set(this.state.knownFlashcards);
         this.fcState.deck = this.flashcards.filter((fc) => !knownSet.has(fc.id));
-        if (this.fcState.deck.length === 0) {
-          this.fcState.deck = this.flashcards.slice();
-        }
       } else {
         const chNum = Number(this.fcState.filter);
         this.fcState.deck = this.flashcards.filter((fc) => fc.chapter === chNum);
@@ -3496,7 +3742,30 @@
 
     renderFlashcard() {
       const deck = this.fcState.deck;
-      if (!deck || deck.length === 0) return;
+      const actionIds = ['btn-fc-flip', 'btn-fc-prev', 'btn-fc-next', 'btn-fc-know', 'btn-fc-review'];
+      if (!deck || deck.length === 0) {
+        const elCounter = safeEl('fc-counter');
+        if (elCounter) {
+          elCounter.textContent = `Hoàn thành 0 / 0 (Đã thuộc: ${this.state.knownFlashcards.length}/${this.flashcards.length})`;
+        }
+        const elFrontTerm = safeEl('fc-front-term');
+        if (elFrontTerm) elFrontTerm.textContent = 'Bạn đã thuộc toàn bộ thẻ nhớ!';
+        const elFrontMeta = safeEl('fc-front-meta');
+        if (elFrontMeta) elFrontMeta.textContent = `Đã thuộc lòng ${this.state.knownFlashcards.length}/${this.flashcards.length} thẻ ISTQB`;
+        const elBackDef = safeEl('fc-back-def');
+        if (elBackDef) elBackDef.textContent = 'Hãy chuyển bộ lọc về "Tất cả" để ôn lại.';
+        const elBackHook = safeEl('fc-back-hook');
+        if (elBackHook) elBackHook.textContent = '';
+        actionIds.forEach((id) => {
+          const b = safeEl(id);
+          if (b) b.disabled = true;
+        });
+        return;
+      }
+      actionIds.forEach((id) => {
+        const b = safeEl(id);
+        if (b) b.disabled = false;
+      });
       if (this.fcState.index >= deck.length) this.fcState.index = 0;
       if (this.fcState.index < 0) this.fcState.index = deck.length - 1;
 
@@ -3563,6 +3832,14 @@
 
       this.checkAchievements();
       this.saveState();
+      if (this.fcState.filter === 'review') {
+        const knownSet = new Set(this.state.knownFlashcards);
+        this.fcState.deck = this.flashcards.filter((fc) => !knownSet.has(fc.id));
+        if (this.fcState.index >= this.fcState.deck.length) this.fcState.index = 0;
+        this.fcState.flipped = false;
+        this.renderFlashcard();
+        return;
+      }
       this.stepFlashcard(1);
     }
 
@@ -3844,7 +4121,8 @@
       if (providerEl) providerEl.value = cfg.provider || 'openrouter';
       if (filterEl) filterEl.checked = cfg.filterFreeOnly !== false;
       if (rotEl) rotEl.value = cfg.rotationStrategy || 'failover';
-      if (keysEl) keysEl.value = Array.isArray(cfg.apiKeys) ? cfg.apiKeys.join('\n') : '';
+      // Keep textarea write-only so stored secret API keys are never displayed in plain text
+      if (keysEl) keysEl.value = '';
 
       if (modelEl) {
         const curModel = cfg.model || 'openrouter/free';
@@ -3871,10 +4149,15 @@
         btnAddKey.addEventListener('click', () => {
           if (window.CTFLSound) window.CTFLSound.click();
           if (!ai) return;
-          const nextCfg = this._readAIFormConfig();
+          const curCfg = ai.getConfig();
+          const formCfg = this._readAIFormConfig();
+          const mergedKeys = Array.from(new Set((curCfg.apiKeys || []).concat(formCfg.apiKeys || [])));
+          const nextCfg = Object.assign({}, curCfg, formCfg, { apiKeys: mergedKeys });
           ai.saveConfig(nextCfg);
-          this._renderAIKeysTable(nextCfg.apiKeys);
-          this._showToast(`Đã cập nhật Bể Khóa (${nextCfg.apiKeys.length} key)!`);
+          const keysEl = safeEl('ai-keys-textarea');
+          if (keysEl) keysEl.value = '';
+          this._renderAIKeysTable(mergedKeys);
+          this._showToast(`Đã cập nhật Bể Khóa (${mergedKeys.length} key)!`);
         });
       }
 
@@ -3883,9 +4166,16 @@
         btnSave.addEventListener('click', () => {
           if (window.CTFLSound) window.CTFLSound.click();
           if (!ai) return;
-          const nextCfg = this._readAIFormConfig();
+          const curCfg = ai.getConfig();
+          const formCfg = this._readAIFormConfig();
+          const mergedKeys = (formCfg.apiKeys && formCfg.apiKeys.length > 0)
+            ? Array.from(new Set((curCfg.apiKeys || []).concat(formCfg.apiKeys)))
+            : (curCfg.apiKeys || []);
+          const nextCfg = Object.assign({}, curCfg, formCfg, { apiKeys: mergedKeys });
           ai.saveConfig(nextCfg);
-          this._renderAIKeysTable(nextCfg.apiKeys);
+          const keysEl = safeEl('ai-keys-textarea');
+          if (keysEl) keysEl.value = '';
+          this._renderAIKeysTable(mergedKeys);
           this._showToast('Đã lưu cài đặt AI!');
         });
       }
@@ -3896,7 +4186,11 @@
           if (window.CTFLSound) window.CTFLSound.click();
           if (!ai || typeof ai.fetchModels !== 'function') return;
           const formCfg = this._readAIFormConfig();
-          ai.saveConfig(formCfg);
+          const curCfg = ai.getConfig();
+          const mergedKeys = (formCfg.apiKeys && formCfg.apiKeys.length > 0)
+            ? Array.from(new Set((curCfg.apiKeys || []).concat(formCfg.apiKeys)))
+            : (curCfg.apiKeys || []);
+          ai.saveConfig(Object.assign({}, curCfg, formCfg, { apiKeys: mergedKeys }));
           btnRefreshModels.disabled = true;
           const statusEl = safeEl('ai-gen-status');
           if (statusEl) statusEl.textContent = '[ĐANG TẢI] Đang tải danh sách model từ ' + formCfg.provider + '...';
@@ -3912,8 +4206,13 @@
                 modelEl.value = formCfg.model;
               }
             }
-            if (statusEl) statusEl.textContent = (res && res.message) ? `[HOÀN THÀNH] ${res.message}` : `[HOÀN THÀNH] Đã tải ${models.length} model từ ${formCfg.provider}!`;
-            this._showToast(`Đã cập nhật ${models.length} model!`);
+            if (res && res.fromFallback) {
+              if (statusEl) statusEl.textContent = `[CẢNH BÁO] ${res.message || 'Đang dùng danh sách model dự phòng offline.'}`;
+              this._showToast(`Mất kết nối — Đang dùng ${models.length} model dự phòng!`);
+            } else {
+              if (statusEl) statusEl.textContent = (res && res.message) ? `[HOÀN THÀNH] ${res.message}` : `[HOÀN THÀNH] Đã tải ${models.length} model từ ${formCfg.provider}!`;
+              this._showToast(`Đã cập nhật ${models.length} model!`);
+            }
           } catch (err) {
             if (statusEl) statusEl.textContent = `[CẢNH BÁO] Không tải được danh sách model: ${err.message || err}`;
           } finally {
@@ -3928,7 +4227,12 @@
           if (window.CTFLSound) window.CTFLSound.click();
           if (!ai || typeof ai.testAllKeys !== 'function') return;
           const formCfg = this._readAIFormConfig();
-          ai.saveConfig(formCfg);
+          const curCfg = ai.getConfig();
+          const mergedKeys = (formCfg.apiKeys && formCfg.apiKeys.length > 0)
+            ? Array.from(new Set((curCfg.apiKeys || []).concat(formCfg.apiKeys)))
+            : (curCfg.apiKeys || []);
+          const runCfg = Object.assign({}, curCfg, formCfg, { apiKeys: mergedKeys });
+          ai.saveConfig(runCfg);
           const resultBox = safeEl('ai-test-result-box');
           if (resultBox) {
             resultBox.classList.remove('hidden');
@@ -3936,11 +4240,11 @@
           }
           btnTestKeys.disabled = true;
           try {
-            const res = await ai.testAllKeys(formCfg);
+            const res = await ai.testAllKeys(runCfg);
             if (resultBox) {
               const detailsHtml = (res.details || []).map((d) => `
                 <tr>
-                  <td>#${d.index}</td>
+                  <td>#${Number(d.index) + 1}</td>
                   <td class="mono-text">${escapeHtml(d.key_masked || '')}</td>
                   <td><span class="meta-badge ${d.status === 'active' || d.status === 'ok' ? 'badge-emerald' : 'badge-rose'}">${escapeHtml(d.status)}</span></td>
                   <td class="mono-text">${d.duration_ms || 0} ms</td>
@@ -3973,7 +4277,11 @@
           if (window.CTFLSound) window.CTFLSound.click();
           if (!ai || typeof ai.generateQuestionsFromSyllabus !== 'function') return;
           const formCfg = this._readAIFormConfig();
-          ai.saveConfig(formCfg);
+          const curCfg = ai.getConfig();
+          const mergedKeys = (formCfg.apiKeys && formCfg.apiKeys.length > 0)
+            ? Array.from(new Set((curCfg.apiKeys || []).concat(formCfg.apiKeys)))
+            : (curCfg.apiKeys || []);
+          ai.saveConfig(Object.assign({}, curCfg, formCfg, { apiKeys: mergedKeys }));
 
           const chVal = (safeEl('ai-gen-chapter') && safeEl('ai-gen-chapter').value) || 'all';
           const chapterId = chVal === 'all' ? 'all' : Number(chVal);
@@ -3985,8 +4293,7 @@
           if (statusEl) statusEl.textContent = `[AI] (${formCfg.model}) đang đọc Giáo trình ISTQB Tiếng Việt và soạn ${count} câu hỏi mới...`;
 
           try {
-            const targetChapterForAi = chapterId === 'all' ? 4 : chapterId;
-            const aiRes = await ai.generateQuestionsFromSyllabus({ chapterId: targetChapterForAi, count, kLevel });
+            const aiRes = await ai.generateQuestionsFromSyllabus({ chapterId, count, kLevel });
             const generated = Array.isArray(aiRes) ? aiRes : (aiRes && Array.isArray(aiRes.questions) ? aiRes.questions : []);
             this._loadDataPools();
             if (statusEl) statusEl.textContent = (aiRes && aiRes.message) ? `[HOÀN THÀNH] ${aiRes.message}` : `[HOÀN THÀNH] Đã soạn xong ${generated.length} câu hỏi mới tinh từ Giáo trình!`;
@@ -4001,9 +4308,11 @@
               this.startArenaSession('chapter', targetCh, generated, `[AI] Đấu Trùm Đề Mới (${generated.length} câu)`);
             }
           } catch (err) {
-            if (statusEl) statusEl.textContent = `[CẢNH BÁO] ${err.message || 'Lỗi gọi AI'}. Đang chuyển sang Bộ Biến Thể K3 Offline...`;
-            const dyn = ai.generateDynamicK3Questions(count, chapterId === 'all' ? null : chapterId);
-            this._renderAIGeneratedPreview(dyn);
+            const offlineQs = (chapterId === 'all' || chapterId === 4 || chapterId === 5)
+              ? ai.generateDynamicK3Questions(count, chapterId === 'all' ? null : chapterId)
+              : shuffleArray(this.questions.filter((q) => q.chapter === chapterId)).slice(0, count).map(_permuteQuestionOptions);
+            if (statusEl) statusEl.textContent = `[CẢNH BÁO] ${err.message || 'Lỗi gọi AI'}. Đã chuyển sang bộ câu hỏi Offline!`;
+            this._renderAIGeneratedPreview(offlineQs);
           } finally {
             btnGenNow.disabled = false;
           }

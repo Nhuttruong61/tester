@@ -97,6 +97,16 @@
     return Math.max(min, Math.min(max, val));
   }
 
+  function escapeHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   function lerp(a, b, t) {
     return a + (b - a) * t;
   }
@@ -361,8 +371,8 @@
     var rect = typeof state.canvas.getBoundingClientRect === 'function'
       ? state.canvas.getBoundingClientRect()
       : null;
-    var cssW = rect && rect.width > 200 ? Math.round(rect.width) : 960;
-    var cssH = rect && rect.height > 120 ? Math.round(rect.height) : 220;
+    var cssW = rect && rect.width >= 200 ? Math.round(rect.width) : 960;
+    var cssH = rect && rect.height >= 120 ? Math.round(rect.height) : 220;
     var dpr = clamp(global.devicePixelRatio || 1, 1, 2);
     state.dpr = dpr;
     state.width = cssW;
@@ -556,9 +566,10 @@
 
   function attachListeners() {
     if (state.listenersAttached || !state.canvas) return;
+    var usePointer = typeof global.PointerEvent === 'function';
     if (typeof state.canvas.addEventListener === 'function') {
-      state.canvas.addEventListener('mousemove', handlePointerMove);
-      state.canvas.addEventListener('mousedown', handlePointerDown);
+      state.canvas.addEventListener(usePointer ? 'pointermove' : 'mousemove', handlePointerMove);
+      state.canvas.addEventListener(usePointer ? 'pointerdown' : 'mousedown', handlePointerDown);
       state.canvas.addEventListener('contextmenu', handleContextMenu);
     }
     if (typeof global.addEventListener === 'function') {
@@ -570,9 +581,10 @@
 
   function detachListeners() {
     if (!state.listenersAttached) return;
+    var usePointer = typeof global.PointerEvent === 'function';
     if (state.canvas && typeof state.canvas.removeEventListener === 'function') {
-      state.canvas.removeEventListener('mousemove', handlePointerMove);
-      state.canvas.removeEventListener('mousedown', handlePointerDown);
+      state.canvas.removeEventListener(usePointer ? 'pointermove' : 'mousemove', handlePointerMove);
+      state.canvas.removeEventListener(usePointer ? 'pointerdown' : 'mousedown', handlePointerDown);
       state.canvas.removeEventListener('contextmenu', handleContextMenu);
     }
     if (typeof global.removeEventListener === 'function') {
@@ -1829,12 +1841,15 @@
       var miniHitTimer = 0;
       var miniHeroSlash = 0;
 
+      var safeSecCode = escapeHtml(sectionCode);
+      var safeBossName = escapeHtml(theme.defaultName);
+
       container.innerHTML =
         '<div class="mini-battle-card" style="border:1px solid var(--border-subtle);border-radius:14px;padding:14px;background:var(--bg-slate-elevated);margin-top:12px;">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">' +
             '<div>' +
-              '<span style="font-size:11px;font-weight:700;color:var(--text-muted);letter-spacing:0.06em;">ĐẤU TRƯỜNG BÀI HỌC MỤC ' + sectionCode + '</span>' +
-              '<h4 style="margin:2px 0 0;font-size:15px;color:var(--text-primary);">Quái Canh Cổng: ' + theme.defaultName + ' (Mini)</h4>' +
+              '<span style="font-size:11px;font-weight:700;color:var(--text-muted);letter-spacing:0.06em;">ĐẤU TRƯỜNG BÀI HỌC MỤC ' + safeSecCode + '</span>' +
+              '<h4 style="margin:2px 0 0;font-size:15px;color:var(--text-primary);">Quái Canh Cổng: ' + safeBossName + ' (Mini)</h4>' +
             '</div>' +
             '<span class="mini-battle-hp" style="font-family:monospace;font-size:12px;color:var(--text-secondary);font-weight:700;">HP Quái: 100% | HP Bạn: 100%</span>' +
           '</div>' +
@@ -1908,6 +1923,11 @@
       }
 
       function miniTick() {
+        if (completed || !canvas || (typeof canvas.isConnected === 'boolean' && !canvas.isConnected)) {
+          completed = true;
+          miniRaf = null;
+          return;
+        }
         miniTime += 0.016;
         if (miniHitTimer > 0) miniHitTimer = Math.max(0, miniHitTimer - 0.016);
         if (miniHeroSlash > 0) miniHeroSlash = Math.max(0, miniHeroSlash - 0.016);
@@ -1926,7 +1946,7 @@
           drawMiniScene();
           quizBox.innerHTML =
             '<div style="padding:10px 12px;border-radius:10px;background:var(--emerald-soft);border:1px solid var(--border-emerald);color:var(--emerald-bright);font-weight:600;">' +
-              '[CHIẾN THẮNG] Bạn đã tiêu diệt Quái Canh Cổng mục <strong>' + sectionCode + '</strong> (' + score + '/' + questions.length + ' câu đúng) — Thưởng <strong>+35 XP</strong>!' +
+              '[CHIẾN THẮNG] Bạn đã tiêu diệt Quái Canh Cổng mục <strong>' + safeSecCode + '</strong> (' + score + '/' + questions.length + ' câu đúng) — Thưởng <strong>+35 XP</strong>!' +
             '</div>';
           if (typeof cfg.onComplete === 'function') {
             try {
@@ -1943,12 +1963,12 @@
         }
 
         var q = questions[qIndex];
-        var promptText = q.prompt || q.scenario || ('Câu hỏi kiểm tra mục ' + sectionCode);
+        var promptText = escapeHtml(q.prompt || q.scenario || ('Câu hỏi kiểm tra mục ' + sectionCode));
         var correctIdx = typeof q.correctIndex === 'number' ? q.correctIndex : (typeof q.correct === 'number' ? q.correct : 0);
         var optsHtml = '';
         var letters = ['A', 'B', 'C', 'D'];
         for (var i = 0; i < q.options.length; i++) {
-          var cleanOpt = String(q.options[i] || '').replace(/^[A-Da-d][\.\)\:]\s*/, '');
+          var cleanOpt = escapeHtml(String(q.options[i] || '').replace(/^[A-Da-d][\.\)\:]\s*/, ''));
           var letterLabel = letters[i] || String.fromCharCode(65 + i);
           optsHtml +=
             '<button type="button" class="mini-q-opt" data-idx="' + i + '">' +
@@ -1965,6 +1985,7 @@
         var btns = typeof quizBox.querySelectorAll === 'function' ? quizBox.querySelectorAll('.mini-q-opt') : [];
         var fb = typeof quizBox.querySelector === 'function' ? quizBox.querySelector('.mini-q-feedback') : null;
         var answeredRight = false;
+        var hadWrongOnQ = false;
         for (var b = 0; b < btns.length; b++) {
           (function (btn) {
             if (typeof btn.addEventListener !== 'function') return;
@@ -1992,13 +2013,13 @@
                 if (global.CTFLSound && typeof global.CTFLSound.correct === 'function') {
                   global.CTFLSound.correct(1);
                 }
-                score++;
+                if (!hadWrongOnQ) score++;
                 var dmg = Math.ceil(100 / questions.length);
                 bossHp = Math.max(0, bossHp - dmg);
                 miniHeroSlash = 0.45;
                 miniHitTimer = 0.45;
                 if (hpLabel) hpLabel.textContent = 'HP Quái: ' + bossHp + '% | HP Bạn: ' + heroHp + '%';
-                if (fb) fb.innerHTML = '<span style="color:var(--emerald-bright);font-weight:600;">[CHÍNH XÁC] Chém bay ' + dmg + '% HP Quái! ' + (q.explanation || '') + '</span>';
+                if (fb) fb.innerHTML = '<span style="color:var(--emerald-bright);font-weight:600;">[CHÍNH XÁC] Chém bay ' + dmg + '% HP Quái! ' + escapeHtml(q.explanation || '') + '</span>';
                 qIndex++;
                 if (typeof global.setTimeout === 'function') {
                   global.setTimeout(renderQuestion, 900);
@@ -2006,6 +2027,7 @@
                   renderQuestion();
                 }
               } else {
+                hadWrongOnQ = true;
                 if (btn.classList) btn.classList.add('is-wrong');
                 btn.disabled = true;
                 if (global.CTFLSound && typeof global.CTFLSound.wrong === 'function') {
@@ -2032,6 +2054,7 @@
           if (miniRaf && typeof global.cancelAnimationFrame === 'function') {
             global.cancelAnimationFrame(miniRaf);
           }
+          miniRaf = null;
         }
       };
     }

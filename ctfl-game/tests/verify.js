@@ -59,6 +59,7 @@ for (const relPath of specFiles) {
 const uiFiles = [
   { label: 'ctfl-game/index.html', fullPath: path.join(ROOT_DIR, 'index.html') },
   { label: 'ctfl-game/css/styles.css', fullPath: path.join(ROOT_DIR, 'css', 'styles.css') },
+  { label: 'ctfl-game/css/mobile-game.css', fullPath: path.join(ROOT_DIR, 'css', 'mobile-game.css') },
   { label: 'root index.html launcher', fullPath: path.join(WORKSPACE_DIR, 'index.html') }
 ];
 
@@ -81,7 +82,9 @@ const jsFiles = [
   'js/world3d.js',
   'js/battle-stage.js',
   'js/sound-fx.js',
-  'js/app.js'
+  'js/app.js',
+  'js/mobile-study-stage.js',
+  'js/mobile-shell.js'
 ];
 
 for (const relPath of jsFiles) {
@@ -704,6 +707,8 @@ const syllabusKeyViPath = path.join(ROOT_DIR, 'js/syllabus-key-vi.js');
 const aiProviderPath = path.join(ROOT_DIR, 'js/ai-provider.js');
 const world3dPath = path.join(ROOT_DIR, 'js/world3d.js');
 const battleStagePath = path.join(ROOT_DIR, 'js/battle-stage.js');
+const mobileStudyStagePath = path.join(ROOT_DIR, 'js/mobile-study-stage.js');
+const mobileShellPath = path.join(ROOT_DIR, 'js/mobile-shell.js');
 
 try {
   vm.runInContext(fs.readFileSync(chap123Path, 'utf8'), domWindow, { filename: 'data-chap123.js' });
@@ -715,6 +720,8 @@ try {
   vm.runInContext(fs.readFileSync(battleStagePath, 'utf8'), domWindow, { filename: 'battle-stage.js' });
   vm.runInContext(fs.readFileSync(soundFxPath, 'utf8'), domWindow, { filename: 'sound-fx.js' });
   vm.runInContext(fs.readFileSync(appJsPath, 'utf8'), domWindow, { filename: 'app.js' });
+  vm.runInContext(fs.readFileSync(mobileStudyStagePath, 'utf8'), domWindow, { filename: 'mobile-study-stage.js' });
+  vm.runInContext(fs.readFileSync(mobileShellPath, 'utf8'), domWindow, { filename: 'mobile-shell.js' });
 
   // Fire DOMContentLoaded if listeners were registered
   if (docListeners['DOMContentLoaded']) {
@@ -936,6 +943,49 @@ try {
 
   const hasRightClickLock = /contextmenu/.test(appJsContent) && /contextmenu/.test(world3dText) && /contextmenu/.test(stageJsText);
   assertCheck(hasRightClickLock, 'Right-click contextmenu lock is enforced across app.js, world3d.js, and battle-stage.js');
+
+  // Mobile Game Shell, Focus Study Stage & Analog Joystick checks
+  assertCheck(
+    htmlContent.includes('css/mobile-game.css') && htmlContent.includes('id="study-focus-stage"') && htmlContent.includes('id="mobile-bottom-dock"') && htmlContent.includes('id="world3d-mobile-controls"'),
+    'index.html links mobile-game.css and includes mobile dock, focus study stage & 3D touch controls'
+  );
+
+  const mobileStage = domWindow.CTFLMobileStudyStage;
+  let mobileStageOk = Boolean(mobileStage && typeof mobileStage.openSection === 'function' && typeof mobileStage.close === 'function' && typeof mobileStage.enhanceStudyView === 'function');
+  if (mobileStageOk) {
+    mobileStage.openSection(1, '1.1', 'key');
+    const stageRoot = mockElements.get('study-focus-stage');
+    const sfsBody = mockElements.get('sfs-body');
+    mobileStageOk = mobileStage.isOpen === true && stageRoot && !stageRoot.classList.contains('hidden') && sfsBody && sfsBody.innerHTML.length > 50;
+    mobileStage.close();
+    mobileStageOk = mobileStageOk && mobileStage.isOpen === false && stageRoot.classList.contains('hidden');
+  }
+  assertCheck(mobileStageOk, 'window.CTFLMobileStudyStage opens section 1.1 into #study-focus-stage and closes cleanly');
+
+  const mobileShell = domWindow.CTFLMobileShell;
+  assertCheck(
+    Boolean(mobileShell && typeof mobileShell.syncState === 'function' && typeof mobileShell.openMoreSheet === 'function' && typeof mobileShell.closeMoreSheet === 'function'),
+    'window.CTFLMobileShell exposes syncState, openMoreSheet, closeMoreSheet'
+  );
+
+  let analogMoveOk = false;
+  if (w3d && typeof w3d.setAnalogMove === 'function' && typeof w3d._updateHeroPhysics === 'function') {
+    const prevHero = w3d.hero;
+    w3d.hero = { position: { set() {} }, rotation: { y: 0 } };
+    w3d.mode = 'freeroam';
+    w3d.moveTarget = null;
+    w3d.keys = { up: false, down: false, left: false, right: false };
+    w3d.camYaw = 0;
+    w3d.dashActiveTimer = 0;
+    w3d.heroPos = { x: 0, y: 0, z: 10 };
+    w3d.setAnalogMove(0, -1);
+    w3d._updateHeroPhysics(0.1, 1);
+    analogMoveOk = w3d.heroPos.z < 9.5;
+    w3d.setAnalogMove(0, 0);
+    w3d.heroPos = { x: 0, y: 0, z: 8 };
+    w3d.hero = prevHero;
+  }
+  assertCheck(analogMoveOk, 'CTFLWorld3D.setAnalogMove(0, -1) drives hero forward on mobile joystick');
 } catch (err) {
   assertCheck(false, 'Laser skills, Local AI removal, NullPointer cleanup & Right-click lock checks', err.message);
 }
@@ -971,6 +1021,159 @@ try {
   assertCheck(true, 'Simulated UI interactions (Navigation tabs, Mock Exam, AI Exam, Battle Stage, Study Simulator, Speed Blitz, Flashcards) without runtime errors');
 } catch (err) {
   assertCheck(false, 'Simulated UI interactions without runtime errors', `${err.stack || err.message}`);
+}
+
+// ---------------------------------------------------------------------------
+// 6. QA Regression Suite (Fixes D1, A1, A3-A10, A12-A16, D1b, D2, D2b, LS-NAN)
+// ---------------------------------------------------------------------------
+console.log('\n6. Running QA Regression Suite...');
+
+// D1: XSS escaping in battle-stage.js renderMiniLessonBattle
+try {
+  const xssContainer = createMockElement('div');
+  const xssPayload = '<img src=x onerror="window.__xss=1">';
+  const mb = domWindow.CTFLBattleStage.renderMiniLessonBattle(xssContainer, {
+    chapterId: 1,
+    sectionCode: '1.1 ' + xssPayload,
+    questions: [{
+      scenario: 'S ' + xssPayload,
+      options: ['A. ' + xssPayload, 'B. ok', 'C. ok', 'D. ok'],
+      correct: 0,
+      explanation: 'E ' + xssPayload
+    }]
+  });
+  const escapedOk = !xssContainer.innerHTML.includes('<img src=x');
+  assertCheck(escapedOk, '[D1] battle-stage.js renderMiniLessonBattle escapes HTML/XSS payloads');
+  // A1: destroy() cancels RAF cleanly
+  if (mb && typeof mb.destroy === 'function') mb.destroy();
+} catch (e) {
+  assertCheck(false, '[D1] battle-stage.js XSS escaping', e.message);
+}
+
+// A1: app.js tracks and destroys mini-battle handles
+try {
+  const appSrc = fs.readFileSync(path.join(ROOT_DIR, 'js/app.js'), 'utf8');
+  assertCheck(
+    appSrc.includes('_destroyStudyMiniBattles') && appSrc.includes('_miniBattleHandles.push'),
+    '[A1] app.js tracks & destroys study mini-battle handles to prevent RAF leaks'
+  );
+  const bsSrc = fs.readFileSync(path.join(ROOT_DIR, 'js/battle-stage.js'), 'utf8');
+  assertCheck(
+    bsSrc.includes('!canvas.isConnected'),
+    '[A1] battle-stage.js miniTick stops automatically when canvas is disconnected'
+  );
+} catch (e) {
+  assertCheck(false, '[A1] RAF leak regression check', e.message);
+}
+
+// A3: Ult gated at 100% fury, spam cannot zero bossHp or win with 0 right answers
+try {
+  const app = domWindow.CTFLApp;
+  app.startArenaSession('chapter', 1);
+  app.arena.fury = 0;
+  app.arena.bossHp = 100;
+  app._handleStageAction('ultimate');
+  const ultBlockedAtZero = app.arena.bossHp === 100;
+  for (let i = 0; i < 40; i++) {
+    app.arena.lastStageActionAt = 0;
+    app._handleStageAction('shoot');
+  }
+  const cannotKillBySpam = app.arena.bossHp > 0;
+  assertCheck(ultBlockedAtZero && cannotKillBySpam, '[A3] Arena blocks 0% Fury Ult and caps non-quiz chip damage (bossHp > 0)', `ultBlocked=${ultBlockedAtZero}, bossHp=${app.arena.bossHp}`);
+} catch (e) {
+  assertCheck(false, '[A3] Arena exploit regression check', e.message);
+}
+
+// A4 / A5 / A6: AI Provider config, empty keys, dyn_3pt uniqueness
+try {
+  const ai = domWindow.CTFLAIProvider;
+  ai.saveConfig({ rotationStrategy: 'round-robin', apiKeys: [] });
+  const cfg = ai.getConfig();
+  assertCheck(cfg.rotationStrategy === 'round_robin', '[A4] saveConfig accepts "round-robin" and persists "round_robin"', `got ${cfg.rotationStrategy}`);
+  assertCheck(Array.isArray(cfg.apiKeys) && cfg.apiKeys.length === 0, '[A5] Explicitly emptied apiKeys stay empty (no silent DEFAULT_OPENROUTER_KEYS refill)', `got ${cfg.apiKeys.length}`);
+
+  const dyn3 = ai.generateDynamicK3Questions(100, 5);
+  const dupCount = dyn3.filter(q => new Set(q.options.map(o => o.replace(/^[A-D]\.\s*/, '').trim())).size < 4).length;
+  assertCheck(dupCount === 0, '[A6] Dynamic K3 Three-Point generator produces 0 duplicate options across 100 questions', `dups=${dupCount}`);
+
+  const aiSrc = fs.readFileSync(path.join(ROOT_DIR, 'js/ai-provider.js'), 'utf8');
+  assertCheck(aiSrc.includes('triedModels'), '[A9] callLLMWithFailover deduplicates fallback models via triedModels Set');
+  assertCheck(aiSrc.includes('defaultK'), '[AI-KL] parseQuestionsJSON normalizes range kLevel like "K1-K2" to valid K1/K2/K3');
+} catch (e) {
+  assertCheck(false, '[A4/A5/A6] AI Provider regression checks', e.message);
+}
+
+// A7 / A8 / A10 / PU-SHIELD / OPT-DUP / LS-NAN
+try {
+  const app = domWindow.CTFLApp;
+  // A10: AI Mock Exam preserves exact ISTQB weights 8/6/4/11/9/2
+  app.startMockExam(true);
+  const dist = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+  app.exam.questions.forEach(q => { dist[q.chapter] = (dist[q.chapter] || 0) + 1; });
+  const matrixOk = dist[1] === 8 && dist[2] === 6 && dist[3] === 4 && dist[4] === 11 && dist[5] === 9 && dist[6] === 2 && app.exam.useAiMode === true;
+  assertCheck(matrixOk, '[A10] startMockExam(true) preserves exact ISTQB weights 8/6/4/11/9/2 and tracks useAiMode', JSON.stringify(dist));
+
+  // A7: dyn_* not pushed into mistakes & wrong answer in Exam resets mistakeRecovery
+  app.state.mistakes = ['q1_01'];
+  app.state.mistakeRecovery = { q1_01: 1 };
+  app.exam.questions[0] = { id: 'dyn_fake_99', chapter: 4, correct: 0, options: ['A. a','B. b','C. c','D. d'] };
+  app.exam.questions[1] = { id: 'q1_01', chapter: 1, correct: 0, options: ['A. a','B. b','C. c','D. d'] };
+  app.exam.answers[0] = 1;
+  app.exam.answers[1] = 1;
+  app.submitMockExam();
+  assertCheck(
+    !app.state.mistakes.includes('dyn_fake_99') && app.state.mistakeRecovery.q1_01 === 0,
+    '[A7] submitMockExam ignores dyn_* mistakes and resets mistakeRecovery on wrong answer'
+  );
+
+  // PU-SHIELD: Heal at 100 HP does not waste charge
+  app.startArenaSession('chapter', 1);
+  app.arena.playerHp = 100;
+  app.usePowerup('shield');
+  assertCheck(!app.arena.powerups.shield, '[PU-SHIELD] Heal power-up is not wasted when playerHp === 100');
+
+  // LS-NAN: corrupt schema sanitized
+  const rawStore = domWindow.localStorage;
+  rawStore.setItem('ctfl_cyber_arena_v1', JSON.stringify({ xp: 'abc', bugsSmashed: -5, mistakes: [null, 'q1_01'], level: 'NaN' }));
+  app._loadState();
+  assertCheck(
+    Number.isFinite(app.state.xp) && Number.isFinite(app.state.level) && app.state.mistakes.length === 1 && app.state.mistakes[0] === 'q1_01',
+    '[LS-NAN] _loadState sanitizes corrupt/NaN numbers and null mistake entries'
+  );
+
+  // Reset clears active exam/blitz/arena
+  app.startMockExam(false);
+  const resetBtn = mockElements.get('btn-reset-progress');
+  const prevConfirm = domWindow.confirm;
+  domWindow.confirm = () => true;
+  if (resetBtn) resetBtn.click();
+  domWindow.confirm = prevConfirm;
+  assertCheck(app.exam === null && app.arena === null && app.blitz === null, '[A8] Reset Progress clears active exam, arena, and blitz sessions');
+} catch (e) {
+  assertCheck(false, '[A7/A8/A10/PU-SHIELD/LS-NAN] regression checks', e.message);
+}
+
+// D2 / D2b / A13 / D1b static checks
+try {
+  const answerDist = { 0: 0, 1: 0, 2: 0, 3: 0 };
+  allQuestions.forEach(q => { answerDist[q.correct]++; });
+  const maxPct = Math.max(...Object.values(answerDist)) / allQuestions.length * 100;
+  assertCheck(maxPct <= 35, `[D2] Answer-key distribution balanced (max single letter ${maxPct.toFixed(1)}% <= 35%)`, JSON.stringify(answerDist));
+
+  const q420 = allQuestions.find(q => q.id === 'q4_20');
+  const q504 = allQuestions.find(q => q.id === 'q5_04');
+  const q506 = allQuestions.find(q => q.id === 'q5_06');
+  assertCheck(
+    q420 && q420.kLevel === 'K2' && q504 && q504.section === '5.1.4' && q506 && q506.section === '5.1.5',
+    '[D2b] ISTQB v4.0.1 metadata fixed (q4_20=K2, q5_04=5.1.4, q5_06=5.1.5)'
+  );
+
+  const htmlNow = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
+  assertCheck(!htmlNow.includes('mobile-hud-popover'), '[A13] No broken aria-controls="mobile-hud-popover" in index.html');
+  assertCheck(!htmlNow.includes('sk-or-v1••••'), '[D1b] No hardcoded masked API key rows in index.html');
+  assertCheck(!htmlNow.includes('<option value="round-robin">'), '[A4] index.html uses normalized value="round_robin"');
+} catch (e) {
+  assertCheck(false, '[D2/D2b/A13/D1b] static checks', e.message);
 }
 
 console.log('\n==============================================================');

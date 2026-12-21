@@ -2,13 +2,14 @@
 <html lang="vi" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Đấu Trường Diệt Bug 3D — Học &amp; Luyện Thi ISTQB CTFL v4.0.1</title>
   <meta name="description" content="Hệ thống học lý thuyết, thực hành tương tác 3D và mô phỏng thi chứng chỉ ISTQB CTFL v4.0.1 tiếng Việt." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=4.1.4" />
+  <link rel="stylesheet" href="css/styles.css?v=4.2.0" />
+  <link rel="stylesheet" href="css/mobile-game.css?v=4.2.0" />
 </head>
 <body>
   <!-- Full-Screen Interactive 3D Three.js World Canvas -->
@@ -41,7 +42,7 @@
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
   <!-- Top HUD Navigation & Player Command Bar -->
-  <header class="hud-header" role="banner">
+  <header id="hud-header" class="hud-header" role="banner">
     <div class="hud-container">
       <!-- Brand + Player Profile Badge -->
       <div class="hud-brand-profile">
@@ -115,6 +116,11 @@
           <span class="util-label">ĐẶT LẠI</span>
         </button>
       </div>
+
+      <!-- Mobile-only compact stats & settings popover trigger -->
+      <button id="btn-mobile-hud-drawer" class="mobile-only-btn" type="button" aria-expanded="false" aria-controls="hud-header" aria-label="Mở bảng chỉ số và cài đặt">
+        <span aria-hidden="true">⚙</span>
+      </button>
     </div>
 
     <!-- Primary Tactical Mode Navigation Tabs -->
@@ -626,6 +632,9 @@
               <button id="btn-exam-prev" class="btn btn-secondary" type="button">
                 <span aria-hidden="true">←</span> Câu Trước
               </button>
+              <button id="btn-exam-nav-drawer" class="btn btn-secondary mobile-only-inline" type="button" aria-expanded="false" aria-controls="exam-sidebar-drawer">
+                Lưới 40 Câu ▾
+              </button>
               <button id="btn-exam-next" class="btn btn-primary" type="button">
                 Câu Tiếp Theo <span aria-hidden="true">→</span>
               </button>
@@ -633,8 +642,11 @@
           </div>
 
           <!-- Right: 40-Question Navigator Grid -->
-          <aside class="exam-sidebar-nav" aria-label="Bảng điều hướng 40 câu hỏi">
-            <h3 class="sidebar-title">BẢNG ĐIỀU HƯỚNG (40 CÂU)</h3>
+          <aside id="exam-sidebar-drawer" class="exam-sidebar-nav" aria-label="Bảng điều hướng 40 câu hỏi">
+            <div class="exam-sidebar-head">
+              <h3 class="sidebar-title">BẢNG ĐIỀU HƯỚNG (40 CÂU)</h3>
+              <button id="btn-exam-nav-close" class="btn btn-ghost btn-sm mobile-only-inline" type="button" aria-label="Đóng lưới câu hỏi">✕</button>
+            </div>
             <div class="nav-legend">
               <span class="legend-item"><i class="dot dot-current"></i> Đang xem</span>
               <span class="legend-item"><i class="dot dot-answered"></i> Đã chọn</span>
@@ -970,7 +982,7 @@
                 <label for="ai-rotation-select" class="ai-label">Chiến Lược Xoay Vòng Key</label>
                 <select id="ai-rotation-select" class="tactical-select ai-input-full">
                   <option value="failover">Failover tức thì (0s) — Tự đổi key dự phòng khi lỗi</option>
-                  <option value="round-robin">Round-Robin — Chia tải đều qua các API Key</option>
+                  <option value="round_robin">Round-Robin — Chia tải đều qua các API Key</option>
                 </select>
               </div>
 
@@ -999,25 +1011,7 @@
                     </thead>
                     <tbody id="ai-keys-table-body">
                       <tr>
-                        <td>#1</td>
-                        <td><span class="meta-badge badge-cyan">AI KEY</span></td>
-                        <td class="mono-text">sk-or-v1••••c1d8</td>
-                        <td><span class="meta-badge badge-emerald">Sẵn sàng</span></td>
-                        <td><button type="button" class="btn btn-sm btn-secondary" data-ai-remove-key="0">Xóa</button></td>
-                      </tr>
-                      <tr>
-                        <td>#2</td>
-                        <td><span class="meta-badge badge-cyan">AI KEY</span></td>
-                        <td class="mono-text">sk-or-v1••••3f85</td>
-                        <td><span class="meta-badge badge-emerald">Sẵn sàng</span></td>
-                        <td><button type="button" class="btn btn-sm btn-secondary" data-ai-remove-key="1">Xóa</button></td>
-                      </tr>
-                      <tr>
-                        <td>#3</td>
-                        <td><span class="meta-badge badge-cyan">AI KEY</span></td>
-                        <td class="mono-text">sk-or-v1••••617b</td>
-                        <td><span class="meta-badge badge-emerald">Sẵn sàng</span></td>
-                        <td><button type="button" class="btn btn-sm btn-secondary" data-ai-remove-key="2">Xóa</button></td>
+                        <td colspan="5" class="text-muted" style="text-align:center;">Chưa có API Key nào trong bể khóa.</td>
                       </tr>
                     </tbody>
                   </table>
@@ -1063,17 +1057,130 @@
     </div>
   </div>
 
+  <!-- Mobile Bottom Game Dock (<= 768px) -->
+  <nav id="mobile-bottom-dock" class="mobile-bottom-dock" aria-label="Điều hướng game trên điện thoại">
+    <button class="dock-btn" type="button" data-mobile-view="study" aria-label="Học Lý Thuyết">
+      <span class="dock-icon" aria-hidden="true">01</span>
+      <span class="dock-label">Học</span>
+    </button>
+    <button class="dock-btn active" type="button" data-mobile-view="campaign" aria-label="Chiến Dịch">
+      <span class="dock-icon" aria-hidden="true">02</span>
+      <span class="dock-label">Chiến Dịch</span>
+    </button>
+    <button class="dock-btn dock-btn-center" type="button" data-mobile-view="world3d" aria-label="Thế Giới 3D">
+      <span class="dock-icon" aria-hidden="true">3D</span>
+      <span class="dock-label">Thế Giới</span>
+    </button>
+    <button class="dock-btn" type="button" data-mobile-view="exam" aria-label="Thi Thử 40 Câu">
+      <span class="dock-icon" aria-hidden="true">40Q</span>
+      <span class="dock-label">Thi Thử</span>
+    </button>
+    <button id="btn-mobile-more" class="dock-btn" type="button" aria-expanded="false" aria-controls="mobile-more-sheet" aria-label="Mở menu chế độ mở rộng">
+      <span class="dock-icon" aria-hidden="true">☰</span>
+      <span class="dock-label">Thêm</span>
+    </button>
+  </nav>
+
+  <!-- Mobile "More" Bottom Sheet -->
+  <div id="mobile-more-sheet" class="mobile-sheet-backdrop hidden" role="dialog" aria-modal="true" aria-label="Menu chế độ game mở rộng">
+    <div class="mobile-sheet-card">
+      <div class="mobile-sheet-handle" aria-hidden="true"></div>
+      <div class="mobile-sheet-header">
+        <span class="mobile-sheet-title">CHẾ ĐỘ GAME &amp; CÀI ĐẶT</span>
+        <button id="btn-mobile-more-close" class="btn btn-ghost btn-sm" type="button" aria-label="Đóng menu">✕</button>
+      </div>
+      <div class="mobile-sheet-grid">
+        <button class="sheet-tile" type="button" data-mobile-view="blitz">
+          <span class="sheet-tile-badge badge-amber">60S</span>
+          <span class="sheet-tile-title">Đập Bug 60s</span>
+          <span class="sheet-tile-sub">Phản xạ liên kích</span>
+        </button>
+        <button class="sheet-tile" type="button" data-mobile-view="flashcards">
+          <span class="sheet-tile-badge badge-cyan">SRS</span>
+          <span class="sheet-tile-title">Thẻ Nhớ SRS</span>
+          <span class="sheet-tile-sub">Lật thẻ thuật ngữ</span>
+        </button>
+        <button class="sheet-tile" type="button" data-mobile-view="codex">
+          <span class="sheet-tile-badge badge-emerald">DEX</span>
+          <span class="sheet-tile-title">Bí Kíp Toàn Thư</span>
+          <span class="sheet-tile-sub">Tra cứu &amp; huy hiệu</span>
+        </button>
+        <button class="sheet-tile" type="button" data-mobile-view="ai">
+          <span class="sheet-tile-badge badge-rose">AI</span>
+          <span class="sheet-tile-title">AI Soạn Bài</span>
+          <span class="sheet-tile-sub">Tạo đề &amp; bài K3</span>
+        </button>
+      </div>
+      <div class="mobile-sheet-utils">
+        <button id="btn-sheet-sound" class="btn btn-secondary btn-sm" type="button">SFX: BẬT</button>
+        <button id="btn-sheet-theme" class="btn btn-secondary btn-sm" type="button">Giao diện: TỐI</button>
+        <button id="btn-sheet-reset" class="btn btn-danger-outline btn-sm" type="button">Đặt lại</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Game Study Focus Stage Overlay -->
+  <div id="study-focus-stage" class="study-focus-stage hidden" role="dialog" aria-modal="true" aria-labelledby="sfs-title">
+    <div class="sfs-topbar">
+      <button id="sfs-btn-back" class="sfs-icon-btn" type="button" aria-label="Quay lại bản đồ chương">← Bản đồ</button>
+      <div class="sfs-heading-wrap">
+        <span id="sfs-badge" class="sfs-badge">Mục 1.1</span>
+        <h2 id="sfs-title" class="sfs-title">Đang tải bài học...</h2>
+      </div>
+      <div class="sfs-top-actions">
+        <button id="sfs-btn-textmode" class="sfs-pill-btn" type="button" title="Chuyển Key Thi Cử / Bản Full">Key</button>
+        <button id="sfs-btn-layout" class="sfs-pill-btn" type="button" title="Chuyển Thẻ Ải / Đọc Liền">Thẻ</button>
+        <button id="sfs-btn-ai" class="sfs-pill-btn sfs-pill-ai" type="button" title="Hỏi Gia Sư AI / Soạn Câu Hỏi">AI</button>
+      </div>
+    </div>
+    <div id="sfs-step-bar" class="sfs-step-bar" role="tablist" aria-label="Tiến độ các thẻ học trong ải"></div>
+    <div id="sfs-body" class="sfs-body"></div>
+    <div class="sfs-footer">
+      <button id="sfs-btn-prev" class="btn btn-secondary sfs-nav-btn" type="button">← Trước</button>
+      <span id="sfs-step-counter" class="sfs-step-counter mono-text">1 / 1</span>
+      <button id="sfs-btn-next" class="btn btn-primary sfs-nav-btn sfs-nav-next" type="button">Tiếp Theo →</button>
+    </div>
+  </div>
+
+  <!-- 3D World Mobile Virtual Touch Controls -->
+  <div id="world3d-mobile-controls" class="world3d-mobile-controls" aria-label="Điều khiển cảm ứng Thế Giới 3D">
+    <button id="btn-mobile-3d-exit" class="btn btn-sm btn-primary w3d-mobile-exit" type="button">✕ Bảng Học</button>
+    <div id="w3d-joystick-zone" class="w3d-joystick-zone" aria-label="Cần điều khiển di chuyển nhân vật 3D">
+      <div id="w3d-joystick-base" class="w3d-joystick-base">
+        <div id="w3d-joystick-knob" class="w3d-joystick-knob"></div>
+      </div>
+    </div>
+    <div class="w3d-skill-arc" aria-label="Nút kỹ năng chiến đấu 3D">
+      <button class="w3d-skill-btn w3d-skill-interact" type="button" data-w3d-action="interact" aria-label="Vào Cổng hoặc Khiêu Chiến Trùm">Cổng</button>
+      <button class="w3d-skill-btn w3d-skill-dash" type="button" data-w3d-action="dash" aria-label="Lướt xung kích">Lướt</button>
+      <button class="w3d-skill-btn w3d-skill-shoot" type="button" data-w3d-action="shoot" aria-label="Bắn đạn laze">Bắn</button>
+      <button class="w3d-skill-btn w3d-skill-spin" type="button" data-w3d-action="spinslash" aria-label="Xoáy kiếm laze 360 độ">Xoáy</button>
+      <button class="w3d-skill-btn w3d-skill-xslash" type="button" data-w3d-action="xslash" aria-label="Chém chữ thập X-Laze">X-Laze</button>
+      <button class="w3d-skill-btn w3d-skill-main" type="button" data-w3d-action="slash" aria-label="Chém kiếm laze">Chém</button>
+    </div>
+  </div>
+
   <!-- Scripts (Strict Loading Order) -->
   <script src="js/data-chap123.js?v=4.0.6"></script>
   <script src="js/data-chap456.js?v=4.0.6"></script>
   <script src="js/syllabus-full-vi.js?v=4.0.7"></script>
   <script src="js/syllabus-key-vi.js?v=4.0.7"></script>
-  <script src="js/local-keys.js?v=4.0.6"></script>
+  <script>
+    (function () {
+      var h = (window.location && window.location.hostname) || '';
+      var p = (window.location && window.location.protocol) || '';
+      if (p === 'file:' || h === 'localhost' || h === '127.0.0.1') {
+        document.write('<script src="js/local-keys.js?v=4.0.6"><\/script>');
+      }
+    })();
+  </script>
   <script src="js/ai-provider.js?v=4.0.6"></script>
   <script src="js/three.min.js?v=4.0.6"></script>
-  <script src="js/world3d.js?v=4.1.2"></script>
-  <script src="js/battle-stage.js?v=4.1.3"></script>
-  <script src="js/sound-fx.js?v=4.0.6"></script>
-  <script src="js/app.js?v=4.1.4"></script>
+  <script src="js/world3d.js?v=4.2.0"></script>
+  <script src="js/battle-stage.js?v=4.2.0"></script>
+  <script src="js/sound-fx.js?v=4.2.0"></script>
+  <script src="js/app.js?v=4.2.0"></script>
+  <script src="js/mobile-study-stage.js?v=4.2.0"></script>
+  <script src="js/mobile-shell.js?v=4.2.0"></script>
 </body>
 </html>

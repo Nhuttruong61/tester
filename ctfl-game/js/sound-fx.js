@@ -301,5 +301,22 @@
   if (typeof window !== 'undefined') {
     window.CTFLSound = soundInstance;
     window.CTFLParticles = particleInstance;
+
+    // Unlock/resume Web Audio API cleanly on first user gesture for iOS Safari & mobile WebViews
+    if (typeof window.addEventListener === 'function') {
+      let audioUnlocked = false;
+      const unlockAudio = () => {
+        if (audioUnlocked) return;
+        audioUnlocked = true;
+        try {
+          if (soundInstance.enabled && soundInstance.ctx && soundInstance.ctx.state === 'suspended') {
+            soundInstance.ctx.resume().catch(() => {});
+          }
+        } catch (_) {}
+      };
+      ['touchstart', 'pointerdown', 'keydown'].forEach((evtName) => {
+        window.addEventListener(evtName, unlockAudio, { once: true, passive: true });
+      });
+    }
   }
 })();

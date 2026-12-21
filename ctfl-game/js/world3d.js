@@ -185,6 +185,7 @@
       left: false,
       right: false
     },
+    analogMove: { x: 0, y: 0 },
     dashCooldown: 0,
     dashActiveTimer: 0,
     shootCooldown: 0,
@@ -201,6 +202,7 @@
     camPitch: 0.42,
     camDist: 17,
     isDraggingCam: false,
+    camPointerId: null,
     dragStart: { x: 0, y: 0 },
     pointerMovedDistance: 0,
     shakeIntensity: 0,
@@ -410,7 +412,8 @@
           });
           this.renderer.setSize(w, h);
           if (typeof this.renderer.setPixelRatio === 'function') {
-            this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            const maxRatio = w <= 768 ? 1.5 : 2;
+            this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxRatio));
           }
           this.webglAvailable = true;
         } catch (_) {
@@ -1322,6 +1325,7 @@
 
         this.canvas.addEventListener('pointerdown', (e) => {
           if (!e) return;
+          if (e.target && e.target !== this.canvas) return;
           if (typeof e.button === 'number' && e.button !== 0) {
             if (typeof e.preventDefault === 'function') e.preventDefault();
             this.isDraggingCam = false;
@@ -1332,7 +1336,11 @@
             this.isDraggingCam = false;
             return;
           }
+          if (this.isDraggingCam && this.camPointerId !== null && e.pointerId !== undefined && e.pointerId !== this.camPointerId) {
+            return;
+          }
           this.isDraggingCam = true;
+          this.camPointerId = e.pointerId !== undefined ? e.pointerId : null;
           this.dragStart.x = e.clientX || 0;
           this.dragStart.y = e.clientY || 0;
           this.pointerMovedDistance = 0;
@@ -1340,6 +1348,7 @@
 
         window.addEventListener('pointermove', (e) => {
           if (!this.isDraggingCam || !e) return;
+          if (this.camPointerId !== null && e.pointerId !== undefined && e.pointerId !== this.camPointerId) return;
           const dx = (e.clientX || 0) - this.dragStart.x;
           const dy = (e.clientY || 0) - this.dragStart.y;
           this.pointerMovedDistance += Math.abs(dx) + Math.abs(dy);
@@ -1354,7 +1363,9 @@
 
         window.addEventListener('pointerup', (e) => {
           if (!this.isDraggingCam) return;
+          if (this.camPointerId !== null && e && e.pointerId !== undefined && e.pointerId !== this.camPointerId) return;
           this.isDraggingCam = false;
+          this.camPointerId = null;
           if (!e || (typeof e.button === 'number' && e.button !== 0)) return;
           if (typeof document !== 'undefined' && document.body &&
               !document.body.classList.contains('world3d-freeroam')) {
@@ -1363,6 +1374,13 @@
           if (this.pointerMovedDistance < 10 && e.target === this.canvas) {
             this._handleCanvasClick(e);
           }
+        });
+
+        window.addEventListener('pointercancel', (e) => {
+          if (!this.isDraggingCam) return;
+          if (this.camPointerId !== null && e && e.pointerId !== undefined && e.pointerId !== this.camPointerId) return;
+          this.isDraggingCam = false;
+          this.camPointerId = null;
         });
 
         this.canvas.addEventListener(
@@ -1508,6 +1526,17 @@
         core: 0xffffff,
         swordIdle: 0x00f5d4
       };
+    },
+
+    /**
+     * Public API for Mobile Virtual Analog Joystick (values in [-1, 1])
+     */
+    setAnalogMove(x = 0, y = 0) {
+      const clamp = (v) => Math.max(-1, Math.min(1, Number(v) || 0));
+      this.analogMove = { x: clamp(x), y: clamp(y) };
+      if (Math.hypot(this.analogMove.x, this.analogMove.y) > 0.12) {
+        this.moveTarget = null;
+      }
     },
 
     /**
@@ -2193,11 +2222,15 @@
       const tick = (now) => {
         const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
         lastTime = now;
-        this.clockTime += dt;
 
-        this._updateWorld(dt);
-        if (this.renderer && this.scene && this.camera) {
-          this.renderer.render(this.scene, this.camera);
+        const bodyCl = (typeof document !== 'undefined' && document.body && document.body.classList) ? document.body.classList : null;
+        const isVisible = !bodyCl || bodyCl.contains('world3d-freeroam') || bodyCl.contains('arena-3d-battle');
+        if (isVisible) {
+          this.clockTime += dt;
+          this._updateWorld(dt);
+          if (this.renderer && this.scene && this.camera) {
+            this.renderer.render(this.scene, this.camera);
+          }
         }
         window.requestAnimationFrame(tick);
       };
@@ -2256,6 +2289,11 @@
         if (this.keys.down) moveZ += 1;
         if (this.keys.left) moveX -= 1;
         if (this.keys.right) moveX += 1;
+
+        if (this.analogMove && Math.hypot(this.analogMove.x, this.analogMove.y) > 0.12) {
+          moveX += this.analogMove.x;
+          moveZ += this.analogMove.y;
+        }
 
         if (moveX !== 0 || moveZ !== 0) {
           isMoving = true;
@@ -2680,7 +2718,7 @@
           return;
         }
         const sx = (vec.x * 0.5 + 0.5) * w;
-        const sy = (-vec.y * 0.5 + 0.5) * h;
+        const sy = Math.max(76, Math.min(h - 70, (-vec.y * 0.5 + 0.5) * h));
         labelEl.style.display = 'block';
         labelEl.style.left = `${sx}px`;
         labelEl.style.top = `${sy}px`;
@@ -2732,6 +2770,10 @@
         this.camera.updateProjectionMatrix();
       }
       this.renderer.setSize(w, h);
+      if (typeof this.renderer.setPixelRatio === 'function') {
+        const maxRatio = w <= 768 ? 1.5 : 2;
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxRatio));
+      }
     },
 
     /**

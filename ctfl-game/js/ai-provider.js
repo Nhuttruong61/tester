@@ -180,7 +180,7 @@
       : DEFAULT_CONFIG.provider;
 
     let apiKeys = parseApiKeys(parsed.apiKeys !== undefined ? parsed.apiKeys : parsed.apiKey);
-    if (apiKeys.length === 0 && provider === 'openrouter') {
+    if (parsed.apiKeys === undefined && parsed.apiKey === undefined && apiKeys.length === 0 && provider === 'openrouter') {
       apiKeys = DEFAULT_OPENROUTER_KEYS.slice();
     }
     const rotationStrategy = (parsed.rotationStrategy === 'round_robin' || parsed.rotationStrategy === 'round-robin')
@@ -217,7 +217,7 @@
       apiKeys: incoming.apiKeys !== undefined
         ? parseApiKeys(incoming.apiKeys)
         : (incoming.apiKey !== undefined ? parseApiKeys(incoming.apiKey) : current.apiKeys),
-      rotationStrategy: incoming.rotationStrategy === 'round_robin'
+      rotationStrategy: (incoming.rotationStrategy === 'round_robin' || incoming.rotationStrategy === 'round-robin')
         ? 'round_robin'
         : (incoming.rotationStrategy === 'failover' ? 'failover' : current.rotationStrategy),
       temperature: incoming.temperature !== undefined
@@ -666,14 +666,19 @@
       return null;
     }
 
+    const triedModels = new Set([model]);
     const primaryRes = await tryModelAcrossKeys(model, maxTokens, false);
     if (primaryRes) return primaryRes;
 
-    // Nếu OpenRouter gặp lỗi (402 / 429 / 404 / 5xx hoặc phản hồi rỗng), tự động fallback qua chuỗi model miễn phí
-    if (provider === 'openrouter' && lastHttpStatus !== 401) {
-      const fallbackModels = OPENROUTER_FREE_FALLBACK_CHAIN.filter((m) => m !== model || lastHttpStatus === 402);
+    // Nếu OpenRouter gặp lỗi mạng/quota/rate-limit/model (không phải 401 hoặc 400/422), fallback qua chuỗi model miễn phí
+    const shouldFallbackModel = provider === 'openrouter' && lastHttpStatus !== 401 &&
+      (FAILOVER_HTTP_STATUSES.has(lastHttpStatus) || lastHttpStatus === 0 || lastHttpStatus === 404);
+    if (shouldFallbackModel) {
+      const fallbackModels = OPENROUTER_FREE_FALLBACK_CHAIN.filter((m) => !triedModels.has(m));
       for (let mIdx = 0; mIdx < fallbackModels.length; mIdx++) {
         const fbModel = fallbackModels[mIdx];
+        if (triedModels.has(fbModel)) continue;
+        triedModels.add(fbModel);
         const fbRes = await tryModelAcrossKeys(fbModel, maxTokens, true);
         if (fbRes) return fbRes;
       }
@@ -949,13 +954,16 @@
         correctIdx = 0;
       }
 
+      const defaultK = ['K1', 'K2', 'K3'].includes(String(defaults.kLevel || '').toUpperCase())
+        ? String(defaults.kLevel).toUpperCase()
+        : 'K2';
       const qObj = {
         id: item.id || `ai_ch${defaults.chapter || 1}_${stamp}_${i + 1}`,
         chapter: Number(item.chapter) || Number(defaults.chapter) || 1,
         section: String(item.section || defaults.section || `${defaults.chapter || 1}.1`),
         kLevel: ['K1', 'K2', 'K3'].includes(String(item.kLevel).toUpperCase())
           ? String(item.kLevel).toUpperCase()
-          : (defaults.kLevel && defaults.kLevel !== 'mixed' ? defaults.kLevel : 'K2'),
+          : defaultK,
         difficulty: ['easy', 'normal', 'hard'].includes(item.difficulty)
           ? item.difficulty
           : (defaults.difficulty || 'normal'),
@@ -1030,8 +1038,41 @@
     kLevel = 'mixed',
     difficulty = 'normal'
   } = {}) {
-    const safeCount = Math.min(15, Math.max(1, parseInt(count, 10) || 5));
-    const ctx = extractSyllabusContext(chapterId, sectionCode);
+    const totalCount = Math.min(40, Math.max(1, parseInt(count, 10) || 5));
+    const isAllChapters = chapterId === 'all' || chapterId === null || chapterId === undefined || Number.isNaN(Number(chapterId));
+    const weights = [
+      { ch: 1, w: 8 },
+      { ch: 2, w: 6 },
+      { ch: 3, w: 4 },
+      { ch: 4, w: 11 },
+      { ch: 5, w: 9 },
+      { ch: 6, w: 2 }
+    ];
+
+    // Build chunk specs (<= 15 questions per LLM request)
+    const chunks = [];
+    if (isAllChapters && totalCount > 15) {
+      let remaining = totalCount;
+      for (const item of weights) {
+        if (remaining <= 0) break;
+        const share = Math.max(1, Math.min(remaining, Math.round((item.w / 40) * totalCount)));
+        chunks.push({ ch: item.ch, count: Math.min(15, share) });
+        remaining -= share;
+      }
+      if (remaining > 0) {
+        chunks[chunks.length - 1].count = Math.min(15, chunks[chunks.length - 1].count + remaining);
+      }
+    } else if (totalCount > 15) {
+      let rem = totalCount;
+      const chNum = isAllChapters ? 'all' : Number(chapterId);
+      while (rem > 0) {
+        const take = Math.min(14, rem);
+        chunks.push({ ch: chNum, count: take });
+        rem -= take;
+      }
+    } else {
+      chunks.push({ ch: isAllChapters ? 'all' : Number(chapterId), count: totalCount });
+    }
 
     const kLevelInstruction = kLevel === 'mixed'
       ? 'Kết hợp đa dạng mức độ K1 (Nhớ), K2 (Hiểu/Phân biệt) và K3 (Áp dụng tình huống thực tế).'
@@ -1043,58 +1084,84 @@
         ? 'Độ khó CƠ BẢN: rõ ràng, giúp người mới nắm chắc khái niệm cốt lõi.'
         : 'Độ khó TRUNG BÌNH - CHUẨN ĐỀ THI: tình huống thực tế trong dự án phần mềm.');
 
-    const systemPrompt = [
-      'Bạn là Trưởng ban ra đề thi Quốc tế ISTQB CTFL v4.0.1.',
-      'NHIỆM VỤ: Dựa SÁT vào đoạn Tài liệu Giáo trình Tiếng Việt được cung cấp bên dưới để soạn các câu hỏi trắc nghiệm HOÀN TOÀN MỚI.',
-      'QUY TẮC BẮT BUỘC:',
-      '1. Dùng 100% Tiếng Việt chuẩn thuật ngữ ISTQB (có thể giữ thuật ngữ tiếng Anh trong ngoặc đơn như Verification, Defect, Equivalence Partitioning...).',
-      '2. Tạo tình huống thực tế MỚI, số liệu MỚI, góc hỏi MỚI để chống học thuộc lòng đáp án cũ.',
-      '3. Mỗi câu hỏi có đúng 4 phương án bắt đầu bằng "A. ", "B. ", "C. ", "D. ", chỉ có 1 đáp án đúng duy nhất (correct là số nguyên 0, 1, 2 hoặc 3).',
-      '4. Phân bổ đáp án đúng ngẫu nhiên giữa 0, 1, 2, 3 (KHÔNG dồn hết vào 0 hay 1).',
-      '5. Trả về DUY NHẤT một mảng JSON hợp lệ (không thêm lời bình luận ngoài JSON).',
-      'Cấu trúc mỗi phần tử JSON:',
-      '{"id":"ai_q1","chapter":' + Number(chapterId) + ',"section":"' + (sectionCode || `${chapterId}.1`) + '","kLevel":"K2","difficulty":"' + difficulty + '","scenario":"...","options":["A. ...","B. ...","C. ...","D. ..."],"correct":0,"explanation":"Giải thích chi tiết tại sao đáp án đúng và tại sao các đáp án khác sai dựa vào giáo trình.","mnemonic":"Mẹo ghi nhớ ngắn gọn 1 câu."}'
-    ].join('\n');
+    const allQuestions = [];
+    let lastRes = null;
+    let combinedTitle = isAllChapters ? 'Tổng hợp 6 Chương ISTQB CTFL v4.0.1' : '';
 
-    const syllabusExcerpt = String(ctx.text || '').slice(0, 5500);
-    const userPrompt = [
-      `Hãy soạn đúng ${safeCount} câu hỏi trắc nghiệm mới cho: ${ctx.title}.`,
-      kLevelInstruction,
-      diffInstruction,
-      '',
-      '=== TÀI LIỆU GIÁO TRÌNH GỐC ISTQB CTFL v4.0.1 (TIẾNG VIỆT) ===',
-      syllabusExcerpt,
-      '=== HẾT TÀI LIỆU ===',
-      '',
-      `Trả về ngay mảng JSON gồm ${safeCount} câu hỏi.`
-    ].join('\n');
+    for (let cIdx = 0; cIdx < chunks.length; cIdx++) {
+      const chunk = chunks[cIdx];
+      const chunkIsAll = chunk.ch === 'all';
+      const ctx = extractSyllabusContext(chunkIsAll ? 1 : chunk.ch, chunkIsAll ? null : sectionCode);
+      if (!combinedTitle) combinedTitle = ctx.title;
 
-    const llmRes = await callLLMWithFailover([
-      { role: 'system', content: systemPrompt },
-      { role: 'user', content: userPrompt }
-    ], {
-      maxTokens: Math.min(2200, Math.max(1500, safeCount * 300)),
-      timeoutMs: 60000
-    });
+      const exampleChapter = chunkIsAll ? 1 : Number(chunk.ch);
+      const exampleSection = (!chunkIsAll && sectionCode) ? sectionCode : `${exampleChapter}.1`;
+      const chapterRule = chunkIsAll
+        ? 'Phân bổ đều các câu hỏi từ chương 1 đến chương 6; trường "chapter" phải là số nguyên 1..6.'
+        : `Tất cả câu hỏi thuộc Chương ${exampleChapter}.`;
 
-    const questions = parseQuestionsJSON(llmRes.text, {
-      chapter: chapterId,
-      section: sectionCode || `${chapterId}.1`,
-      kLevel,
-      difficulty
-    });
+      const systemPrompt = [
+        'Bạn là Trưởng ban ra đề thi Quốc tế ISTQB CTFL v4.0.1.',
+        'NHIỆM VỤ: Dựa SÁT vào đoạn Tài liệu Giáo trình Tiếng Việt được cung cấp bên dưới để soạn các câu hỏi trắc nghiệm HOÀN TOÀN MỚI.',
+        'QUY TẮC BẮT BUỘC:',
+        '1. Dùng 100% Tiếng Việt chuẩn thuật ngữ ISTQB (có thể giữ thuật ngữ tiếng Anh trong ngoặc đơn như Verification, Defect, Equivalence Partitioning...).',
+        '2. Tạo tình huống thực tế MỚI, số liệu MỚI, góc hỏi MỚI để chống học thuộc lòng đáp án cũ.',
+        '3. Mỗi câu hỏi có đúng 4 phương án bắt đầu bằng "A. ", "B. ", "C. ", "D. ", chỉ có 1 đáp án đúng duy nhất (correct là số nguyên 0, 1, 2 hoặc 3).',
+        '4. Phân bổ đáp án đúng ngẫu nhiên giữa 0, 1, 2, 3 (KHÔNG dồn hết vào 0 hay 1).',
+        `5. ${chapterRule}`,
+        '6. Trả về DUY NHẤT một mảng JSON hợp lệ (không thêm lời bình luận ngoài JSON).',
+        'Cấu trúc mỗi phần tử JSON:',
+        `{"id":"ai_q${cIdx + 1}_1","chapter":${exampleChapter},"section":"${exampleSection}","kLevel":"K2","difficulty":"${difficulty}","scenario":"...","options":["A. ...","B. ...","C. ...","D. ..."],"correct":0,"explanation":"Giải thích chi tiết tại sao đáp án đúng và tại sao các đáp án khác sai dựa vào giáo trình.","mnemonic":"Mẹo ghi nhớ ngắn gọn 1 câu."}`
+      ].join('\n');
 
-    saveGeneratedQuestions(questions);
+      const syllabusExcerpt = chunkIsAll
+        ? [1, 2, 3, 4, 5, 6].map((id) => {
+            const c = extractSyllabusContext(id, null);
+            return `[CHƯƠNG ${id}] ${String(c.text || '').slice(0, 900)}`;
+          }).join('\n\n')
+        : String(ctx.text || '').slice(0, 5500);
+
+      const userPrompt = [
+        `Hãy soạn đúng ${chunk.count} câu hỏi trắc nghiệm mới cho: ${chunkIsAll ? 'Tổng hợp 6 Chương ISTQB CTFL v4.0.1' : ctx.title}.`,
+        kLevelInstruction,
+        diffInstruction,
+        '',
+        '=== TÀI LIỆU GIÁO TRÌNH GỐC ISTQB CTFL v4.0.1 (TIẾNG VIỆT) ===',
+        syllabusExcerpt,
+        '=== HẾT TÀI LIỆU ===',
+        '',
+        `Trả về ngay mảng JSON gồm ${chunk.count} câu hỏi.`
+      ].join('\n');
+
+      const llmRes = await callLLMWithFailover([
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userPrompt }
+      ], {
+        maxTokens: Math.min(4000, Math.max(1500, chunk.count * 320)),
+        timeoutMs: 60000
+      });
+
+      const batchQs = parseQuestionsJSON(llmRes.text, {
+        chapter: exampleChapter,
+        section: exampleSection,
+        kLevel,
+        difficulty
+      });
+      allQuestions.push(...batchQs);
+      lastRes = llmRes;
+    }
+
+    saveGeneratedQuestions(allQuestions);
 
     return {
       success: true,
-      questions,
-      provider: llmRes.provider,
-      model: llmRes.model,
-      keyUsedMasked: llmRes.keyUsedMasked,
-      attempts: llmRes.attempts,
-      sourceContext: ctx.title,
-      message: `AI (${llmRes.model}) đã soạn thành công ${questions.length} câu hỏi mới từ "${ctx.title}".`
+      questions: allQuestions,
+      provider: lastRes.provider,
+      model: lastRes.model,
+      keyUsedMasked: lastRes.keyUsedMasked,
+      attempts: lastRes.attempts,
+      sourceContext: combinedTitle,
+      message: `AI (${lastRes.model}) đã soạn thành công ${allQuestions.length} câu hỏi mới từ "${combinedTitle}".`
     };
   }
 
@@ -1237,19 +1304,22 @@
     const o = randInt(4, 16);
     const p = o + 6 * sd; // => (P - O) / 6 = sd (số nguyên đẹp)
 
-    // Cần O + 4M + P chia hết cho 6. Ta chọn M trong khoảng (O+1 .. P-1) thỏa điều kiện
+    // Cần O + 4M + P chia hết cho 6 và tránh 2M === O + P (khi đó trung bình cộng (O+M+P)/3 trùng với E)
     const candidatesM = [];
     for (let m = o + 2; m <= p - 2; m++) {
-      if ((o + 4 * m + p) % 6 === 0) {
+      if ((o + 4 * m + p) % 6 === 0 && 2 * m !== o + p) {
         candidatesM.push(m);
       }
     }
     const m = candidatesM.length ? pickRandom(candidatesM) : o + 3;
     const e = (o + 4 * m + p) / 6;
 
-    const wrongAvg = Math.round(((o + m + p) / 3) * 10) / 10;
-    const wrongE1 = e + randInt(2, 4);
-    const wrongSD1 = sd + randInt(1, 3);
+    let wrongAvg = Math.round(((o + m + p) / 3) * 10) / 10;
+    if (wrongAvg === e) wrongAvg = e > 1 ? e - 1 : e + 1;
+    let wrongE1 = e + randInt(2, 4);
+    if (wrongE1 === e || wrongE1 === wrongAvg) wrongE1 = e + 5;
+    let wrongSD1 = sd + randInt(1, 3);
+    if (wrongSD1 === sd) wrongSD1 = sd + 1;
 
     return shuffleQuestionOptions({
       id: `dyn_3pt_${Date.now()}_${idx}`,

@@ -162,11 +162,32 @@ body {
   position: fixed;
   bottom: 1.5rem;
   right: 1.5rem;
-  z-index: 90;
+  z-index: 98;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
   max-width: 360px;
+  pointer-events: none;
+}
+
+.tactical-toast {
+  background: rgba(15, 23, 42, 0.96);
+  color: #F8FAFC;
+  border: 1px solid var(--border-cyan);
+  border-radius: 10px;
+  padding: 0.65rem 0.9rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.4;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+  pointer-events: auto;
+}
+
+[data-theme="light"] .tactical-toast {
+  background: #FFFFFF;
+  color: #0F172A;
+  border-color: #0369A1;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
 }
 
 .hidden,
@@ -841,6 +862,7 @@ input:focus-visible,
   height: 8px;
   border-radius: 50%;
   background: var(--cyan-bright);
+  flex-shrink: 0;
 }
 
 .pulse-cyan {
@@ -2322,7 +2344,7 @@ input:focus-visible,
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 80;
+  z-index: 95;
   background: rgba(5, 8, 15, 0.82);
   backdrop-filter: blur(8px);
   display: grid;
@@ -3902,6 +3924,32 @@ body.arena-3d-battle #view-arena .question-terminal-card {
 [data-theme="light"] .btn-primary:hover,
 [data-theme="light"] .btn-success:hover {
   color: #FFFFFF;
+}
+
+[data-theme="light"] .btn-primary {
+  background: #0369A1;
+  border-color: #0369A1;
+}
+
+[data-theme="light"] .btn-primary:hover {
+  background: #075985;
+  border-color: #075985;
+}
+
+[data-theme="light"] .btn-success {
+  color: #065F46;
+}
+
+[data-theme="light"] .btn-warning-outline {
+  color: #92400E;
+}
+
+[data-theme="light"] .hook-label {
+  color: #0369A1;
+}
+
+.fc-front-meta {
+  color: #94A3B8;
 }
 
 [data-theme="light"] .player-profile-badge,
