@@ -1518,9 +1518,10 @@
             </ul>`
           : '';
 
+        const isPairTable = card.table && Array.isArray(card.table.headers) && card.table.headers.length === 2 && /lợi ích|benefits/i.test(String(card.table.headers[0] || ''));
         const tableHtml = card.table && Array.isArray(card.table.headers) && Array.isArray(card.table.rows)
           ? `<div class="key-table-wrap">
-              <table class="key-table" data-cols="${card.table.headers.length}">
+              <table class="key-table" data-cols="${card.table.headers.length}" data-mobile-layout="${isPairTable ? 'pair-list' : 'keyed-list'}">
                 <thead>
                   <tr>${card.table.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join('')}</tr>
                 </thead>
@@ -4042,11 +4043,11 @@
         const masked = ai && typeof ai.maskApiKey === 'function' ? ai.maskApiKey(k) : (k.slice(0, 8) + '••••' + k.slice(-4));
         return `
           <tr>
-            <td>#${idx + 1}</td>
-            <td><span class="meta-badge badge-cyan">${escapeHtml(providerLabel)}</span></td>
-            <td class="mono-text">${escapeHtml(masked)}</td>
-            <td><span class="meta-badge badge-emerald">Sẵn sàng</span></td>
-            <td><button type="button" class="btn btn-sm btn-secondary" data-ai-remove-key="${idx}">Xóa</button></td>
+            <td data-label="#">#${idx + 1}</td>
+            <td data-label="Loại"><span class="meta-badge badge-cyan">${escapeHtml(providerLabel)}</span></td>
+            <td class="mono-text" data-label="Mã Key">${escapeHtml(masked)}</td>
+            <td data-label="Trạng thái"><span class="meta-badge badge-emerald">Sẵn sàng</span></td>
+            <td data-label="Thao tác"><button type="button" class="btn btn-sm btn-secondary" data-ai-remove-key="${idx}">Xóa</button></td>
           </tr>
         `;
       }).join('');
@@ -4244,11 +4245,11 @@
             if (resultBox) {
               const detailsHtml = (res.details || []).map((d) => `
                 <tr>
-                  <td>#${Number(d.index) + 1}</td>
-                  <td class="mono-text">${escapeHtml(d.key_masked || '')}</td>
-                  <td><span class="meta-badge ${d.status === 'active' || d.status === 'ok' ? 'badge-emerald' : 'badge-rose'}">${escapeHtml(d.status)}</span></td>
-                  <td class="mono-text">${d.duration_ms || 0} ms</td>
-                  <td>${escapeHtml(d.message || '')}</td>
+                  <td data-label="#">#${Number(d.index) + 1}</td>
+                  <td class="mono-text" data-label="Khóa">${escapeHtml(d.key_masked || '')}</td>
+                  <td data-label="Trạng thái"><span class="meta-badge ${d.status === 'active' || d.status === 'ok' ? 'badge-emerald' : 'badge-rose'}">${escapeHtml(d.status)}</span></td>
+                  <td class="mono-text" data-label="Độ trễ">${d.duration_ms || 0} ms</td>
+                  <td data-label="Chi tiết">${escapeHtml(d.message || '')}</td>
                 </tr>
               `).join('');
               resultBox.innerHTML = `

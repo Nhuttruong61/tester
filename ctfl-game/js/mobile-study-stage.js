@@ -138,8 +138,9 @@
       const keysHtml = Array.isArray(card.keys) && card.keys.length > 0
         ? `<ul class="key-list">${card.keys.map((item) => `<li><span class="key-term">${escapeHtml(item.term)}:</span> <span class="key-desc">${escapeHtml(item.desc)}</span></li>`).join('')}</ul>`
         : '';
+      const isPairTable = card.table && Array.isArray(card.table.headers) && card.table.headers.length === 2 && /lợi ích|benefits/i.test(String(card.table.headers[0] || ''));
       const tableHtml = card.table && Array.isArray(card.table.headers) && Array.isArray(card.table.rows)
-        ? `<div class="key-table-wrap"><table class="key-table" data-cols="${card.table.headers.length}"><thead><tr>${card.table.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead><tbody>${card.table.rows.map((row) => `<tr>${row.map((cell, cIdx) => `<td data-label="${escapeHtml(card.table.headers[cIdx] || '')}">${escapeHtml(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+        ? `<div class="key-table-wrap"><table class="key-table" data-cols="${card.table.headers.length}" data-mobile-layout="${isPairTable ? 'pair-list' : 'keyed-list'}"><thead><tr>${card.table.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead><tbody>${card.table.rows.map((row) => `<tr>${row.map((cell, cIdx) => `<td data-label="${escapeHtml(card.table.headers[cIdx] || '')}">${escapeHtml(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
         : '';
       const formulaHtml = card.formula
         ? `<div class="key-formula-box"><strong>CÔNG THỨC &amp; QUY TẮC:</strong>\n${escapeHtml(card.formula)}</div>`
