@@ -1520,13 +1520,13 @@
 
         const tableHtml = card.table && Array.isArray(card.table.headers) && Array.isArray(card.table.rows)
           ? `<div class="key-table-wrap">
-              <table class="key-table">
+              <table class="key-table" data-cols="${card.table.headers.length}">
                 <thead>
                   <tr>${card.table.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join('')}</tr>
                 </thead>
                 <tbody>
                   ${card.table.rows.map((row) => `
-                    <tr>${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join('')}</tr>
+                    <tr>${row.map((cell, cIdx) => `<td data-label="${escapeHtml(card.table.headers[cIdx] || '')}">${escapeHtml(cell)}</td>`).join('')}</tr>
                   `).join('')}
                 </tbody>
               </table>
@@ -4255,10 +4255,12 @@
                 <div style="font-weight:700; margin-bottom:0.5rem; color:${res.success ? 'var(--emerald-bright)' : 'var(--rose-bright)'};">
                   ${escapeHtml(res.message || '')} (${res.active_keys || 0}/${res.total_keys || 0} key hoạt động)
                 </div>
-                <table class="tactical-table" style="width:100%; font-size:0.82rem;">
-                  <thead><tr><th>#</th><th>Khóa</th><th>Trạng thái</th><th>Độ trễ</th><th>Chi tiết</th></tr></thead>
-                  <tbody>${detailsHtml}</tbody>
-                </table>
+                <div class="ai-keys-table-wrap">
+                  <table class="tactical-table ai-keys-table" style="width:100%; font-size:0.82rem;">
+                    <thead><tr><th>#</th><th>Khóa</th><th>Trạng thái</th><th>Độ trễ</th><th>Chi tiết</th></tr></thead>
+                    <tbody>${detailsHtml}</tbody>
+                  </table>
+                </div>
               `;
             }
           } catch (err) {

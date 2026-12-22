@@ -3480,6 +3480,13 @@ body.arena-3d-battle #view-arena .question-terminal-card {
   vertical-align: top;
   line-height: 1.48;
   color: var(--text-secondary);
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.key-table th:first-child,
+.key-table td:first-child {
+  min-width: 115px;
 }
 
 .key-table th {
