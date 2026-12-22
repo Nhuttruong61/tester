@@ -199,7 +199,10 @@ window.CTFL_SYLLABUS_KEY_VI = Object.assign({
               ['Quản lý kiểm thử (Test Management Role)', 'Chịu trách nhiệm tổng thể tiến trình, nhóm test & dẫn dắt hoạt động test.', 'Planning, Monitoring, Control, Completion'],
               ['Kiểm thử viên (Testing Role)', 'Chịu trách nhiệm khía cạnh kỹ thuật (engineering/technical) của kiểm thử.', 'Analysis, Design, Implementation, Execution']
             ]
-          }
+          },
+          traps: [
+            'Trong Agile, các tác vụ quản lý kiểm thử trong nhóm do chính nhóm xử lý; nhưng hoạt động quản lý kiểm thử LIÊN NHÓM (multi-team) thường do Test Manager bên ngoài nhóm đảm trách.'
+          ]
         }
       ]
     },
@@ -341,7 +344,8 @@ window.CTFL_SYLLABUS_KEY_VI = Object.assign({
             { term: 'Lợi ích cho Kiểm thử', desc: 'Tăng hiệu quả/hiệu suất test • Nâng chất lượng testware • Gắn kết nhóm & học hỏi • Cải thiện test basis • Hợp tác Dev–Tester tốt hơn.' }
           ],
           traps: [
-            'Kết quả phải được ghi lại (thường vào Test Completion Report) và bắt buộc phải THEO DÕI THỰC HIỆN (followed up) các action items.'
+            'Kết quả phải được ghi lại (thường vào Test Completion Report) và bắt buộc phải THEO DÕI THỰC HIỆN (followed up) các action items.',
+            'Người dùng cuối (end users) hiếm khi tham dự hoặc nhận báo cáo retrospective, nên retrospective ít khi làm tăng hiểu biết quy trình nội bộ của end users.'
           ]
         }
       ]
@@ -427,6 +431,9 @@ window.CTFL_SYLLABUS_KEY_VI = Object.assign({
             { term: 'Impact Analysis', desc: 'Phân tích tác động TRƯỚC khi sửa để quyết định có nên sửa hay không dựa trên hệ lụy tiềm ẩn.' },
             { term: '3 yếu tố quyết định phạm vi', desc: '(1) Mức độ rủi ro của thay đổi • (2) Kích thước hệ thống hiện tại • (3) Kích thước của thay đổi.' },
             { term: '3 Tác nhân (Triggers)', desc: '1. Modification (sửa lỗi, nâng cấp có kế hoạch, vá nóng hotfix) • 2. Migration/Upgrade (đổi nền tảng + test data conversion) • 3. Retirement (ngừng hệ thống → test lưu trữ data archiving & thủ tục khôi phục/truy xuất restore/retrieval).' }
+          ],
+          traps: [
+            'BẪY ĐỀ THI: Phân biệt Maintenance testing (kiểm thử bảo trì khi sửa/di trú/ngừng hệ thống đang chạy) ≠ Maintainability testing (kiểm thử phi chức năng đo độ dễ sửa code). Bật tùy chọn ngôn ngữ có sẵn hoặc phát triển tính năng mới ở dự án mới KHÔNG phải trigger bảo trì.'
           ]
         }
       ]
@@ -582,7 +589,10 @@ window.CTFL_SYLLABUS_KEY_VI = Object.assign({
               ['White-box (Hộp trắng / Dựa cấu trúc)', 'Cấu trúc bên trong & xử lý (code, đồ thị điều khiển, luồng dữ liệu).', 'Phụ thuộc thiết kế/code → chỉ viết được SAU KHI có thiết kế hoặc cài đặt.'],
               ['Experience-based (Dựa kinh nghiệm)', 'Kiến thức, trực giác, lịch sử lỗi của Tester.', 'Phụ thuộc mạnh kỹ năng Tester; BỔ TRỢ để bắt lỗi mà Black-box & White-box bỏ sót.']
             ]
-          }
+          },
+          traps: [
+            'Điểm khác biệt CHÍNH giữa Black-box và Experience-based là CƠ SỞ KIỂM THỬ (Test Basis: đặc tả vs kinh nghiệm Tester) — cả hai đều dùng được ở mọi cấp độ và mọi SDLC. Không tồn tại nhóm kỹ thuật chuẩn tên "Risk-based test techniques"!'
+          ]
         }
       ]
     },
@@ -630,7 +640,8 @@ window.CTFL_SYLLABUS_KEY_VI = Object.assign({
           ],
           formula: 'Bảng đầy đủ với N điều kiện Boolean có 2^N cột.\nDecision Table Coverage (%) = (Số cột KHẢ THI đã chạy / Tổng số cột KHẢ THI) × 100%',
           traps: [
-            'Khi đề hỏi độ bao phủ 100%: chỉ tính các cột KHẢ THI (feasible columns), loại bỏ cột bất khả thi!'
+            'Khi đề hỏi độ bao phủ 100%: chỉ tính các cột KHẢ THI (feasible columns), loại bỏ cột bất khả thi!',
+            'Bẫy bảng quyết định: MÂU THUẪN (contradiction) = 1 tổ hợp khớp >= 2 cột có hành động khác nhau; THIẾU SÓT (omission) = 1 tổ hợp không khớp cột nào.'
           ]
         },
         {
@@ -663,7 +674,10 @@ window.CTFL_SYLLABUS_KEY_VI = Object.assign({
             { term: 'Mục bao phủ', desc: 'Các câu lệnh thực thi được (executable statements).' },
             { term: 'Giới hạn', desc: '100% statement coverage vẫn có thể SÓT lỗi phụ thuộc dữ liệu (vd: chia cho 0) và SÓT nhánh ẩn (vd: lệnh IF không có ELSE).' }
           ],
-          formula: 'Statement Coverage (%) = (Số câu lệnh đã chạy / Tổng số câu lệnh thực thi được) × 100%'
+          formula: 'Statement Coverage (%) = (Số câu lệnh đã chạy / Tổng số câu lệnh thực thi được) × 100%',
+          traps: [
+            '100% statement coverage nghĩa là mọi câu lệnh thực thi đã chạy >= 1 lần, nhưng KHÔNG đảm bảo 100% branch coverage và KHÔNG chắc chắn kích hoạt mọi failure (vd: x = y/z chỉ hỏng khi z = 0).'
+          ]
         },
         {
           fl: 'FL-4.3.2',
@@ -674,7 +688,10 @@ window.CTFL_SYLLABUS_KEY_VI = Object.assign({
             { term: 'Quan hệ bao hàm (Subsumption)', desc: '100% Branch Coverage LUÔN ĐẢM BẢO 100% Statement Coverage — KHÔNG có chiều ngược lại!' },
             { term: 'Giới hạn', desc: '100% nhánh vẫn có thể sót lỗi cần chạy đúng một tổ hợp đường dẫn cụ thể (path).' }
           ],
-          formula: 'Branch Coverage (%) = (Số nhánh đã chạy / Tổng số nhánh) × 100%'
+          formula: 'Branch Coverage (%) = (Số nhánh đã chạy / Tổng số nhánh) × 100%',
+          traps: [
+            'Mục bao phủ (coverage items) của Branch Testing là SỐ CẠNH (edges) của đồ thị luồng điều khiển (CFG) — gồm cả nhánh vô điều kiện — KHÔNG phải số nút (nodes)!'
+          ]
         },
         {
           fl: 'FL-4.3.3',
@@ -684,6 +701,9 @@ window.CTFL_SYLLABUS_KEY_VI = Object.assign({
             { term: 'Điểm mạnh cốt lõi', desc: 'Xét toàn bộ code triển khai → tìm được lỗi ngay cả khi tài liệu đặc tả mơ hồ/lỗi thời/thiếu (bắt được code thừa / code of commission); cung cấp thước đo bao phủ khách quan.' },
             { term: 'Điểm yếu cốt lõi', desc: 'KHÔNG phát hiện được yêu cầu bị Dev quên viết code (khiếm khuyết do bỏ sót — defects of omission).' },
             { term: 'Dùng trong Static Testing', desc: 'Áp dụng được ở kiểm thử tĩnh (dry run code, mã giả pseudocode chưa chạy được).' }
+          ],
+          traps: [
+            'White-box hỗ trợ Black-box bằng cách đo độ phủ mã nguồn thực tế của bộ test hộp đen; Branch coverage KHÔNG bao hàm (subsume) Black-box!'
           ]
         }
       ]
@@ -701,6 +721,9 @@ window.CTFL_SYLLABUS_KEY_VI = Object.assign({
           keys: [
             { term: 'Error Guessing', desc: 'Dự đoán lỗi dựa trên hành vi quá khứ của app, sai sót Dev hay mắc (input, output, logic, tính toán, giao diện, dữ liệu) và lỗi từ hệ thống tương tự.' },
             { term: 'Fault Attacks (Tấn công lỗi)', desc: 'Cách làm CÓ PHƯƠNG PHÁP của Error Guessing: lập danh sách các lỗi tiềm ẩn rồi thiết kế test đánh thẳng vào từng lỗi.' }
+          ],
+          traps: [
+            'Error guessing dự đoán Error (sai sót), Defect (khiếm khuyết) và Failure (hỏng hóc) — KHÔNG dự đoán các sự kiện nguyên nhân gốc rễ bên ngoài (root cause như dev bỏ lỡ hội thảo).'
           ]
         },
         {
@@ -890,7 +913,10 @@ window.CTFL_SYLLABUS_KEY_VI = Object.assign({
             { term: 'Rủi ro (Risk)', desc: 'Sự kiện/tình huống tiềm ẩn nếu xảy ra sẽ gây hậu quả bất lợi (adverse effect).' },
             { term: '2 Thuộc tính', desc: 'Khả năng xảy ra (Risk Likelihood: 0 < p < 1) và Mức độ tác động/thiệt hại (Risk Impact / Harm).' }
           ],
-          formula: 'Risk Level = Risk Likelihood × Risk Impact'
+          formula: 'Risk Level = Risk Likelihood × Risk Impact',
+          traps: [
+            'Bẫy công thức ngược: Risk Level = Likelihood × Impact ⇒ Risk Impact = Risk Level / Likelihood (vd: $1,000 / 50% = $2,000 — đừng nhân nhầm thành $500!).'
+          ]
         },
         {
           fl: 'FL-5.2.2',
@@ -905,7 +931,10 @@ window.CTFL_SYLLABUS_KEY_VI = Object.assign({
               ['Project Risks (Rủi ro Dự án)', 'Ảnh hưởng tiến độ, ngân sách, phạm vi quản lý dự án: thiếu nhân sự/kỹ năng, giao môi trường chậm, ước lượng sai, cắt ngân sách, phình phạm vi (scope creep), bên thứ 3 giao trễ/phá sản.'],
               ['Product Risks (Rủi ro Sản phẩm)', 'Ảnh hưởng đặc tính chất lượng phần mềm (ISO 25010): tính toán sai, thiếu tính năng, lỗi runtime, phản hồi chậm, UX kém, lỗ hổng bảo mật → gây mất doanh thu, phạt pháp lý, tai nạn.']
             ]
-          }
+          },
+          traps: [
+            'Kiến trúc kém (poor architecture) và phản hồi quá chậm là PRODUCT RISK (chất lượng SP); còn trượt phạm vi (scope creep), cắt chi phí và tool kém là PROJECT RISK.'
+          ]
         },
         {
           fl: 'FL-5.2.3',
@@ -914,6 +943,9 @@ window.CTFL_SYLLABUS_KEY_VI = Object.assign({
           keys: [
             { term: '2 Bước Phân tích', desc: '(1) Nhận diện rủi ro (brainstorming, workshop, phỏng vấn, biểu đồ nhân quả) → (2) Đánh giá rủi ro (phân loại, tính Likelihood/Impact/Level định lượng hoặc ma trận định tính, xếp ưu tiên).' },
             { term: 'Tác động đến Kiểm thử', desc: 'Quyết định: Phạm vi test • Cấp độ & loại test cần chọn • Kỹ thuật & mức độ bao phủ • Ước lượng công sức • Thứ tự ưu tiên chạy trước • Hoạt động phi kiểm thử giảm rủi ro.' }
+          ],
+          traps: [
+            'Giám sát rủi ro (monitoring) và triển khai biện pháp giảm thiểu (mitigation) thuộc KIỂM SOÁT RỦI RO (Risk Control), KHÔNG thuộc Phân tích rủi ro (Risk Analysis); phân tích rủi ro không tự sinh coverage items.'
           ]
         },
         {
@@ -960,7 +992,10 @@ window.CTFL_SYLLABUS_KEY_VI = Object.assign({
               ['Tần suất', 'Định kỳ (hàng ngày, hàng tuần, mỗi sprint) để hỗ trợ Test Control liên tục.', 'Tạo MỘT LẦN khi kết thúc mốc (dự án, test level, test type, release).'],
               ['Nội dung chính', 'Kỳ báo cáo • Tiến độ & sai lệch • Trở ngại (impediments) & cách xử lý tạm • Metrics • Rủi ro mới/thay đổi • Kế hoạch kỳ tới.', 'Tóm tắt kiểm thử • Đánh giá chất lượng vs kế hoạch & Exit criteria • Sai lệch lịch/chi phí • Trở ngại • Metrics tổng hợp • Rủi ro chưa giảm & Lỗi chưa sửa • Lessons learned.']
             ]
-          }
+          },
+          traps: [
+            'Test Progress Report là đầu vào chính của Monitoring/Control và Test Completion (KHÔNG phải Design/Analysis). Chi tiết các bước tái hiện từng lỗi thuộc Defect Report, KHÔNG thuộc Test Report!'
+          ]
         },
         {
           fl: 'FL-5.3.3',
@@ -986,6 +1021,9 @@ window.CTFL_SYLLABUS_KEY_VI = Object.assign({
             { term: 'Configuration Items', desc: 'Coi test plan, strategy, test conditions, test cases, scripts, logs, reports và test items là các hạng mục cấu hình.' },
             { term: 'Baseline & Change Control', desc: 'Sản phẩm đã duyệt thành Baseline — chỉ đổi qua quy trình kiểm soát thay đổi chính thức; luôn có thể revert về baseline cũ để tái hiện kết quả.' },
             { term: '4 Cam kết của CM', desc: 'Định danh duy nhất (uniquely identified) • Kiểm soát phiên bản (version controlled) • Theo dõi thay đổi (tracked) • Liên kết truy vết & tham chiếu rõ ràng không mơ hồ.' }
+          ],
+          traps: [
+            'BẪY PHÂN BIỆT: Gán và theo dõi TRẠNG THÁI LỖI (defect status) thuộc Quản lý Khiếm khuyết (Defect Management), KHÔNG phải Quản lý Cấu hình (Configuration Management).'
           ]
         }
       ]
@@ -1006,7 +1044,8 @@ window.CTFL_SYLLABUS_KEY_VI = Object.assign({
             { term: 'Các trường chuẩn (Thi K3)', desc: 'ID duy nhất • Tiêu đề ngắn gọn • Ngày phát hiện, tổ chức, tác giả & vai trò • Định danh test object (version) & test environment • Ngữ cảnh (test case, pha SDLC, kỹ thuật/data) • Mô tả failure + các bước tái hiện + log/DB dump/screenshot • Expected vs Actual results • Severity (mức độ nghiêm trọng/tác động) • Priority (độ ưu tiên sửa) • Trạng thái (open, deferred, duplicate, waiting fix, awaiting confirmation, re-opened, closed, rejected) • Tham chiếu (test case ID).' }
           ],
           traps: [
-            'BẪY K3: Câu hỏi K3 hay cho 1 bản nháp Defect Report và hỏi THIẾU trường nào quan trọng nhất để Dev tái hiện (thường là thiếu Expected/Actual result, Environment/Build version hoặc Steps to reproduce), hoặc lẫn lộn giữa Severity (tác động kỹ thuật/nghiệp vụ) và Priority (mức độ gấp phải sửa trước).'
+            'BẪY K3: Câu hỏi K3 hay cho 1 bản nháp Defect Report và hỏi THIẾU trường nào quan trọng nhất để Dev tái hiện (thường là thiếu Expected/Actual result, Environment/Build version hoặc Steps to reproduce), hoặc lẫn lộn giữa Severity (tác động kỹ thuật/nghiệp vụ) và Priority (mức độ gấp phải sửa trước).',
+            'Bẫy tái hiện nhanh: với lỗi web/UI cần ghi rõ môi trường (trình duyệt, phiên bản, OS/thiết bị) và dữ liệu đầu vào cụ thể (user/record nào lỗi); KHÔNG đính memory dump/DB snapshot sau MỌI bước vì gây nhiễu và kéo dài thời gian đọc.'
           ]
         }
       ]
@@ -1035,7 +1074,10 @@ window.CTFL_SYLLABUS_KEY_VI = Object.assign({
               ['DevOps & Cộng tác (Collaboration)', 'CI/CD pipeline, automated build, theo dõi luồng việc và công cụ giao tiếp.'],
               ['Mở rộng & Chuẩn hóa (Scalability)', 'Máy ảo (VMs), containers (Docker) và các tool hỗ trợ khác (vd: Excel/Spreadsheets).']
             ]
-          }
+          },
+          traps: [
+            'Tổ chức ca kiểm thử + lỗi + cấu hình thuộc Test Management tools (Defect Management tool chỉ lo lỗi). Hai nhóm hỗ trợ THỰC THI kiểm thử (test execution) nổi bật: DevOps tools (CI/CD) và Non-functional testing tools.'
+          ]
         }
       ]
     },
@@ -1061,7 +1103,10 @@ window.CTFL_SYLLABUS_KEY_VI = Object.assign({
               ['Dễ tổng hợp báo cáo (biểu đồ, tiến độ, tỷ lệ lỗi, thời lượng chạy).', 'Phụ thuộc nhà cung cấp (phá sản/ngừng hỗ trợ) hoặc Open-Source bị bỏ rơi / phải update quá nhiều.'],
               ['Rút ngắn thời gian chạy test → phản hồi sớm, ra thị trường nhanh hơn; Tester rảnh tay thiết kế test sâu hơn.', 'Không tương thích với nền tảng phát triển hoặc không đạt tiêu chuẩn an toàn/pháp lý.']
             ]
-          }
+          },
+          traps: [
+            'Không công cụ nào tự sinh test case mà bỏ qua test basis; đo độ phủ khách quan KHÔNG tự làm tăng độ phủ; không tương thích nền tảng phát triển (incompatibility with dev platform) là RỦI RO điển hình của automation.'
+          ]
         }
       ]
     }

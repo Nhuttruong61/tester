@@ -1474,6 +1474,210 @@ try {
   assertCheck(false, '[EX/AI] Multi-year mock exam & AI apportionment checks', e.stack || e.message);
 }
 
+// ---------------------------------------------------------------------------
+// 8. Knowledge Coverage (418/418) & 3-Stage Progressive Chapter Boss Raids
+// ---------------------------------------------------------------------------
+console.log('\n8. Checking Full Knowledge Coverage & 3-Stage Chapter Boss Progression...');
+try {
+  const keySyl = domWindow.CTFL_SYLLABUS_KEY_VI;
+  const app = domWindow.CTFLApp;
+  const all418 = app.questions || [];
+  const missingSec = [];
+  all418.forEach(q => {
+    const sec2 = String(q.section || '').split('.').slice(0, 2).join('.');
+    if (!keySyl.getSection(sec2)) missingSec.push(`${q.id}:${q.section}`);
+  });
+  assertCheck(all418.length >= 418 && missingSec.length === 0, `[COV-SEC] All ${all418.length} questions map to a valid 2-level section in CTFL_SYLLABUS_KEY_VI`, missingSec.join(', '));
+
+  const trapChecks = [
+    ['1.4', /liên nhóm|multi-team/i],
+    ['2.1', /người dùng cuối.*hiếm khi|end users/i],
+    ['4.2', /mâu thuẫn.*thiếu sót|omission/i],
+    ['4.4', /root cause|nguyên nhân gốc rễ bên ngoài/i],
+    ['5.4', /trạng thái lỗi|defect status/i],
+    ['5.5', /memory dump|db snapshot/i]
+  ];
+  const missingTraps = trapChecks.filter(([sec, re]) => !re.test(JSON.stringify(keySyl.getSection(sec) || {}))).map(([sec]) => sec);
+  assertCheck(missingTraps.length === 0, '[COV-TRAPS] All 6 subtle ISTQB exam trap notes exist in CTFL_SYLLABUS_KEY_VI', `Missing in sections: ${missingTraps.join(', ')}`);
+
+  // Reset stage progress for clean progression test
+  app.state.bossDefeated = {};
+  app.state.chapterStageProgress = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+
+  const lockedBlocked = app.startChapterRaid(1, 2) === false;
+  assertCheck(lockedBlocked, '[BOSS-LOCK] startChapterRaid(1, 2) blocked while Stage 1 is uncleared');
+
+  const s1Ok = app.startChapterRaid(1, 1);
+  const s1SpecOk = s1Ok && app.arena && app.arena.stageNum === 1 && app.arena.maxBossHp === 100 && app.arena.questions.length === 8 && !app.arena.locked5050;
+  assertCheck(s1SpecOk, '[BOSS-S1] startChapterRaid(1, 1) starts Stage 1 (100 HP, 8 Qs, 50/50 unlocked)', app.arena && JSON.stringify({ stage: app.arena.stageNum, hp: app.arena.maxBossHp, qLen: app.arena.questions.length, lock: app.arena.locked5050 }));
+
+  // Win Stage 1
+  app.arena.playerHp = 100;
+  app.arena.bossHp = 0;
+  app.arena.correctCount = 8;
+  app.arena.index = 7;
+  app.finishArenaSession();
+  const afterS1Cleared = app.state.chapterStageProgress[1] === 1 && app.getChapterUnlockedStage(1) === 2;
+
+  const s2Ok = app.startChapterRaid(1, 2);
+  const s2SpecOk = s2Ok && app.arena && app.arena.stageNum === 2 && app.arena.maxBossHp === 150 && app.arena.questions.length === 10 && !app.arena.enraged;
+  // Trigger Enrage on Stage 2 (<50% HP) and verify wrong-answer damage rises by +5
+  app.arena.bossHp = 78;
+  app.arena.playerHp = 100;
+  app.arena.answered = false;
+  app.arena.index = 0;
+  const q0 = app.arena.questions[0];
+  app.answerArenaQuestion(q0.correct);
+  const enragedOn = app.arena.enraged === true;
+  app.arena.answered = false;
+  app.arena.index = 1;
+  app.arena.playerHp = 100;
+  app.arena.shieldGuardActive = false;
+  const q1 = app.arena.questions[1];
+  app.answerArenaQuestion((q1.correct + 1) % 4);
+  const enrageDmgOk = app.arena.lastWrongDmg === 27; // 22 base + 5 enrage
+  assertCheck(enragedOn && enrageDmgOk, `[BOSS-ENRAGE] Stage 2 triggers Enrage below 50% HP and increases wrong penalty to 27 HP (got ${app.arena.lastWrongDmg})`, `enraged=${enragedOn}, lastWrongDmg=${app.arena.lastWrongDmg}`);
+
+  // Win Stage 2 -> unlock Stage 3
+  app.arena.playerHp = 100;
+  app.arena.bossHp = 0;
+  app.arena.correctCount = 9;
+  app.arena.index = 9;
+  app.finishArenaSession();
+  const s3Ok = app.startChapterRaid(1, 3);
+  const s3SpecOk = s3Ok && app.arena && app.arena.stageNum === 3 && app.arena.maxBossHp === 220 && app.arena.questions.length === 12 && app.arena.locked5050 === true && app.arena.stageTier.timeLimitPerQ === 45;
+  assertCheck(afterS1Cleared && s2SpecOk && s3SpecOk, '[BOSS-PROG] Stage 1 -> Stage 2 (150 HP, 10 Qs) -> Stage 3 (220 HP, 12 Qs, lock 50/50, 45s/Q) progression works', JSON.stringify({ afterS1Cleared, s2SpecOk, s3SpecOk }));
+  if (app.arena && app.arena.timerInterval) {
+    clearInterval(app.arena.timerInterval);
+    app.arena.timerInterval = null;
+  }
+
+  // Legacy save migration check: bossDefeated[3] = true without chapterStageProgress
+  const savedKey = 'ctfl_cyber_arena_v1';
+  const prevRaw = domWindow.localStorage.getItem(savedKey);
+  domWindow.localStorage.setItem(savedKey, JSON.stringify({ bossDefeated: { 3: true }, xp: 200 }));
+  app._loadState();
+  const migratedOk = app.state.chapterStageProgress[3] === 1 && app.getChapterUnlockedStage(3) === 2;
+  assertCheck(migratedOk, '[BOSS-MIGRATE] Legacy save with bossDefeated[3]=true migrates chapterStageProgress[3]=1', JSON.stringify(app.state.chapterStageProgress));
+  if (prevRaw !== null) domWindow.localStorage.setItem(savedKey, prevRaw);
+  else domWindow.localStorage.removeItem(savedKey);
+  app._loadState();
+} catch (e) {
+  assertCheck(false, '[COV/BOSS] Knowledge coverage & 3-stage boss raid checks', e.stack || e.message);
+}
+
+// ---------------------------------------------------------------------------
+// 9. Study View Upgrades (22/22 Traps, 3-Tier Mini-Battle, Real Defeat, Step BVA)
+// ---------------------------------------------------------------------------
+console.log('\n9. Checking Study Section Traps, Escalating Mini-Battle & K3 Simulator...');
+try {
+  const keySyl = domWindow.CTFL_SYLLABUS_KEY_VI;
+  const app = domWindow.CTFLApp;
+  const stage = domWindow.CTFLBattleStage;
+
+  // [STUDY-TRAPS-22]
+  const secCodes = Object.keys(keySyl.sections || {});
+  const noTrapSecs = secCodes.filter(code => {
+    const sec = keySyl.getSection(code);
+    return !sec || !(sec.cards || []).some(c => Array.isArray(c.traps) && c.traps.length > 0);
+  });
+  assertCheck(secCodes.length === 22 && noTrapSecs.length === 0, `[STUDY-TRAPS-22] All 22/22 syllabus sections have >= 1 BẪY ĐỀ THI (traps[]) card`, `Missing: ${noTrapSecs.join(', ')}`);
+
+  // [STUDY-PICK]
+  const pick42 = app.pickStudySectionQuestions(4, '4.2');
+  const q3_42 = pick42.battleQs[2];
+  const distinctSample = pick42.sampleQ && !pick42.battleQs.some(q => q.id === pick42.sampleQ.id);
+  const all22PickOk = secCodes.every(code => {
+    const chId = keySyl.getSection(code).chapterId;
+    const p = app.pickStudySectionQuestions(chId, code);
+    return p && p.battleQs.length === 3 && new Set(p.battleQs.map(x => x.id)).size === 3 && p.sampleQ;
+  });
+  assertCheck(
+    pick42.battleQs.length === 3 && q3_42 && (q3_42.difficulty === 'hard' || q3_42.kLevel === 'K3') && distinctSample && all22PickOk,
+    '[STUDY-PICK] pickStudySectionQuestions returns 3 escalating unique Qs (Q3 hard/K3) + distinct sampleQ across all 22 sections',
+    JSON.stringify({ bLen: pick42.battleQs.length, q3Diff: q3_42 && q3_42.difficulty, distinctSample, all22PickOk })
+  );
+
+  // [STUDY-MINI-DEFEAT] 3 wrong answers on hard Qs -> 0% HP, onComplete NOT called, retry button rendered
+  const mockCanvas = createMockElement('', 'CANVAS');
+  const mockHp = createMockElement('', 'SPAN');
+  const mockFb = createMockElement('', 'DIV');
+  const mkOpts = () => [0, 1, 2, 3].map(i => {
+    const b = createMockElement('', 'BUTTON');
+    b.setAttribute('data-idx', String(i));
+    return b;
+  });
+  let optBtns = mkOpts();
+  const mockQuizBox = createMockElement('', 'DIV');
+  let capturedRetryBtn = null;
+  Object.defineProperty(mockQuizBox, 'innerHTML', {
+    get() { return this._html || ''; },
+    set(v) {
+      this._html = String(v || '');
+      if (this._html.includes('mini-battle-retry-btn')) {
+        capturedRetryBtn = createMockElement('', 'BUTTON');
+      } else {
+        optBtns = mkOpts();
+      }
+    }
+  });
+  mockQuizBox.querySelector = (sel) => {
+    if (sel === '.mini-q-feedback') return mockFb;
+    if (sel === '.mini-battle-retry-btn') return capturedRetryBtn;
+    return null;
+  };
+  mockQuizBox.querySelectorAll = (sel) => (sel === '.mini-q-opt' ? optBtns : []);
+  const mockContainer = createMockElement('', 'DIV');
+  mockContainer.querySelector = (sel) => {
+    if (sel === '.mini-battle-canvas') return mockCanvas;
+    if (sel === '.mini-battle-hp') return mockHp;
+    if (sel === '.mini-battle-quiz') return mockQuizBox;
+    return null;
+  };
+  let completedFired = false;
+  const hardHandle = stage.renderMiniLessonBattle(mockContainer, {
+    chapterId: 4,
+    sectionCode: '4.2',
+    questions: [
+      { prompt: 'H1', options: ['A. 1', 'B. 2', 'C. 3', 'D. 4'], correctIndex: 0, difficulty: 'hard' },
+      { prompt: 'H2', options: ['A. 1', 'B. 2', 'C. 3', 'D. 4'], correctIndex: 0, difficulty: 'hard' },
+      { prompt: 'H3', options: ['A. 1', 'B. 2', 'C. 3', 'D. 4'], correctIndex: 0, difficulty: 'hard' }
+    ],
+    onComplete: () => { completedFired = true; }
+  });
+  const startedWith3 = mockQuizBox.innerHTML.includes('Câu 1/3');
+  optBtns[1].click(); // 100 -> 65
+  optBtns[2].click(); // 65 -> 30
+  optBtns[3].click(); // 30 -> 0 -> defeat!
+  const defeatOk = startedWith3 && !completedFired && mockHp.textContent.includes('HP Bạn: 0%') && mockQuizBox.innerHTML.includes('mini-battle-retry-btn');
+  if (hardHandle && typeof hardHandle.destroy === 'function') hardHandle.destroy();
+  assertCheck(defeatOk, '[STUDY-MINI-DEFEAT] 3-question hard mini-battle shows Câu 1/3, defeats at 0% HP after 3 wrong clicks, skips onComplete, and shows retry button', `startedWith3=${startedWith3}, hp=${mockHp.textContent}, completed=${completedFired}`);
+
+  // [STUDY-SIM-STEP] Decimal step BVA & 95% PERT range
+  const mockBvaOut = createMockElement('sim-bva-output', 'DIV');
+  const mockPertOut = createMockElement('sim-pert-output', 'DIV');
+  mockElements.set('sim-bva-output', mockBvaOut);
+  mockElements.set('sim-pert-output', mockPertOut);
+  app._simBvaMin = 10;
+  app._simBvaMax = 20;
+  app._simBvaStep = 0.1;
+  app._simPertO = 4;
+  app._simPertM = 7;
+  app._simPertP = 16;
+  app._updateK3SimulatorOutputs();
+  const bvaHtml = mockBvaOut.innerHTML || '';
+  const pertHtml = mockPertOut.innerHTML || '';
+  mockElements.delete('sim-bva-output');
+  mockElements.delete('sim-pert-output');
+  assertCheck(
+    bvaHtml.includes('9.9, 10, 20, 20.1') && pertHtml.includes('95%'),
+    '[STUDY-SIM-STEP] K3 Simulator calculates decimal step BVA (9.9, 10, 20, 20.1) & 95% PERT interval',
+    `bva=${bvaHtml.slice(0, 120)} | pert=${pertHtml.slice(0, 120)}`
+  );
+} catch (e) {
+  assertCheck(false, '[STUDY] Section 9 Study upgrade checks', e.stack || e.message);
+}
+
 console.log('\n==============================================================');
 console.log(` SUMMARY: ${passedChecks}/${totalChecks} checks passed`);
 console.log('==============================================================');

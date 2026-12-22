@@ -1805,7 +1805,7 @@
       var sectionTitle = cfg.sectionTitle || 'Kiểm tra nhanh kiến thức';
       var theme = BOSS_THEMES[chapterId] || BOSS_THEMES[1];
       var questions = Array.isArray(cfg.questions) && cfg.questions.length > 0
-        ? cfg.questions.slice(0, 2)
+        ? cfg.questions.slice(0, 3)
         : [
             {
               prompt: 'Mục tiêu chính của phần ' + sectionCode + ' (' + sectionTitle + ') là gì?',
@@ -1937,17 +1937,60 @@
         }
       }
 
+      function getWrongPenalty(q) {
+        if (!q || !q.difficulty) return 25;
+        if (q.difficulty === 'hard') return 35;
+        if (q.difficulty === 'easy') return 20;
+        return 25;
+      }
+
+      function getTierLabel(q) {
+        if (q && q._tierLabel) return q._tierLabel;
+        if (!q) return 'Chuẩn thi';
+        if (q.difficulty === 'hard') return 'Khó • Bẫy';
+        if (q.difficulty === 'easy') return 'Cơ bản';
+        return 'Chuẩn ISTQB';
+      }
+
+      function bindReplayBtn(btnSel) {
+        var rBtn = typeof quizBox.querySelector === 'function' ? quizBox.querySelector(btnSel) : null;
+        if (rBtn && typeof rBtn.addEventListener === 'function') {
+          rBtn.addEventListener('click', function () {
+            if (typeof cfg.onReplay === 'function') {
+              cfg.onReplay();
+            } else {
+              api.renderMiniLessonBattle(container, cfg);
+            }
+          });
+        }
+      }
+
       function renderQuestion() {
         if (!quizBox) return;
+        if (heroHp <= 0) {
+          completed = true;
+          heroHp = 0;
+          if (hpLabel) hpLabel.textContent = 'HP Quái: ' + bossHp + '% | HP Bạn: 0%';
+          drawMiniScene();
+          quizBox.innerHTML =
+            '<div style="padding:10px 12px;border-radius:10px;background:var(--rose-soft,rgba(244,63,94,0.12));border:1px solid var(--border-rose,rgba(244,63,94,0.45));color:var(--rose-bright);font-weight:600;display:flex;flex-direction:column;gap:8px;">' +
+              '<div>[THẤT BẠI] Quái Canh Cổng đã đánh gục bạn (0% HP)! Hãy đọc kỹ khung BẪY ĐỀ THI ở trên rồi phục thù.</div>' +
+              '<div><button type="button" class="btn btn-sm btn-primary mini-battle-retry-btn">Đấu Lại Quái Mục Này</button></div>' +
+            '</div>';
+          bindReplayBtn('.mini-battle-retry-btn');
+          return;
+        }
         if (qIndex >= questions.length || bossHp <= 0) {
           completed = true;
           bossHp = 0;
           if (hpLabel) hpLabel.textContent = 'HP Quái: 0% | HP Bạn: ' + heroHp + '%';
           drawMiniScene();
           quizBox.innerHTML =
-            '<div style="padding:10px 12px;border-radius:10px;background:var(--emerald-soft);border:1px solid var(--border-emerald);color:var(--emerald-bright);font-weight:600;">' +
-              '[CHIẾN THẮNG] Bạn đã tiêu diệt Quái Canh Cổng mục <strong>' + safeSecCode + '</strong> (' + score + '/' + questions.length + ' câu đúng) — Thưởng <strong>+35 XP</strong>!' +
+            '<div style="padding:10px 12px;border-radius:10px;background:var(--emerald-soft);border:1px solid var(--border-emerald);color:var(--emerald-bright);font-weight:600;display:flex;flex-direction:column;gap:8px;">' +
+              '<div>[CHIẾN THẮNG] Bạn đã tiêu diệt Quái Canh Cổng mục <strong>' + safeSecCode + '</strong> (' + score + '/' + questions.length + ' câu đúng) — Thưởng <strong>+35 XP</strong>!</div>' +
+              '<div><button type="button" class="btn btn-sm btn-secondary mini-battle-more-btn">Luyện Thêm 3 Câu Mới (Nâng Cao)</button></div>' +
             '</div>';
+          bindReplayBtn('.mini-battle-more-btn');
           if (typeof cfg.onComplete === 'function') {
             try {
               cfg.onComplete({
@@ -1965,6 +2008,14 @@
         var q = questions[qIndex];
         var promptText = escapeHtml(q.prompt || q.scenario || ('Câu hỏi kiểm tra mục ' + sectionCode));
         var correctIdx = typeof q.correctIndex === 'number' ? q.correctIndex : (typeof q.correct === 'number' ? q.correct : 0);
+        var tierBadgeCls = q.difficulty === 'hard' ? 'badge-rose' : (q.difficulty === 'easy' ? 'badge-emerald' : 'badge-amber');
+        var metaBadges =
+          '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;align-items:center;">' +
+            '<span class="meta-badge badge-cyan">Câu ' + (qIndex + 1) + '/' + questions.length + '</span>' +
+            '<span class="meta-badge ' + tierBadgeCls + '">' + escapeHtml(getTierLabel(q)) + '</span>' +
+            (q.kLevel ? '<span class="meta-badge badge-amber">' + escapeHtml(q.kLevel) + '</span>' : '') +
+            (q.lo ? '<span class="meta-badge badge-emerald">' + escapeHtml(q.lo) + '</span>' : '') +
+          '</div>';
         var optsHtml = '';
         var letters = ['A', 'B', 'C', 'D'];
         for (var i = 0; i < q.options.length; i++) {
@@ -1978,7 +2029,8 @@
         }
 
         quizBox.innerHTML =
-          '<div style="font-size:13.5px;color:var(--text-primary);font-weight:600;margin-bottom:6px;">Câu ' + (qIndex + 1) + '/' + questions.length + ': ' + promptText + '</div>' +
+          metaBadges +
+          '<div style="font-size:13.5px;color:var(--text-primary);font-weight:600;margin-bottom:6px;white-space:pre-line;">' + promptText + '</div>' +
           '<div>' + optsHtml + '</div>' +
           '<div class="mini-q-feedback" style="margin-top:8px;font-size:12.5px;"></div>';
 
@@ -1990,7 +2042,7 @@
           (function (btn) {
             if (typeof btn.addEventListener !== 'function') return;
             btn.addEventListener('click', function () {
-              if (answeredRight || btn.disabled) return;
+              if (answeredRight || btn.disabled || completed) return;
               for (var k = 0; k < btns.length; k++) {
                 if (btns[k] && btns[k].classList) {
                   btns[k].classList.remove('is-selected');
@@ -2033,9 +2085,17 @@
                 if (global.CTFLSound && typeof global.CTFLSound.wrong === 'function') {
                   global.CTFLSound.wrong();
                 }
-                heroHp = Math.max(15, heroHp - 20);
+                var wrongPenalty = getWrongPenalty(q);
+                heroHp = Math.max(0, heroHp - wrongPenalty);
                 if (hpLabel) hpLabel.textContent = 'HP Quái: ' + bossHp + '% | HP Bạn: ' + heroHp + '%';
-                if (fb) fb.innerHTML = '<span style="color:var(--rose-bright);font-weight:600;">[SAI] Chưa chính xác! Quái phản đòn (-20% HP). Hãy thử chọn lại đáp án đúng!</span>';
+                if (heroHp <= 0) {
+                  for (var d = 0; d < btns.length; d++) {
+                    if (btns[d]) btns[d].disabled = true;
+                  }
+                  renderQuestion();
+                  return;
+                }
+                if (fb) fb.innerHTML = '<span style="color:var(--rose-bright);font-weight:600;">[SAI] Chưa chính xác! Quái phản đòn (-' + wrongPenalty + '% HP). Hãy đọc kỹ câu hỏi và thử lại!</span>';
               }
             });
           })(btns[b]);

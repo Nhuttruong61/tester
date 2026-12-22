@@ -1504,7 +1504,7 @@ body.mobile-focus-mode .hud-header {
   }
 
   .combat-hud-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.4rem;
     margin-bottom: 0.45rem;
   }
@@ -1516,6 +1516,13 @@ body.mobile-focus-mode .hud-header {
   .combatant-card {
     padding: 0.48rem 0.55rem;
     gap: 0.25rem;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .combatant-header,
+  .combatant-identity {
+    min-width: 0;
   }
 
   .combatant-avatar,
@@ -2156,5 +2163,19 @@ body.mobile-focus-mode .hud-header {
   #view-ai .ai-gen-controls .ai-form-row .ai-form-group {
     width: 100%;
     flex: none !important;
+  }
+}
+
+/* 3-Stage Boss Strip on mobile (v4.5.0) */
+@media (max-width: 768px) {
+  .boss-stage-strip {
+    gap: 0.32rem;
+    margin: 0.55rem 0 0.7rem;
+  }
+
+  .boss-stage-pill {
+    min-height: 36px;
+    font-size: 0.66rem;
+    padding: 0.35rem 0.2rem;
   }
 }

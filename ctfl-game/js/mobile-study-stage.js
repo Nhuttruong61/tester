@@ -117,7 +117,13 @@
 
       const matchQs = chQuestions.filter((q) => q.section && (q.section === sectionCode || q.section.startsWith(sectionCode) || sectionCode.startsWith(q.section)));
       const matchFc = chFlashcards.find((f) => f.section && (f.section === sectionCode || f.section.startsWith(sectionCode) || sectionCode.startsWith(f.section))) || chFlashcards[0] || null;
-      const primaryQ = matchQs[0] || chQuestions[0] || null;
+      const picked = (app && typeof app.pickStudySectionQuestions === 'function')
+        ? app.pickStudySectionQuestions(chId, sectionCode)
+        : null;
+      const primaryQ = (picked && picked.sampleQ) ? picked.sampleQ : (matchQs[0] || chQuestions[0] || null);
+      const battleQs = (picked && Array.isArray(picked.battleQs) && picked.battleQs.length > 0)
+        ? picked.battleQs
+        : (matchQs.length > 0 ? matchQs : (primaryQ ? [primaryQ] : [])).slice(0, 3).map(permuteOptions);
 
       return {
         ch,
@@ -128,7 +134,7 @@
         points: (cs && Array.isArray(cs.points)) ? cs.points : [],
         matchFc,
         primaryQ,
-        battleQs: (matchQs.length > 0 ? matchQs : (primaryQ ? [primaryQ] : [])).slice(0, 2).map(permuteOptions)
+        battleQs
       };
     },
 
@@ -542,9 +548,9 @@
         ${hookHtml}
         <div class="study-example-box" id="sfs-example-box" style="margin-top:0.25rem;">
           <div style="font-family:var(--font-mono);font-size:0.74rem;font-weight:700;color:var(--cyan-bright);margin-bottom:0.35rem;">
-            BÀI TẬP MẪU (${escapeHtml(q.kLevel || 'K2')})
+            BÀI TẬP MẪU (${escapeHtml(q.kLevel || 'K2')}${q.difficulty === 'hard' ? ' • Khó/Bẫy' : (q.difficulty === 'easy' ? ' • Cơ bản' : ' • Chuẩn ISTQB')}${q.lo ? ` • ${escapeHtml(q.lo)}` : ''})
           </div>
-          <p style="font-size:0.95rem;font-weight:600;color:var(--text-primary);margin-bottom:0.5rem;line-height:1.5;">
+          <p style="font-size:0.95rem;font-weight:600;color:var(--text-primary);margin-bottom:0.5rem;line-height:1.5;white-space:pre-line;">
             ${escapeHtml(q.scenario)}
           </p>
           <div class="study-example-options" data-ex-correct="${Number(q.correct) || 0}">
@@ -560,6 +566,7 @@
               Đáp án đúng: ${escapeHtml((q.options && q.options[q.correct]) || '')}
             </div>
             <div style="font-size:0.86rem;color:var(--text-secondary);line-height:1.55;">${escapeHtml(q.explanation || '')}</div>
+            ${q.source ? `<div class="exam-source-note">Nguồn: ${escapeHtml(q.source)}</div>` : ''}
           </div>
         </div>
       `;
@@ -600,26 +607,36 @@
       const app = this._getApp();
       const secKey = `${this.chapterId}_${this.sectionCode}`;
       if (typeof window !== 'undefined' && window.CTFLBattleStage && typeof window.CTFLBattleStage.renderMiniLessonBattle === 'function') {
-        this.miniBattleHandle = window.CTFLBattleStage.renderMiniLessonBattle(mount, {
-          chapterId: this.chapterId,
-          sectionCode: this.sectionCode,
-          sectionTitle: this.sectionTitle,
-          questions: step.battleQs,
-          onComplete: () => {
-            if (app && app.state) {
-              app.state.studiedSections = app.state.studiedSections || {};
-              if (!app.state.studiedSections[secKey]) {
-                app.state.studiedSections[secKey] = true;
-                if (typeof app.addXP === 'function') app.addXP(35);
-                if (typeof app.saveState === 'function') app.saveState();
-                if (typeof app.updateHUD === 'function') app.updateHUD();
-                if (typeof app._showToast === 'function') {
-                  app._showToast(`[CHIẾN THẮNG] Vượt Ải Mục ${this.sectionCode}! +35 XP`);
+        const launch = (qsList) => {
+          this._destroyMiniBattle();
+          this.miniBattleHandle = window.CTFLBattleStage.renderMiniLessonBattle(mount, {
+            chapterId: this.chapterId,
+            sectionCode: this.sectionCode,
+            sectionTitle: this.sectionTitle,
+            questions: qsList,
+            onComplete: () => {
+              if (app && app.state) {
+                app.state.studiedSections = app.state.studiedSections || {};
+                if (!app.state.studiedSections[secKey]) {
+                  app.state.studiedSections[secKey] = true;
+                  if (typeof app.addXP === 'function') app.addXP(35);
+                  if (typeof app.saveState === 'function') app.saveState();
+                  if (typeof app.updateHUD === 'function') app.updateHUD();
+                  if (typeof app._showToast === 'function') {
+                    app._showToast(`[CHIẾN THẮNG] Vượt Ải Mục ${this.sectionCode}! +35 XP`);
+                  }
                 }
               }
+            },
+            onReplay: () => {
+              const fresh = (app && typeof app.pickStudySectionQuestions === 'function')
+                ? app.pickStudySectionQuestions(this.chapterId, this.sectionCode).battleQs
+                : qsList;
+              launch(fresh);
             }
-          }
-        });
+          });
+        };
+        launch(step.battleQs);
       }
     },
 

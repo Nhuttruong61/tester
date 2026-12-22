@@ -673,7 +673,7 @@
   {
     "id": "ehc_c6_02",
     "chapter": 6,
-    "section": "6.1-6.2",
+    "section": "6.2",
     "kLevel": "K2",
     "difficulty": "hard",
     "scenario": "Xét 4 phát biểu về lợi ích và rủi ro của tự động hóa kiểm thử:\n(I) Có thể tạo ra độ bao phủ và số liệu đánh giá khách quan hơn.\n(II) Đảm bảo tự động phát hiện 100% các khiếm khuyết về tính khả dụng (usability).\n(III) Giảm đáng kể thời gian lặp lại các bài kiểm thử hồi quy ổn định.\n(IV) Không đòi hỏi bất kỳ kỹ năng lập trình hay quy chuẩn bảo trì testware nào.\nCặp phát biểu nào ĐÚNG?",

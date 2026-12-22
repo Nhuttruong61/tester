@@ -987,7 +987,7 @@ window.CTFL_QUESTIONS_456 = [
   {
     "id": "q6_10",
     "chapter": 6,
-    "section": "6.1-6.2",
+    "section": "6.1",
     "kLevel": "K2",
     "difficulty": "easy",
     "scenario": "Hoạt động kiểm thử nào sau đây gần như KHÔNG THỂ thực hiện hiệu quả nếu KHÔNG CÓ công cụ kiểm thử chuyên dụng?",

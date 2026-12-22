@@ -126,6 +126,86 @@
     6: 2
   };
 
+  const BOSS_STAGE_TIERS = [
+    {
+      stage: 1,
+      name: 'Ải 1: Trinh Sát',
+      shortLabel: 'Ải 1 • Cơ Bản',
+      tierClass: 'stage-1',
+      questionCount: 8,
+      bossMaxHp: 100,
+      wrongDamage: 15,
+      shieldDamage: 4,
+      enrageBonus: 0,
+      healAmount: 30,
+      lock5050: false,
+      timeLimitPerQ: 0,
+      passAcc: 65,
+      bonusXp: 60,
+      dmgMap: { K1: 14, K2: 17, K3: 22 },
+      maxComboBonus: 12,
+      bossPrefix: 'Tiền Đồn'
+    },
+    {
+      stage: 2,
+      name: 'Ải 2: Tinh Nhuệ',
+      shortLabel: 'Ải 2 • Thực Chiến',
+      tierClass: 'stage-2',
+      questionCount: 10,
+      bossMaxHp: 150,
+      wrongDamage: 22,
+      shieldDamage: 6,
+      enrageBonus: 5,
+      healAmount: 25,
+      lock5050: false,
+      timeLimitPerQ: 0,
+      passAcc: 70,
+      bonusXp: 100,
+      dmgMap: { K1: 16, K2: 19, K3: 24 },
+      maxComboBonus: 15,
+      bossPrefix: 'Tinh Nhuệ'
+    },
+    {
+      stage: 3,
+      name: 'Ải 3: Ác Mộng',
+      shortLabel: 'Ải 3 • Ác Mộng',
+      tierClass: 'stage-3',
+      questionCount: 12,
+      bossMaxHp: 220,
+      wrongDamage: 30,
+      shieldDamage: 8,
+      enrageBonus: 8,
+      healAmount: 20,
+      lock5050: true,
+      timeLimitPerQ: 45,
+      passAcc: 75,
+      bonusXp: 180,
+      dmgMap: { K1: 18, K2: 22, K3: 28 },
+      maxComboBonus: 18,
+      bossPrefix: 'Tối Thượng'
+    }
+  ];
+
+  const DEFAULT_STAGE_TIER = {
+    stage: 1,
+    name: 'Đột Kích Tiêu Chuẩn',
+    shortLabel: 'Chuẩn Đấu Trường',
+    tierClass: 'stage-1',
+    questionCount: 10,
+    bossMaxHp: 100,
+    wrongDamage: 20,
+    shieldDamage: 5,
+    enrageBonus: 0,
+    healAmount: 30,
+    lock5050: false,
+    timeLimitPerQ: 0,
+    passAcc: 65,
+    bonusXp: 60,
+    dmgMap: { K1: 12, K2: 15, K3: 20 },
+    maxComboBonus: 18,
+    bossPrefix: ''
+  };
+
   const BOSS_QUOTES = {
     intro: [
       'Ngươi nghĩ đọc lướt giáo trình Syllabus là qua được ải này sao?',
@@ -301,6 +381,7 @@
         },
         answeredRightMap: {},
         bossDefeated: {},
+        chapterStageProgress: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 },
         mistakes: [],
         mistakeRecovery: {},
         knownFlashcards: [],
@@ -506,6 +587,17 @@
             this.state.dailyQuest = Object.assign({}, def.dailyQuest, parsed.dailyQuest || {});
             this.state.answeredRightMap = (parsed.answeredRightMap && typeof parsed.answeredRightMap === 'object') ? parsed.answeredRightMap : {};
             this.state.bossDefeated = (parsed.bossDefeated && typeof parsed.bossDefeated === 'object') ? parsed.bossDefeated : {};
+            const rawStageProg = (parsed.chapterStageProgress && typeof parsed.chapterStageProgress === 'object') ? parsed.chapterStageProgress : {};
+            const normStageProg = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+            [1, 2, 3, 4, 5, 6].forEach((chId) => {
+              const rawVal = Math.floor(safeNonNegNum(rawStageProg[chId], 0));
+              let clamped = Math.max(0, Math.min(3, rawVal));
+              if (this.state.bossDefeated[chId] && clamped < 1) {
+                clamped = 1;
+              }
+              normStageProg[chId] = clamped;
+            });
+            this.state.chapterStageProgress = normStageProg;
             this.state.mistakes = Array.isArray(parsed.mistakes)
               ? parsed.mistakes.filter(isPersistableQuestionId)
               : [];
@@ -1092,7 +1184,13 @@
           if (window.CTFLSound) window.CTFLSound.click();
           this.closeResultModal();
           if (this.arena) {
-            this.startArenaSession(this.arena.mode, this.arena.chapterId);
+            if (this.arena.mode === 'chapter' && this.arena.victoryNextStage) {
+              this.startChapterRaid(this.arena.chapterId, this.arena.victoryNextStage);
+            } else if (this.arena.mode === 'chapter') {
+              this.startChapterRaid(this.arena.chapterId, this.arena.stageNum || 1);
+            } else {
+              this.startArenaSession(this.arena.mode, this.arena.chapterId);
+            }
           }
         });
       }
@@ -1403,25 +1501,28 @@
           try {
             let newQs = [];
             if (hasKeys) {
-              this._showToast(`[AI] Đang soạn bài tập mới từ Chương ${chId}...`);
-              const aiRes = await ai.generateQuestionsFromSyllabus({ chapterId: chId, count: 5, kLevel: 'mixed' });
+              this._showToast(`[AI] Đang soạn bài tập khó mới từ Chương ${chId}...`);
+              const aiRes = await ai.generateQuestionsFromSyllabus({ chapterId: chId, count: 5, kLevel: 'mixed', difficulty: 'hard' });
               newQs = Array.isArray(aiRes) ? aiRes : (aiRes && Array.isArray(aiRes.questions) ? aiRes.questions : []);
               this._loadDataPools();
             } else if (chId === 4 || chId === 5) {
               newQs = ai.generateDynamicK3Questions(5, chId);
               this._showToast(`[K3] Đã tạo 5 bài tập biến thể K3 mới cho Chương ${chId}!`);
             } else {
-              newQs = shuffleArray(this.questions.filter((q) => q.chapter === chId)).slice(0, 5).map(_permuteQuestionOptions);
-              this._showToast(`[Ôn Tập] Chưa có API Key — Tạo 5 câu luyện tập Chương ${chId} (K3 động chỉ hỗ trợ Chương 4–5).`);
+              const chPool = this.questions.filter((q) => q.chapter === chId);
+              const hardFirst = shuffleArray(chPool.filter((q) => q.difficulty === 'hard')).concat(shuffleArray(chPool.filter((q) => q.difficulty !== 'hard')));
+              newQs = hardFirst.slice(0, 5).map(_permuteQuestionOptions);
+              this._showToast(`[Ôn Tập] Chưa có API Key — Tạo 5 câu khó Chương ${chId} (K3 động hỗ trợ Chương 4–5).`);
             }
             if (newQs && newQs.length > 0) {
               this.startArenaSession('chapter', chId, newQs, `[AI] Luyện Tập Chương ${chId} (${newQs.length} câu mới)`);
             }
           } catch (err) {
+            const chPool = this.questions.filter((q) => q.chapter === chId);
             const fallbackQs = (chId === 4 || chId === 5)
               ? ai.generateDynamicK3Questions(5, chId)
-              : shuffleArray(this.questions.filter((q) => q.chapter === chId)).slice(0, 5).map(_permuteQuestionOptions);
-            this._showToast(`[CẢNH BÁO] AI đang bận (${err.message || 'lỗi mạng'}). Đã tạo 5 câu luyện tập Chương ${chId} offline!`);
+              : shuffleArray(chPool.filter((q) => q.difficulty === 'hard')).concat(shuffleArray(chPool.filter((q) => q.difficulty !== 'hard'))).slice(0, 5).map(_permuteQuestionOptions);
+            this._showToast(`[CẢNH BÁO] AI đang bận (${err.message || 'lỗi mạng'}). Đã tạo 5 câu khó Chương ${chId} offline!`);
             this.startArenaSession('chapter', chId, fallbackQs, `[Offline] Luyện Tập Chương ${chId}`);
           }
         });
@@ -1434,22 +1535,24 @@
 
       const minVal = this._simBvaMin !== undefined ? this._simBvaMin : 10;
       const maxVal = this._simBvaMax !== undefined ? this._simBvaMax : 50;
+      const stepVal = this._simBvaStep !== undefined ? this._simBvaStep : 1;
       const pertO = this._simPertO !== undefined ? this._simPertO : 4;
       const pertM = this._simPertM !== undefined ? this._simPertM : 7;
       const pertP = this._simPertP !== undefined ? this._simPertP : 16;
 
-      if (!safeEl('sim-bva-min') || !safeEl('sim-bva-output') || !safeEl('sim-pert-output')) {
+      if (!safeEl('sim-bva-min') || !safeEl('sim-bva-step') || !safeEl('sim-bva-output') || !safeEl('sim-pert-output')) {
         simEl.innerHTML = `
           <div class="k3-sim-box">
             <h3 class="card-section-title">PHÒNG THÍ NGHIỆM TƯƠNG TÁC K3 (BVA, EP &amp; ƯỚC LƯỢNG 3 ĐIỂM PERT)</h3>
-            <p class="section-hint">Thay đổi trực tiếp khoảng giá trị [Min, Max] hoặc bộ số (O, M, P) để kiểm tra kết quả tức thì chuẩn ISTQB CTFL v4.0.1.</p>
+            <p class="section-hint">Thay đổi khoảng giá trị [Min, Max], bước nhảy (vd: 1, 0.1, 1000) hoặc bộ số (O, M, P) để kiểm tra kết quả chuẩn ISTQB CTFL v4.0.1.</p>
 
-            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:1rem; margin-top:0.85rem;">
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:1rem; margin-top:0.85rem;">
               <div style="background:var(--bg-slate-elevated); border:1px solid var(--border-subtle); border-radius:10px; padding:1rem;">
                 <h4 style="color:var(--text-primary); margin-bottom:0.6rem;">1. Phân Tích Giá Trị Biên (BVA 2 &amp; 3 Giá Trị)</h4>
-                <div style="display:flex; gap:0.65rem; align-items:center; margin-bottom:0.75rem;">
-                  <label style="font-size:0.84rem;">Min: <input id="sim-bva-min" type="number" inputmode="decimal" class="tactical-input" style="width:90px;" value="${minVal}" /></label>
-                  <label style="font-size:0.84rem;">Max: <input id="sim-bva-max" type="number" inputmode="decimal" class="tactical-input" style="width:90px;" value="${maxVal}" /></label>
+                <div style="display:flex; gap:0.55rem; flex-wrap:wrap; align-items:center; margin-bottom:0.75rem;">
+                  <label style="font-size:0.84rem;">Min: <input id="sim-bva-min" type="number" step="any" inputmode="decimal" class="tactical-input" style="width:82px;" value="${minVal}" /></label>
+                  <label style="font-size:0.84rem;">Max: <input id="sim-bva-max" type="number" step="any" inputmode="decimal" class="tactical-input" style="width:82px;" value="${maxVal}" /></label>
+                  <label style="font-size:0.84rem;">Bước (Step): <input id="sim-bva-step" type="number" min="0.0001" step="any" inputmode="decimal" class="tactical-input" style="width:76px;" value="${stepVal}" /></label>
                 </div>
                 <div id="sim-bva-output"></div>
               </div>
@@ -1457,9 +1560,9 @@
               <div style="background:var(--bg-slate-elevated); border:1px solid var(--border-subtle); border-radius:10px; padding:1rem;">
                 <h4 style="color:var(--text-primary); margin-bottom:0.6rem;">2. Ước Lượng 3 Điểm (Three-Point / PERT)</h4>
                 <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.75rem;">
-                  <label style="font-size:0.84rem;">Lạc quan (O): <input id="sim-pert-o" type="number" inputmode="decimal" class="tactical-input" style="width:76px;" value="${pertO}" /></label>
-                  <label style="font-size:0.84rem;">Khả dĩ (M): <input id="sim-pert-m" type="number" inputmode="decimal" class="tactical-input" style="width:76px;" value="${pertM}" /></label>
-                  <label style="font-size:0.84rem;">Bi quan (P): <input id="sim-pert-p" type="number" inputmode="decimal" class="tactical-input" style="width:76px;" value="${pertP}" /></label>
+                  <label style="font-size:0.84rem;">Lạc quan (O): <input id="sim-pert-o" type="number" step="any" inputmode="decimal" class="tactical-input" style="width:76px;" value="${pertO}" /></label>
+                  <label style="font-size:0.84rem;">Khả dĩ (M): <input id="sim-pert-m" type="number" step="any" inputmode="decimal" class="tactical-input" style="width:76px;" value="${pertM}" /></label>
+                  <label style="font-size:0.84rem;">Bi quan (P): <input id="sim-pert-p" type="number" step="any" inputmode="decimal" class="tactical-input" style="width:76px;" value="${pertP}" /></label>
                 </div>
                 <div id="sim-pert-output"></div>
               </div>
@@ -1482,6 +1585,7 @@
         };
         bindSim('sim-bva-min', '_simBvaMin');
         bindSim('sim-bva-max', '_simBvaMax');
+        bindSim('sim-bva-step', '_simBvaStep');
         bindSim('sim-pert-o', '_simPertO');
         bindSim('sim-pert-m', '_simPertM');
         bindSim('sim-pert-p', '_simPertP');
@@ -1493,20 +1597,27 @@
     _updateK3SimulatorOutputs() {
       const minVal = this._simBvaMin !== undefined ? this._simBvaMin : 10;
       const maxVal = this._simBvaMax !== undefined ? this._simBvaMax : 50;
+      const stepVal = this._simBvaStep !== undefined ? this._simBvaStep : 1;
       const pertO = this._simPertO !== undefined ? this._simPertO : 4;
       const pertM = this._simPertM !== undefined ? this._simPertM : 7;
       const pertP = this._simPertP !== undefined ? this._simPertP : 16;
+      const fmtNum = (n) => Number(Number(n).toFixed(4));
 
       const bvaOut = safeEl('sim-bva-output');
       if (bvaOut) {
-        if (minVal >= maxVal) {
+        if (!(stepVal > 0)) {
+          bvaOut.innerHTML = `<div style="color:var(--rose-bright); font-weight:700; font-size:0.86rem;">[LỖI] Bước nhảy (Step) phải lớn hơn 0 (hiện tại: ${stepVal})!</div>`;
+        } else if (minVal >= maxVal) {
           bvaOut.innerHTML = `<div style="color:var(--rose-bright); font-weight:700; font-size:0.86rem;">[LỖI] Giá trị Min (${minVal}) phải nhỏ hơn Max (${maxVal}) để phân tích biên hợp lệ!</div>`;
         } else {
-          const bva2 = [minVal - 1, minVal, maxVal, maxVal + 1];
-          const bva3 = [minVal - 1, minVal, minVal + 1, maxVal - 1, maxVal, maxVal + 1];
+          const bva2 = [fmtNum(minVal - stepVal), fmtNum(minVal), fmtNum(maxVal), fmtNum(maxVal + stepVal)];
+          const bva3 = [
+            fmtNum(minVal - stepVal), fmtNum(minVal), fmtNum(minVal + stepVal),
+            fmtNum(maxVal - stepVal), fmtNum(maxVal), fmtNum(maxVal + stepVal)
+          ];
           bvaOut.innerHTML = `
             <div style="font-size:0.86rem; line-height:1.6;">
-              <div><strong>Phân vùng hợp lệ (EP):</strong> [${minVal} .. ${maxVal}] | Không hợp lệ: &lt; ${minVal} và &gt; ${maxVal}</div>
+              <div><strong>Phân vùng hợp lệ (EP):</strong> [${fmtNum(minVal)} .. ${fmtNum(maxVal)}] | Bước: <code>${fmtNum(stepVal)}</code> | Không hợp lệ: &lt; ${fmtNum(minVal)} và &gt; ${fmtNum(maxVal)}</div>
               <div style="color:var(--text-primary); margin-top:0.35rem;"><strong>BVA 2 giá trị (4 điểm):</strong> ${bva2.join(', ')}</div>
               <div style="color:var(--text-secondary); margin-top:0.2rem;"><strong>BVA 3 giá trị (6 điểm):</strong> ${bva3.join(', ')}</div>
             </div>
@@ -1525,17 +1636,66 @@
         if (!(pertO <= pertM && pertM <= pertP)) {
           pertOut.innerHTML = `<div style="color:var(--rose-bright); font-weight:700; font-size:0.86rem;">[LỖI] Cần đảm bảo thứ tự O ≤ M ≤ P (hiện tại: O=${pertO}, M=${pertM}, P=${pertP})!</div>`;
         } else {
-          const pertE = ((pertO + 4 * pertM + pertP) / 6).toFixed(2);
-          const pertSD = ((pertP - pertO) / 6).toFixed(2);
+          const eNum = (pertO + 4 * pertM + pertP) / 6;
+          const sdNum = (pertP - pertO) / 6;
+          const pertE = eNum.toFixed(2);
+          const pertSD = sdNum.toFixed(2);
           pertOut.innerHTML = `
-            <div style="font-size:0.88rem; line-height:1.65;">
+            <div style="font-size:0.86rem; line-height:1.65;">
               <div>Công thức: <code>E = (O + 4M + P) / 6</code> | <code>SD = (P - O) / 6</code></div>
-              <div style="color:var(--text-primary); font-weight:700; margin-top:0.35rem;">Giá trị kỳ vọng E = ${pertE}</div>
-              <div style="color:var(--cyan-bright); font-weight:700;">Độ lệch chuẩn SD = ${pertSD} (Khoảng tin cậy 68%: ${(Number(pertE) - Number(pertSD)).toFixed(2)} .. ${(Number(pertE) + Number(pertSD)).toFixed(2)})</div>
+              <div style="color:var(--text-primary); font-weight:700; margin-top:0.35rem;">Giá trị kỳ vọng E = ${pertE} | Độ lệch chuẩn SD = ${pertSD}</div>
+              <div style="color:var(--cyan-bright); font-weight:600;">• 68% (E ± 1×SD): ${(eNum - sdNum).toFixed(2)} .. ${(eNum + sdNum).toFixed(2)}</div>
+              <div style="color:var(--amber-bright); font-weight:600;">• 95% (E ± 2×SD): ${(eNum - 2 * sdNum).toFixed(2)} .. ${(eNum + 2 * sdNum).toFixed(2)}</div>
+              <div style="color:var(--text-secondary);">• 99.7% (E ± 3×SD): ${(eNum - 3 * sdNum).toFixed(2)} .. ${(eNum + 3 * sdNum).toFixed(2)}</div>
             </div>
           `;
         }
       }
+    }
+
+    pickStudySectionQuestions(chapterId, sectionCode) {
+      const chId = Number(chapterId) || 1;
+      const secPrefix = String(sectionCode || '').split('.').slice(0, 2).join('.');
+      const seen = new Set();
+      const chPool = [];
+      (this.questions || []).forEach((q) => {
+        if (q && Number(q.chapter) === chId && q.id && !seen.has(q.id)) {
+          seen.add(q.id);
+          chPool.push(q);
+        }
+      });
+      const secPool = chPool.filter((q) => {
+        const qs = String(q.section || '');
+        return qs === sectionCode || qs.split('.').slice(0, 2).join('.') === secPrefix || qs.startsWith(secPrefix + '.');
+      });
+      const sourcePool = secPool.length >= 3 ? secPool : (secPool.concat(chPool.filter((q) => !secPool.includes(q))));
+      const used = new Set();
+      const pickOne = (candidates, tierLabel) => {
+        for (let i = 0; i < candidates.length; i++) {
+          const item = candidates[i];
+          if (item && !used.has(item.id)) {
+            used.add(item.id);
+            return Object.assign(_permuteQuestionOptions(item), { _tierLabel: tierLabel });
+          }
+        }
+        return null;
+      };
+
+      const easy = shuffleArray(sourcePool.filter((q) => q.difficulty === 'easy'));
+      const normal = shuffleArray(sourcePool.filter((q) => q.difficulty !== 'easy' && q.difficulty !== 'hard'));
+      const official = shuffleArray(sourcePool.filter((q) => q.source && q.source.includes('ISTQB')));
+      const hardOrK3 = shuffleArray(sourcePool.filter((q) => q.difficulty === 'hard' || q.kLevel === 'K3'));
+
+      const q1 = pickOne(easy.concat(normal, official, hardOrK3, sourcePool), 'Cơ bản');
+      const q2 = pickOne(official.concat(normal, hardOrK3, easy, sourcePool), 'Chuẩn ISTQB');
+      const q3 = pickOne(hardOrK3.concat(official, normal, easy, sourcePool), 'Khó • Bẫy');
+      const battleQs = [q1, q2, q3].filter(Boolean);
+
+      const samplePool = hardOrK3.concat(official, normal, easy, sourcePool);
+      const distinctSample = samplePool.find((q) => q && !used.has(q.id)) || samplePool[0] || null;
+      const sampleQ = distinctSample ? _permuteQuestionOptions(distinctSample) : null;
+
+      return { battleQs, sampleQ, totalInSection: secPool.length };
     }
 
     _renderKeySectionHtml(keySec, filterCards = null) {
@@ -1676,7 +1836,7 @@
           </div>
           <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
             <button type="button" class="btn btn-primary" data-study-start-raid="${ch.id}">
-              Đánh Trùm Chương ${ch.id}
+              ${this.getChapterClearedStage(ch.id) >= 3 ? `Tái Đấu Trùm Chương ${ch.id} (3/3 ★)` : `Đánh Trùm Chương ${ch.id} — Ải ${this.getChapterUnlockedStage(ch.id)}/3`}
             </button>
           </div>
         `;
@@ -1743,13 +1903,15 @@
           return;
         }
 
+        const pickedMap = {};
         listEl.innerHTML = sectionItems.map((sec, idx) => {
           const secKey = `${ch.id}_${sec.code}`;
           const isStudied = !!(this.state.studiedSections && this.state.studiedSections[secKey]);
 
           const matchFc = chFlashcards.find((f) => f.section && (f.section === sec.code || f.section.startsWith(sec.code) || sec.code.startsWith(f.section))) || chFlashcards[idx % Math.max(1, chFlashcards.length)];
-          const rawMatchQ = chQuestions.find((q) => q.section && (q.section === sec.code || q.section.startsWith(sec.code) || sec.code.startsWith(q.section))) || chQuestions[idx % Math.max(1, chQuestions.length)];
-          const matchQ = rawMatchQ ? _permuteQuestionOptions(rawMatchQ) : null;
+          const pickedSet = this.pickStudySectionQuestions(ch.id, sec.code);
+          pickedMap[secKey] = pickedSet;
+          const matchQ = pickedSet.sampleQ;
 
           const fallbackPointsHtml = `<ul style="padding-left:1.2rem; display:flex; flex-direction:column; gap:0.45rem; font-size:0.92rem; color:var(--text-primary); line-height:1.55;">
               ${(sec.points || []).map((pt) => `<li>${escapeHtml(pt)}</li>`).join('')}
@@ -1813,12 +1975,13 @@
             }).join('')
             : '';
 
+          const exampleDiffLabel = matchQ ? (matchQ.difficulty === 'hard' ? 'Khó • Bẫy' : (matchQ.difficulty === 'easy' ? 'Cơ bản' : 'Chuẩn ISTQB')) : '';
           const exampleHtml = matchQ ? `
             <details class="study-example-box">
               <summary>
-                XEM VÍ DỤ BÀI TẬP MẪU &amp; LỜI GIẢI (${escapeHtml(matchQ.kLevel)})
+                XEM VÍ DỤ BÀI TẬP MẪU &amp; LỜI GIẢI (${escapeHtml(matchQ.kLevel)} • ${exampleDiffLabel}${matchQ.lo ? ` • ${escapeHtml(matchQ.lo)}` : ''})
               </summary>
-              <p style="font-size:0.9rem; color:var(--text-primary); font-weight:600; margin:0.55rem 0 0.4rem;">
+              <p style="font-size:0.9rem; color:var(--text-primary); font-weight:600; margin:0.55rem 0 0.4rem; white-space:pre-line;">
                 Tình huống: ${escapeHtml(matchQ.scenario)}
               </p>
               <div class="study-example-options" data-ex-correct="${Number(matchQ.correct) || 0}">
@@ -1838,6 +2001,7 @@
                 <div style="font-size:0.82rem; color:var(--text-secondary);">
                   <strong>Mẹo nhớ nhanh:</strong> ${escapeHtml(matchQ.mnemonic)}
                 </div>
+                ${matchQ.source ? `<div class="exam-source-note">Nguồn: ${escapeHtml(matchQ.source)}</div>` : ''}
               </div>
             </details>
           ` : '';
@@ -1875,33 +2039,39 @@
           `;
         }).join('');
 
-        // Mount Interactive Section Guardian Battle under each section
+        // Mount Interactive 3-Tier Escalating Section Guardian Battle under each section
         if (typeof window !== 'undefined' && window.CTFLBattleStage && typeof window.CTFLBattleStage.renderMiniLessonBattle === 'function') {
-          sectionItems.forEach((sec, idx) => {
+          sectionItems.forEach((sec) => {
             const secKey = `${ch.id}_${sec.code}`;
             const boxEl = safeEl(`mini-battle-${secKey}`);
             if (!boxEl) return;
-            const secQs = chQuestions.filter((q) => q.section && (q.section === sec.code || q.section.startsWith(sec.code) || sec.code.startsWith(q.section)));
-            const battleQs = (secQs.length > 0 ? secQs : [chQuestions[idx % Math.max(1, chQuestions.length)]]).filter(Boolean).map(_permuteQuestionOptions);
-            const battleHandle = window.CTFLBattleStage.renderMiniLessonBattle(boxEl, {
-              chapterId: ch.id,
-              sectionCode: sec.code,
-              sectionTitle: sec.title,
-              questions: battleQs,
-              onComplete: () => {
-                this.state.studiedSections = this.state.studiedSections || {};
-                if (!this.state.studiedSections[secKey]) {
-                  this.state.studiedSections[secKey] = true;
-                  this.addXP(35);
-                  this.saveState();
-                  this.updateHUD();
-                  this._showToast(`[CHIẾN THẮNG] Đã tiêu diệt Quái Canh Cổng Mục ${sec.code}! +35 XP`);
+            const mountMiniBattle = (questionsList) => {
+              const handle = window.CTFLBattleStage.renderMiniLessonBattle(boxEl, {
+                chapterId: ch.id,
+                sectionCode: sec.code,
+                sectionTitle: sec.title,
+                questions: questionsList,
+                onComplete: () => {
+                  this.state.studiedSections = this.state.studiedSections || {};
+                  if (!this.state.studiedSections[secKey]) {
+                    this.state.studiedSections[secKey] = true;
+                    this.addXP(35);
+                    this.saveState();
+                    this.updateHUD();
+                    this._showToast(`[CHIẾN THẮNG] Đã tiêu diệt Quái Canh Cổng Mục ${sec.code}! +35 XP`);
+                  }
+                },
+                onReplay: () => {
+                  const fresh = this.pickStudySectionQuestions(ch.id, sec.code).battleQs;
+                  mountMiniBattle(fresh);
                 }
+              });
+              if (handle && typeof handle.destroy === 'function') {
+                this._miniBattleHandles.push(handle);
               }
-            });
-            if (battleHandle && typeof battleHandle.destroy === 'function') {
-              this._miniBattleHandles.push(battleHandle);
-            }
+            };
+            const initialQs = (pickedMap[secKey] && pickedMap[secKey].battleQs) || [];
+            mountMiniBattle(initialQs);
           });
         }
 
@@ -2131,7 +2301,10 @@
 
         const chapterCardsHtml = filteredChapters.map((ch) => {
           const mastery = this.getChapterMastery(ch.id);
-          const defeated = !!this.state.bossDefeated[ch.id];
+          const clearedStage = this.getChapterClearedStage(ch.id);
+          const unlockedStage = this.getChapterUnlockedStage(ch.id);
+          const allCleared = clearedStage >= 3;
+          const defeated = clearedStage >= 1 || !!this.state.bossDefeated[ch.id];
           const chQuestions = this.questions.filter((q) => q.chapter === ch.id);
           const kBadges = (ch.kLevels || []).map((k) => `<span class="meta-badge ${k === 'K3' ? 'badge-amber' : 'badge-cyan'}">${escapeHtml(k)}</span>`).join(' ');
           const fullSyl = typeof window !== 'undefined' ? window.CTFL_FULL_SYLLABUS_VI : null;
@@ -2140,6 +2313,20 @@
             ? fCh.sections.map((s) => s.code)
             : (Array.isArray(ch.cheatSheet) ? ch.cheatSheet.map((s) => s.section) : []);
           const studiedCount = sectionCodes.filter((code) => this.state.studiedSections && this.state.studiedSections[`${ch.id}_${code}`]).length;
+          const stageBadge = allCleared
+            ? '<span class="badge-pill badge-emerald" style="margin-left:0.35rem;">★ CHINH PHỤC 3/3</span>'
+            : `<span class="badge-pill ${clearedStage > 0 ? 'badge-amber' : 'badge-slate'}" style="margin-left:0.35rem;">Ải ${clearedStage}/3</span>`;
+          const stagePillsHtml = BOSS_STAGE_TIERS.map((tier) => {
+            const isCleared = tier.stage <= clearedStage;
+            const isCurrent = tier.stage === unlockedStage && !allCleared;
+            const isLocked = tier.stage > unlockedStage;
+            const cls = isCleared ? 'is-cleared' : (isCurrent ? 'is-current' : 'is-locked');
+            const prefix = isCleared ? '✓' : (isLocked ? '🔒' : '▶');
+            return `<button type="button" class="boss-stage-pill ${cls}" data-raid-chapter="${ch.id}" data-raid-stage="${tier.stage}" title="${escapeHtml(tier.name)} • ${tier.questionCount} câu • ${tier.bossMaxHp} HP">${prefix} Ải ${tier.stage} (${tier.bossMaxHp}HP)</button>`;
+          }).join('');
+          const raidCta = allCleared
+            ? 'BƯỚC 2: TÁI ĐẤU ẢI 3 (★)'
+            : `BƯỚC 2: ĐÁNH TRÙM — ẢI ${unlockedStage}`;
 
           return `
             <article class="chapter-card ${defeated ? 'defeated' : ''}" role="listitem" data-chapter-id="${ch.id}">
@@ -2153,9 +2340,12 @@
                 </div>
                 <div class="boss-name-tag" style="margin: 0.5rem 0;">
                   Đại Trùm: ${escapeHtml(ch.bossName)} — <em>${escapeHtml(ch.bossTitle)}</em>
-                  ${defeated ? '<span class="badge-pill badge-emerald" style="margin-left:0.35rem;">ĐÃ HẠ GỤC</span>' : ''}
+                  ${stageBadge}
                 </div>
                 <p class="chapter-summary">${escapeHtml(ch.summary)}</p>
+                <div class="boss-stage-strip" role="group" aria-label="Chọn ải đánh Trùm Chương ${ch.id}">
+                  ${stagePillsHtml}
+                </div>
               </div>
               <div>
                 <div class="chapter-meta-row" style="margin-bottom:0.4rem;">
@@ -2170,7 +2360,7 @@
                     BƯỚC 1: HỌC LÝ THUYẾT &amp; VÍ DỤ MẪU
                   </button>
                   <button type="button" class="btn btn-primary btn-sm" data-raid-chapter="${ch.id}">
-                    BƯỚC 2: ĐÁNH TRÙM 3D
+                    ${raidCta}
                   </button>
                 </div>
               </div>
@@ -2192,7 +2382,8 @@
           btn.addEventListener('click', () => {
             if (window.CTFLSound) window.CTFLSound.click();
             const chId = Number(btn.getAttribute('data-raid-chapter'));
-            this.startChapterRaid(chId);
+            const stageAttr = btn.getAttribute('data-raid-stage');
+            this.startChapterRaid(chId, stageAttr ? Number(stageAttr) : null);
           });
         });
 
@@ -2207,21 +2398,95 @@
       }
     }
 
-    startChapterRaid(chapterId) {
-      this.startArenaSession('chapter', Number(chapterId) || 1);
+    getChapterClearedStage(chapterId) {
+      const chId = Number(chapterId) || 1;
+      const prog = this.state && this.state.chapterStageProgress;
+      const raw = prog && typeof prog === 'object' ? Math.floor(safeNonNegNum(prog[chId], 0)) : 0;
+      if (raw >= 1) return Math.min(3, raw);
+      if (this.state && this.state.bossDefeated && this.state.bossDefeated[chId]) return 1;
+      return 0;
+    }
+
+    getChapterUnlockedStage(chapterId) {
+      return Math.min(3, this.getChapterClearedStage(chapterId) + 1);
+    }
+
+    _pickChapterStageQuestions(chapterId, stageNum) {
+      const chId = Number(chapterId) || 1;
+      const tier = BOSS_STAGE_TIERS[Math.max(0, Math.min(2, (Number(stageNum) || 1) - 1))];
+      const seen = new Set();
+      const chPool = [];
+      this.questions.forEach((q) => {
+        if (q && Number(q.chapter) === chId && q.id && !seen.has(q.id)) {
+          seen.add(q.id);
+          chPool.push(q);
+        }
+      });
+      const easy = shuffleArray(chPool.filter((q) => q.difficulty === 'easy'));
+      const normal = shuffleArray(chPool.filter((q) => q.difficulty !== 'easy' && q.difficulty !== 'hard'));
+      const hard = shuffleArray(chPool.filter((q) => q.difficulty === 'hard'));
+      const hardOrK3 = shuffleArray(chPool.filter((q) => q.difficulty === 'hard' || q.kLevel === 'K3'));
+      const officialOrNormal = shuffleArray(chPool.filter((q) => (q.source && q.source.includes('ISTQB')) || q.difficulty === 'normal'));
+      const picked = [];
+      const pickedIds = new Set();
+      const pushUnique = (list, limit) => {
+        for (let i = 0; i < list.length && picked.length < tier.questionCount && limit > 0; i++) {
+          const item = list[i];
+          if (!pickedIds.has(item.id)) {
+            pickedIds.add(item.id);
+            picked.push(item);
+            limit--;
+          }
+        }
+      };
+
+      if (tier.stage === 1) {
+        pushUnique(easy, tier.questionCount);
+        pushUnique(normal, tier.questionCount);
+        pushUnique(hard, tier.questionCount);
+      } else if (tier.stage === 2) {
+        pushUnique(officialOrNormal, 5);
+        pushUnique(hardOrK3, 5);
+        pushUnique(normal, tier.questionCount);
+        pushUnique(hard, tier.questionCount);
+        pushUnique(easy, tier.questionCount);
+      } else {
+        pushUnique(hardOrK3, tier.questionCount);
+        pushUnique(hard, tier.questionCount);
+        pushUnique(normal, tier.questionCount);
+        pushUnique(easy, tier.questionCount);
+      }
+      return shuffleArray(picked);
+    }
+
+    startChapterRaid(chapterId, stageNum = null) {
+      const chId = Number(chapterId) || 1;
+      const unlocked = this.getChapterUnlockedStage(chId);
+      let target = unlocked;
+      if (stageNum !== null && stageNum !== undefined) {
+        target = Math.max(1, Math.min(3, Number(stageNum) || 1));
+        if (target > unlocked) {
+          this._showToast(`[KHÓA ẢI] Hãy hạ Ải ${target - 1} của Chương ${chId} trước để mở khóa Ải ${target}!`);
+          return false;
+        }
+      }
+      this.startArenaSession('chapter', chId, null, '', { stageNum: target });
+      return true;
     }
 
     startMistakeRaid() {
       this.startArenaSession('mistake', null);
     }
 
-    startArenaSession(mode, chapterId, customPool = null, customTitle = '') {
+    startArenaSession(mode, chapterId, customPool = null, customTitle = '', opts = {}) {
       if (this.arena && this.arena.timerInterval) {
         clearInterval(this.arena.timerInterval);
         this.arena.timerInterval = null;
       }
       let pool = [];
       let title = '';
+      let stageNum = 1;
+      let stageTier = DEFAULT_STAGE_TIER;
       let boss = {
         icon: 'B-00',
         name: 'Đại Ma Vương Lỗi Hệ Thống',
@@ -2241,13 +2506,15 @@
         }
       } else if (mode === 'chapter' && chapterId) {
         const ch = this.chapters.find((c) => c.id === Number(chapterId)) || this.chapters[0];
-        pool = shuffleArray(this.questions.filter((q) => q.chapter === Number(chapterId))).slice(0, 12);
-        title = `Chiến Dịch Chương ${ch ? ch.id : ''}: ${ch ? ch.title : 'Đột Kích Đại Trùm'}`;
+        stageNum = Math.max(1, Math.min(3, Number(opts && opts.stageNum) || this.getChapterUnlockedStage(chapterId)));
+        stageTier = BOSS_STAGE_TIERS[stageNum - 1] || BOSS_STAGE_TIERS[0];
+        pool = this._pickChapterStageQuestions(chapterId, stageNum);
+        title = `Chương ${ch ? ch.id : chapterId} — ${stageTier.name}: ${ch ? ch.title : 'Đột Kích Đại Trùm'}`;
         if (ch) {
           boss = {
             icon: ch.bossIcon || 'B-00',
-            name: ch.bossName,
-            title: ch.bossTitle
+            name: `[${stageTier.bossPrefix}] ${ch.bossName}`,
+            title: `${stageTier.shortLabel} • ${ch.bossTitle}`
           };
         }
       } else if (mode === 'k3') {
@@ -2293,16 +2560,22 @@
       pool = pool.map(_permuteQuestionOptions);
 
       const currentChapterId = Number(chapterId) || (pool[0] && pool[0].chapter) || 1;
+      const maxBossHp = stageTier.bossMaxHp || 100;
+      const locked5050 = Boolean(stageTier.lock5050);
 
       this.arena = {
         mode: mode,
         chapterId: currentChapterId,
+        stageNum: stageNum,
+        stageTier: stageTier,
         title: title,
         boss: boss,
         questions: pool,
         index: 0,
         playerHp: 100,
-        bossHp: 100,
+        bossHp: maxBossHp,
+        maxBossHp: maxBossHp,
+        enraged: false,
         combo: 0,
         maxCombo: 0,
         fury: 0,
@@ -2315,11 +2588,15 @@
         xpEarned: 0,
         answered: false,
         timeElapsed: 0,
+        questionTimeLeft: stageTier.timeLimitPerQ || 0,
         timeFrozen: false,
         freezeBonusActive: false,
         timerInterval: null,
+        locked5050: locked5050,
+        lastWrongDmg: 0,
+        victoryNextStage: null,
         powerups: {
-          '5050': false,
+          '5050': locked5050,
           freeze: false,
           peek: false,
           shield: false
@@ -2349,7 +2626,8 @@
             bossIcon: boss.icon,
             playerHp: 100,
             heroHp: 100,
-            bossHp: 100,
+            bossHp: maxBossHp,
+            maxBossHp: maxBossHp,
             combo: 0,
             fury: 0
           });
@@ -2362,15 +2640,93 @@
     _startArenaTimer() {
       if (this.arena.timerInterval) clearInterval(this.arena.timerInterval);
       const elTimer = safeEl('arena-timer');
-      if (elTimer) elTimer.textContent = '00:00';
+      const limit = (this.arena.stageTier && this.arena.stageTier.timeLimitPerQ) || 0;
+      if (elTimer) {
+        elTimer.classList.remove('text-rose');
+        elTimer.textContent = limit > 0 ? formatTimeMMSS(this.arena.questionTimeLeft || limit) : '00:00';
+      }
 
       this.arena.timerInterval = setInterval(() => {
         if (!this.arena || this.arena.answered || this.arena.timeFrozen) return;
         this.arena.timeElapsed++;
-        if (elTimer) {
+        const qLimit = (this.arena.stageTier && this.arena.stageTier.timeLimitPerQ) || 0;
+        if (qLimit > 0) {
+          this.arena.questionTimeLeft = Math.max(0, (this.arena.questionTimeLeft || 0) - 1);
+          if (elTimer) {
+            elTimer.textContent = formatTimeMMSS(this.arena.questionTimeLeft);
+            elTimer.classList.toggle('text-rose', this.arena.questionTimeLeft <= 10);
+          }
+          if (this.arena.questionTimeLeft <= 0) {
+            this._handleArenaQuestionTimeout();
+          }
+        } else if (elTimer) {
           elTimer.textContent = formatTimeMMSS(this.arena.timeElapsed);
         }
       }, 1000);
+    }
+
+    _handleArenaQuestionTimeout() {
+      if (!this.arena || this.arena.answered) return;
+      const a = this.arena;
+      const q = a.questions[a.index];
+      if (!q) return;
+
+      a.answered = true;
+      a.timeFrozen = false;
+      a.combo = 0;
+      a.freezeBonusActive = false;
+      const shielded = !!a.shieldGuardActive;
+      const dmgTaken = shielded ? 5 : 18;
+      a.shieldGuardActive = false;
+      a.lastWrongDmg = dmgTaken;
+      a.playerHp = Math.max(0, a.playerHp - dmgTaken);
+      this.state.totalAnswered++;
+      if (!this.state.chapterStats[q.chapter]) {
+        this.state.chapterStats[q.chapter] = { correct: 0, attempts: 0 };
+      }
+      this.state.chapterStats[q.chapter].attempts++;
+      if (isPersistableQuestionId(q.id)) {
+        if (!this.state.mistakes.includes(q.id)) this.state.mistakes.push(q.id);
+        this.state.mistakeRecovery[q.id] = 0;
+      }
+      if (window.CTFLSound) window.CTFLSound.wrong();
+      if (window.CTFLWorld3D && typeof window.CTFLWorld3D.bossAttack === 'function') window.CTFLWorld3D.bossAttack();
+      if (window.CTFLBattleStage && typeof window.CTFLBattleStage.bossAttack === 'function') window.CTFLBattleStage.bossAttack();
+      const elPhpBar = safeEl('player-hp-bar');
+      if (elPhpBar) this._spawnFloatingDamage(elPhpBar, `-${dmgTaken} HP HẾT GIỜ!`, '');
+      this.saveState();
+      this.updateHUD();
+      this._updateArenaCombatHUD();
+
+      const elOptions = safeEl('q-options-list');
+      if (elOptions) {
+        elOptions.querySelectorAll('.option-btn').forEach((btn) => {
+          const idx = Number(btn.getAttribute('data-opt-index'));
+          btn.disabled = true;
+          if (idx === q.correct) btn.classList.add('correct');
+        });
+      }
+      const elFeedback = safeEl('q-feedback-panel');
+      const elFbTitle = safeEl('q-feedback-title');
+      const elExp = safeEl('q-explanation-text');
+      const elMnem = safeEl('q-mnemonic-text');
+      const btnNext = safeEl('btn-next-question');
+      if (elFbTitle) {
+        elFbTitle.textContent = `[HẾT GIỜ] Quá ${a.stageTier.timeLimitPerQ} giây! Trùm phản công (-${dmgTaken} HP)`;
+        elFbTitle.className = 'feedback-title text-rose';
+      }
+      if (elExp) elExp.textContent = q.explanation || '';
+      if (elMnem) elMnem.textContent = q.mnemonic || '';
+      if (btnNext) {
+        const isOver = a.playerHp <= 0 || a.bossHp <= 0 || a.index >= a.questions.length - 1;
+        btnNext.innerHTML = isOver
+          ? 'Xem Báo Cáo Chiến Dịch <kbd class="kbd-inline">Enter</kbd>'
+          : 'Câu Tiếp Theo <span aria-hidden="true">→</span> <kbd class="kbd-inline">Enter</kbd>';
+      }
+      if (elFeedback) {
+        elFeedback.classList.remove('hidden', 'feedback-correct', 'feedback-wrong');
+        elFeedback.classList.add('feedback-wrong');
+      }
     }
 
     renderArenaState() {
@@ -2378,6 +2734,15 @@
       const a = this.arena;
       a.stageChipDmgOnQ = 0;
       a.weakpointXpClaimedOnQ = false;
+      const qLimit = (a.stageTier && a.stageTier.timeLimitPerQ) || 0;
+      if (qLimit > 0) {
+        a.questionTimeLeft = qLimit;
+      }
+      const elTimer = safeEl('arena-timer');
+      if (elTimer) {
+        elTimer.classList.remove('text-rose');
+        if (qLimit > 0) elTimer.textContent = formatTimeMMSS(qLimit);
+      }
       const q = a.questions[a.index];
       if (!q) return;
 
@@ -2402,7 +2767,9 @@
       if (elBossName) elBossName.textContent = a.boss.name;
 
       const elBossTitle = safeEl('boss-title');
-      if (elBossTitle) elBossTitle.textContent = a.boss.title;
+      if (elBossTitle) {
+        elBossTitle.textContent = a.enraged ? `[CUỒNG NỘ] ${a.boss.title}` : a.boss.title;
+      }
 
       const elBossDialogue = safeEl('boss-dialogue');
       if (elBossDialogue) {
@@ -2425,6 +2792,11 @@
             btn.classList.remove('used');
             const countBadge = btn.querySelector('.pu-count');
             if (countBadge) countBadge.textContent = '∞';
+          } else if (key === '5050' && a.locked5050) {
+            btn.disabled = true;
+            btn.classList.add('used');
+            const countBadge = btn.querySelector('.pu-count');
+            if (countBadge) countBadge.textContent = 'KHÓA';
           } else {
             const used = !!a.powerups[key];
             btn.disabled = used;
@@ -2440,7 +2812,9 @@
       if (elChBadge) elChBadge.textContent = `CHƯƠNG ${q.chapter}`;
 
       const elSecBadge = safeEl('q-section-badge');
-      if (elSecBadge) elSecBadge.textContent = `Mục ${q.section || q.chapter}`;
+      if (elSecBadge) {
+        elSecBadge.textContent = q.lo ? `Mục ${q.section || q.chapter} • ${q.lo}` : `Mục ${q.section || q.chapter}`;
+      }
 
       const elKBadge = safeEl('q-klevel-badge');
       if (elKBadge) {
@@ -2503,11 +2877,16 @@
         elCombo.textContent = a.combo > 0 ? `LIÊN KÍCH x${a.combo}` : 'LIÊN KÍCH x0';
       }
 
+      const maxBossHp = a.maxBossHp || 100;
+      const bossPct = Math.round((Math.max(0, a.bossHp) / maxBossHp) * 100);
       const elBhpBar = safeEl('boss-hp-bar');
-      if (elBhpBar) elBhpBar.style.width = Math.max(0, a.bossHp) + '%';
+      if (elBhpBar) elBhpBar.style.width = bossPct + '%';
 
       const elBhpText = safeEl('boss-hp-text');
-      if (elBhpText) elBhpText.textContent = `${Math.max(0, a.bossHp)} / 100`;
+      if (elBhpText) elBhpText.textContent = `${Math.max(0, a.bossHp)} / ${maxBossHp}`;
+
+      const elBossCard = safeEl('boss-combat-card');
+      if (elBossCard) elBossCard.classList.toggle('boss-enraged', !!a.enraged);
 
       const furyVal = Math.min(100, Math.max(0, a.fury || 0));
       const elFuryPct = safeEl('stage-fury-pct');
@@ -2530,6 +2909,7 @@
         window.CTFLBattleStage.updateState({
           heroHp: a.playerHp,
           bossHp: a.bossHp,
+          maxBossHp: maxBossHp,
           combo: a.combo,
           fury: furyVal,
           shieldActive: !!a.shieldGuardActive
@@ -2701,6 +3081,10 @@
 
     usePowerup(type) {
       if (!this.arena || this.arena.answered) return;
+      if (type === '5050' && this.arena.locked5050) {
+        this._showToast('[KHÓA 50/50] Ải 3 Ác Mộng vô hiệu hóa kỹ năng Loại 2 Đáp Án Sai!');
+        return;
+      }
       if (type !== 'peek' && this.arena.powerups[type]) return;
       const a = this.arena;
       const q = a.questions[a.index];
@@ -2818,11 +3202,12 @@
           elPeek.classList.remove('hidden');
         }
       } else if (type === 'shield') {
-        a.playerHp = Math.min(100, a.playerHp + 30);
+        const healAmt = (a.stageTier && a.stageTier.healAmount) || 30;
+        a.playerHp = Math.min(100, a.playerHp + healAmt);
         this._updateArenaCombatHUD();
         const elPhpBar = safeEl('player-hp-bar');
         if (elPhpBar) {
-          this._spawnFloatingDamage(elPhpBar, '+30 HP HỒI MÁU', 'dmg-heal');
+          this._spawnFloatingDamage(elPhpBar, `+${healAmt} HP HỒI MÁU`, 'dmg-heal');
         }
       }
     }
@@ -2877,12 +3262,20 @@
           }
         }
 
-        // Damage scaled by K-level + Combo
-        const baseDmgMap = { K1: 12, K2: 15, K3: 20 };
-        const baseDmg = baseDmgMap[q.kLevel] || 15;
-        const comboBonus = Math.min((a.combo - 1) * 3, 18);
+        // Damage scaled by Stage Tier + K-level + Combo
+        const tier = a.stageTier || DEFAULT_STAGE_TIER;
+        const baseDmgMap = tier.dmgMap || { K1: 12, K2: 15, K3: 20 };
+        const baseDmg = baseDmgMap[q.kLevel] || baseDmgMap.K2 || 15;
+        const comboBonus = Math.min((a.combo - 1) * 3, tier.maxComboBonus || 18);
         const totalDmg = baseDmg + comboBonus;
         a.bossHp = Math.max(0, a.bossHp - totalDmg);
+
+        if (tier.enrageBonus > 0 && !a.enraged && a.bossHp > 0 && a.bossHp <= (a.maxBossHp || 100) * 0.5) {
+          a.enraged = true;
+          const elBossTitle = safeEl('boss-title');
+          if (elBossTitle) elBossTitle.textContent = `[CUỒNG NỘ] ${a.boss.title}`;
+          this._showToast(`[CUỒNG NỘ] ${a.boss.name} nổi điên dưới 50% HP! Phản đòn tăng +${tier.enrageBonus} HP!`);
+        }
 
         const isCritical = q.kLevel === 'K3' || a.combo >= 3;
         a.fury = Math.min(100, (a.fury || 0) + 25);
@@ -2955,8 +3348,14 @@
         a.combo = 0;
         a.freezeBonusActive = false;
         const shielded = !!a.shieldGuardActive;
-        const dmgTaken = shielded ? 5 : 20;
+        const tier = a.stageTier || DEFAULT_STAGE_TIER;
+        const baseWrong = shielded ? (tier.shieldDamage || 5) : (tier.wrongDamage || 20);
+        const enrageExtra = a.enraged
+          ? (shielded ? Math.ceil((tier.enrageBonus || 0) / 3) : (tier.enrageBonus || 0))
+          : 0;
+        const dmgTaken = baseWrong + enrageExtra;
         a.shieldGuardActive = false;
+        a.lastWrongDmg = dmgTaken;
         a.playerHp = Math.max(0, a.playerHp - dmgTaken);
 
         // Trigger 3D Boss Attack & 2.5D Battle Stage animation
@@ -2981,8 +3380,10 @@
         if (window.CTFLSound) window.CTFLSound.wrong();
         if (elBossDialogue) {
           elBossDialogue.textContent = shielded
-            ? '"Hừ! Khiên Năng Lượng của ngươi đã đỡ được 75% sát thương!"'
-            : `"${BOSS_QUOTES.miss[a.index % BOSS_QUOTES.miss.length]}"`;
+            ? '"Hừ! Khiên Năng Lượng của ngươi đã đỡ được phần lớn sát thương!"'
+            : (a.enraged
+              ? '"CUỒNG NỘ! Đòn phản công tăng sát thương đã giáng xuống!"'
+              : `"${BOSS_QUOTES.miss[a.index % BOSS_QUOTES.miss.length]}"`);
         }
         const elPhpBar = safeEl('player-hp-bar');
         if (elPhpBar) {
@@ -2991,7 +3392,7 @@
           void playerCard.offsetWidth;
           playerCard.classList.add('player-hit', 'hit-shake');
           setTimeout(() => playerCard.classList.remove('player-hit', 'hit-shake'), 500);
-          this._spawnFloatingDamage(elPhpBar, shielded ? '-5 HP KHIÊN ĐỠ!' : '-20 HP TRÚNG ĐÒN!', '');
+          this._spawnFloatingDamage(elPhpBar, shielded ? `-${dmgTaken} HP KHIÊN ĐỠ!` : `-${dmgTaken} HP TRÚNG ĐÒN!`, '');
         }
       }
 
@@ -3028,7 +3429,7 @@
         }
         elFbTitle.textContent = isCorrect
           ? `[CHÍ MẠNG] CHÍNH XÁC! (Chuẩn ${q.kLevel})${extraMsg}`
-          : `[PHẢN ĐÒN] SAI RỒI! (-${a.shieldGuardActive ? 5 : (elBossDialogue && elBossDialogue.textContent.includes('75%') ? 5 : 20)} HP${isPersistableQuestionId(q.id) ? ' • Đã ghi vào Sổ Thù Vặt' : ''})`;
+          : `[PHẢN ĐÒN] SAI RỒI! (-${a.lastWrongDmg || 20} HP${isPersistableQuestionId(q.id) ? ' • Đã ghi vào Sổ Thù Vặt' : ''})`;
         elFbTitle.className = isCorrect ? 'feedback-title text-emerald' : 'feedback-title text-rose';
       }
       if (elExp) elExp.textContent = q.explanation || '';
@@ -3082,17 +3483,25 @@
 
       const answeredTotal = a.index + 1;
       const accuracy = answeredTotal > 0 ? Math.round((a.correctCount / answeredTotal) * 100) : 0;
-      const victory = a.playerHp > 0 && a.correctCount > 0 && (a.bossHp <= 0 || accuracy >= 65);
+      const tier = a.stageTier || DEFAULT_STAGE_TIER;
+      const passAcc = tier.passAcc || 65;
+      const victory = a.playerHp > 0 && a.correctCount > 0 && (a.bossHp <= 0 || accuracy >= passAcc);
+      a.victoryNextStage = null;
 
       if (victory) {
         if (a.mode === 'chapter' && a.chapterId) {
           this.state.bossDefeated[a.chapterId] = true;
+          this.state.chapterStageProgress = this.state.chapterStageProgress || { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+          const prevCleared = this.getChapterClearedStage(a.chapterId);
+          this.state.chapterStageProgress[a.chapterId] = Math.max(prevCleared, a.stageNum || 1);
+          a.victoryNextStage = (a.stageNum || 1) < 3 ? (a.stageNum || 1) + 1 : null;
         }
         if (a.mode === 'k3') {
           this.unlockAchievement('k3_architect');
         }
-        this.addXP(60);
-        a.xpEarned += 60;
+        const bonusXp = tier.bonusXp || 60;
+        this.addXP(bonusXp);
+        a.xpEarned += bonusXp;
         if (typeof window !== 'undefined' && window.CTFLWorld3D && typeof window.CTFLWorld3D.bossDefeat === 'function') {
           window.CTFLWorld3D.bossDefeat();
         }
@@ -3105,6 +3514,16 @@
       this.checkAchievements();
       this.saveState();
       this.updateHUD();
+
+      const btnResRetry = safeEl('btn-result-retry');
+      if (btnResRetry) {
+        if (victory && a.mode === 'chapter' && a.victoryNextStage) {
+          const nextTier = BOSS_STAGE_TIERS[a.victoryNextStage - 1];
+          btnResRetry.textContent = `Lên Ải ${a.victoryNextStage} (${nextTier.shortLabel}) →`;
+        } else {
+          btnResRetry.textContent = 'Đánh Lại Trận Này';
+        }
+      }
 
       const modal = safeEl('modal-result');
       const rTitle = safeEl('result-title');

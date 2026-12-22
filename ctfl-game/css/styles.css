@@ -4422,3 +4422,78 @@ body.arena-3d-battle #view-arena .question-terminal-card {
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   3-Stage Progressive Chapter Boss Strip & Enrage Glow (v4.5.0)
+   ========================================================================== */
+.boss-stage-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin: 0.7rem 0 0.85rem;
+}
+
+.boss-stage-pill {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.36rem 0.3rem;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-obsidian);
+  color: var(--text-muted);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+
+.boss-stage-pill:hover {
+  transform: translateY(-1px);
+}
+
+.boss-stage-pill.is-cleared {
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(16, 185, 129, 0.45);
+}
+
+.boss-stage-pill.is-current {
+  color: #38bdf8;
+  background: rgba(14, 165, 233, 0.16);
+  border-color: rgba(56, 189, 248, 0.65);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.18);
+}
+
+.boss-stage-pill.is-locked {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+
+@keyframes enragePulse {
+  0%, 100% { box-shadow: 0 0 12px rgba(244, 63, 94, 0.35); border-color: rgba(244, 63, 94, 0.85); }
+  50% { box-shadow: 0 0 26px rgba(244, 63, 94, 0.7); border-color: #fb7185; }
+}
+
+.boss-card.boss-enraged {
+  animation: enragePulse 1.2s ease-in-out infinite;
+}
+
+[data-theme="light"] .boss-stage-pill {
+  background: #F1F5F9;
+  border-color: #CBD5E1;
+  color: #475569;
+}
+
+[data-theme="light"] .boss-stage-pill.is-cleared {
+  color: #047857;
+  background: #ECFDF5;
+  border-color: #34D399;
+}
+
+[data-theme="light"] .boss-stage-pill.is-current {
+  color: #0369A1;
+  background: #E0F2FE;
+  border-color: #38BDF8;
+}
