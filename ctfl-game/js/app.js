@@ -3485,7 +3485,7 @@
                   <span class="meta-badge badge-amber">${escapeHtml(q.kLevel)}</span>
                 </div>
                 <span class="badge-pill ${isRight ? 'badge-emerald' : 'badge-rose'}">
-                  ${isRight ? 'Chính xác' : 'Sai (Đã thêm vào Sổ Thù Vặt)'}
+                  ${isRight ? 'Chính xác' : (isPersistableQuestionId(q.id) ? 'Sai (Đã thêm vào Sổ Thù Vặt)' : 'Sai')}
                 </span>
               </div>
               <p class="q-scenario-text" style="font-size:0.96rem; margin-bottom:0.65rem;">${escapeHtml(q.scenario)}</p>

@@ -1368,8 +1368,30 @@
         });
       }
 
-      const condCount = randInt(3, 4);
+      const condCount = randInt(3, 5);
       const totalRules = Math.pow(2, condCount);
+      const dtDistractorSet = new Set();
+      const dtCandidates = [
+        condCount * 2,
+        totalRules / 2,
+        totalRules * 2,
+        condCount * condCount,
+        condCount * 3,
+        totalRules + condCount,
+        totalRules - 2
+      ];
+      for (const v of dtCandidates) {
+        if (Number.isFinite(v) && v > 0 && v !== totalRules) {
+          dtDistractorSet.add(v);
+        }
+        if (dtDistractorSet.size >= 3) break;
+      }
+      let extraRuleVal = totalRules + 4;
+      while (dtDistractorSet.size < 3) {
+        if (extraRuleVal !== totalRules) dtDistractorSet.add(extraRuleVal);
+        extraRuleVal += 2;
+      }
+      const dtDistractors = Array.from(dtDistractorSet).slice(0, 3);
       return shuffleQuestionOptions({
         id: `dyn_dt_${Date.now()}_${idx}`,
         chapter: 4,
@@ -1380,9 +1402,9 @@
         scenario: `Một tính năng duyệt khoản vay trực tuyến phụ thuộc vào ${condCount} điều kiện nhị phân (Đúng/Sai) độc lập nhau. Nếu lập Bảng Quyết Định đầy đủ (Full Decision Table) chưa rút gọn, bảng sẽ có tối đa bao nhiêu cột quy tắc (Rules)?`,
         options: [
           `A. ${totalRules} quy tắc`,
-          `B. ${condCount * 2} quy tắc`,
-          `C. ${totalRules / 2} quy tắc`,
-          `D. ${condCount * condCount} quy tắc`
+          `B. ${dtDistractors[0]} quy tắc`,
+          `C. ${dtDistractors[1]} quy tắc`,
+          `D. ${dtDistractors[2]} quy tắc`
         ],
         correct: 0,
         explanation: `Mỗi điều kiện nhị phân có 2 trạng thái (T/F). Với ${condCount} điều kiện độc lập, số quy tắc trong Bảng Quyết Định đầy đủ là 2^${condCount} = ${totalRules} cột quy tắc.`,
@@ -1390,23 +1412,30 @@
       });
     }
 
-    // Dynamic Decision Table concrete evaluation
+    // Dynamic Decision Table concrete evaluation (cover all 4 combinations: TT, TF, FT, FF)
     const minBill = randInt(300, 800);
     const vipDiscount = randInt(10, 20);
     const bigBillDiscount = randInt(5, 10);
     const isVip = Math.random() < 0.5;
-    const bill = isVip ? minBill - 50 : minBill + 100;
+    const isBigBill = Math.random() < 0.5;
+    const bill = isBigBill ? minBill + randInt(50, 200) : minBill - randInt(50, 150);
 
     let expectedDiscount = 0;
     if (isVip && bill >= minBill) expectedDiscount = vipDiscount + bigBillDiscount;
     else if (isVip) expectedDiscount = vipDiscount;
     else if (bill >= minBill) expectedDiscount = bigBillDiscount;
 
-    const allPossible = new Set([0, vipDiscount, bigBillDiscount, vipDiscount + bigBillDiscount]);
-    const distractors = Array.from(allPossible).filter(v => v !== expectedDiscount);
-    while (distractors.length < 3) {
-      distractors.push(expectedDiscount + distractors.length + 3);
+    const evalDistractorSet = new Set();
+    for (const v of [0, vipDiscount, bigBillDiscount, vipDiscount + bigBillDiscount]) {
+      if (v !== expectedDiscount) evalDistractorSet.add(v);
     }
+    let extraPct = 3;
+    while (evalDistractorSet.size < 3) {
+      const cand = expectedDiscount + extraPct;
+      if (cand !== expectedDiscount) evalDistractorSet.add(cand);
+      extraPct += 3;
+    }
+    const distractors = Array.from(evalDistractorSet).slice(0, 3);
 
     return shuffleQuestionOptions({
       id: `dyn_dt_eval_${Date.now()}_${idx}`,

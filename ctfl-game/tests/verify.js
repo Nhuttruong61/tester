@@ -1092,9 +1092,16 @@ try {
   assertCheck(cfg.rotationStrategy === 'round_robin', '[A4] saveConfig accepts "round-robin" and persists "round_robin"', `got ${cfg.rotationStrategy}`);
   assertCheck(Array.isArray(cfg.apiKeys) && cfg.apiKeys.length === 0, '[A5] Explicitly emptied apiKeys stay empty (no silent DEFAULT_OPENROUTER_KEYS refill)', `got ${cfg.apiKeys.length}`);
 
-  const dyn3 = ai.generateDynamicK3Questions(100, 5);
-  const dupCount = dyn3.filter(q => new Set(q.options.map(o => o.replace(/^[A-D]\.\s*/, '').trim())).size < 4).length;
-  assertCheck(dupCount === 0, '[A6] Dynamic K3 Three-Point generator produces 0 duplicate options across 100 questions', `dups=${dupCount}`);
+  let dynDupCount = 0;
+  let dynTotalTested = 0;
+  for (let round = 0; round < 6; round++) {
+    for (const ch of [null, 4, 5]) {
+      const batch = ai.generateDynamicK3Questions(30, ch);
+      dynTotalTested += batch.length;
+      dynDupCount += batch.filter(q => new Set(q.options.map(o => o.replace(/^[A-D]\.\s*/, '').trim())).size < 4).length;
+    }
+  }
+  assertCheck(dynDupCount === 0 && dynTotalTested >= 500, `[A6] All Dynamic K3 generators produce 0 duplicate options across ${dynTotalTested} questions (ch=null/4/5)`, `dups=${dynDupCount}`);
 
   const aiSrc = fs.readFileSync(path.join(ROOT_DIR, 'js/ai-provider.js'), 'utf8');
   assertCheck(aiSrc.includes('triedModels'), '[A9] callLLMWithFailover deduplicates fallback models via triedModels Set');
