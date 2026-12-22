@@ -223,6 +223,7 @@
     constructor() {
       this.chapters = [];
       this.questions = [];
+      this.mockExams = [];
       this.flashcards = [];
       this.ranks = RANKS;
       this.achievements = ACHIEVEMENTS;
@@ -455,12 +456,28 @@
 
       const q123 = (typeof window !== 'undefined' && Array.isArray(window.CTFL_QUESTIONS_123)) ? window.CTFL_QUESTIONS_123 : [];
       const q456 = (typeof window !== 'undefined' && Array.isArray(window.CTFL_QUESTIONS_456)) ? window.CTFL_QUESTIONS_456 : [];
-      const baseQs = q123.concat(q456);
-      const seenIds = new Set(baseQs.map((q) => q && q.id));
+      const q2024 = (typeof window !== 'undefined' && Array.isArray(window.CTFL_QUESTIONS_EXAM_2024)) ? window.CTFL_QUESTIONS_EXAM_2024 : [];
+      const q2025 = (typeof window !== 'undefined' && Array.isArray(window.CTFL_QUESTIONS_EXAM_2025)) ? window.CTFL_QUESTIONS_EXAM_2025 : [];
+      const q2026 = (typeof window !== 'undefined' && Array.isArray(window.CTFL_QUESTIONS_EXAM_2026)) ? window.CTFL_QUESTIONS_EXAM_2026 : [];
+      const qHardcore = (typeof window !== 'undefined' && Array.isArray(window.CTFL_QUESTIONS_EXAM_HARDCORE)) ? window.CTFL_QUESTIONS_EXAM_HARDCORE : [];
+      const qOffA = (typeof window !== 'undefined' && Array.isArray(window.CTFL_OFFICIAL_SET_A)) ? window.CTFL_OFFICIAL_SET_A : [];
+      const qOffB = (typeof window !== 'undefined' && Array.isArray(window.CTFL_OFFICIAL_SET_B)) ? window.CTFL_OFFICIAL_SET_B : [];
+      const qOffC = (typeof window !== 'undefined' && Array.isArray(window.CTFL_OFFICIAL_SET_C)) ? window.CTFL_OFFICIAL_SET_C : [];
+      const qOffD = (typeof window !== 'undefined' && Array.isArray(window.CTFL_OFFICIAL_SET_D)) ? window.CTFL_OFFICIAL_SET_D : [];
+      const rawBase = q123.concat(q456, q2024, q2025, q2026, qHardcore, qOffA, qOffB, qOffC, qOffD);
+      const baseQs = [];
+      const seenIds = new Set();
+      rawBase.forEach((q) => {
+        if (q && q.id && !seenIds.has(q.id)) {
+          seenIds.add(q.id);
+          baseQs.push(q);
+        }
+      });
       const aiQs = (typeof window !== 'undefined' && window.CTFLAIProvider && typeof window.CTFLAIProvider.getGeneratedQuestions === 'function')
         ? window.CTFLAIProvider.getGeneratedQuestions().filter((q) => q && q.id && !seenIds.has(q.id))
         : [];
       this.questions = baseQs.concat(aiQs);
+      this.mockExams = (typeof window !== 'undefined' && Array.isArray(window.CTFL_MOCK_EXAMS)) ? window.CTFL_MOCK_EXAMS : [];
 
       const fc123 = (typeof window !== 'undefined' && Array.isArray(window.CTFL_FLASHCARDS_123)) ? window.CTFL_FLASHCARDS_123 : [];
       const fc456 = (typeof window !== 'undefined' && Array.isArray(window.CTFL_FLASHCARDS_456)) ? window.CTFL_FLASHCARDS_456 : [];
@@ -1089,6 +1106,14 @@
         });
       }
 
+      const btnStartHardExam = safeEl('btn-start-hard-exam');
+      if (btnStartHardExam) {
+        btnStartHardExam.addEventListener('click', () => {
+          if (window.CTFLSound) window.CTFLSound.click();
+          this.startHardMockExam();
+        });
+      }
+
       const btnStartAiExam = safeEl('btn-start-ai-exam');
       if (btnStartAiExam) {
         btnStartAiExam.addEventListener('click', () => {
@@ -1143,11 +1168,29 @@
         });
       }
 
+      const btnExamBackList = safeEl('btn-exam-back-list');
+      if (btnExamBackList) {
+        btnExamBackList.addEventListener('click', () => {
+          if (window.CTFLSound) window.CTFLSound.click();
+          if (this.exam && this.exam.timerInterval) {
+            clearInterval(this.exam.timerInterval);
+            this.exam.timerInterval = null;
+          }
+          this.renderExamIntro();
+        });
+      }
+
       const btnExamRetry = safeEl('btn-exam-retry');
       if (btnExamRetry) {
         btnExamRetry.addEventListener('click', () => {
           if (window.CTFLSound) window.CTFLSound.click();
-          this.startMockExam(Boolean(this.exam && this.exam.useAiMode));
+          if (this.exam && this.exam.examId) {
+            this.startMockExamById(this.exam.examId);
+          } else if (this.exam && this.exam.hardMode) {
+            this.startHardMockExam();
+          } else {
+            this.startMockExam(Boolean(this.exam && this.exam.useAiMode));
+          }
         });
       }
 
@@ -3118,6 +3161,8 @@
       if (workspace) workspace.classList.add('hidden');
       if (result) result.classList.add('hidden');
 
+      this._renderExamSetsGrid();
+
       if (intro) {
         const historyBox = intro.querySelector('#exam-history-box');
         if (historyBox) {
@@ -3128,9 +3173,9 @@
               <div style="margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border-subtle);">
                 <h4 class="table-caption">Lịch Sử Thi Thử Gần Đây</h4>
                 <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
-                  ${this.state.examHistory.slice(0, 5).map((h) => `
+                  ${this.state.examHistory.slice(0, 6).map((h) => `
                     <span class="badge-pill ${h.passed ? 'badge-emerald' : 'badge-rose'}">
-                      ${escapeHtml(h.date)}: ${h.score}/${h.total} (${h.pct}%) — ${h.passed ? 'ĐẠT CHUẨN ISTQB (PASS)' : 'CHƯA ĐẠT (CẦN ÔN THÊM)'}
+                      ${escapeHtml(h.examTitle || 'Đề Chuẩn')} • ${escapeHtml(h.date)}: ${h.score}/${h.total} (${h.pct}%) — ${h.passed ? 'ĐẠT' : 'CHƯA ĐẠT'}
                     </span>
                   `).join('')}
                 </div>
@@ -3139,6 +3184,161 @@
           }
         }
       }
+    }
+
+    _renderExamSetsGrid() {
+      const practiceGrid = safeEl('exam-sets-grid');
+      const officialGrid = safeEl('official-exam-sets-grid');
+      if (!practiceGrid && !officialGrid) return;
+      const helper = typeof window !== 'undefined' ? window.CTFLMockExamsHelper : null;
+      const allExams = (helper && typeof helper.getAllExams === 'function')
+        ? helper.getAllExams()
+        : (Array.isArray(this.mockExams) ? this.mockExams : []);
+
+      if (!allExams.length) {
+        if (practiceGrid) practiceGrid.innerHTML = '';
+        if (officialGrid) officialGrid.innerHTML = '';
+        return;
+      }
+
+      const buildCard = (ex) => {
+        const isOfficial = ex.category === 'official';
+        const stats = (helper && typeof helper.getExamStats === 'function')
+          ? helper.getExamStats(ex.id, this.questions)
+          : { total: (ex.questionIds || []).length, hardCount: 0, k3Count: 0 };
+        const attempts = (this.state.examHistory || []).filter((h) => h && h.examId === ex.id);
+        const best = attempts.reduce((m, h) => (h.score > (m ? m.score : -1) ? h : m), null);
+        const tierPct = isOfficial ? 100 : Math.min(100, Math.round(((Number(ex.difficultyLevel) || 1) / 6) * 100));
+        const bestBadge = best
+          ? `<span class="meta-badge ${best.passed ? 'badge-emerald' : 'badge-rose'}">Kỷ lục: ${best.score}/${best.total} (${best.pct}%)</span>`
+          : '<span class="meta-badge badge-slate">Chưa thi</span>';
+        const topLeftBadge = isOfficial
+          ? `<span class="official-badge">CHÍNH THỨC • ${escapeHtml(ex.code)}</span>`
+          : `<span class="meta-badge badge-cyan">${escapeHtml(ex.code || ex.year)}</span>`;
+        const btnCls = isOfficial ? 'btn-primary' : (ex.difficultyLevel >= 5 ? 'btn-danger-outline' : 'btn-primary');
+        return `
+          <article class="exam-set-card ${isOfficial ? 'is-official' : ''} ${escapeHtml(ex.tierClass || 'tier-1')}" role="listitem">
+            <div class="exam-set-top">
+              ${topLeftBadge}
+              <span class="exam-tier-pill ${escapeHtml(ex.tierClass || 'tier-1')}">${escapeHtml(ex.difficultyLabel || '')}</span>
+            </div>
+            <h4 class="exam-set-title">${escapeHtml(ex.title)}</h4>
+            <p class="exam-set-desc">${escapeHtml(ex.description || ex.subtitle || '')}</p>
+            <div class="exam-tier-bar" aria-label="${isOfficial ? 'Bộ đề mẫu chính thức ISTQB.ORG' : `Độ khó ${Number(ex.difficultyLevel) || 1} trên 6`}">
+              <div class="exam-tier-fill ${escapeHtml(ex.tierClass || 'tier-1')}" style="width:${tierPct}%;"></div>
+            </div>
+            <div class="exam-set-meta">
+              <span><strong>${stats.total}</strong> câu • <strong>${stats.hardCount}</strong> khó • <strong>${stats.k3Count}</strong> K3</span>
+              ${bestBadge}
+            </div>
+            <div class="exam-set-trap">${isOfficial ? 'Nguồn:' : 'Mức bẫy:'} <strong>${escapeHtml(isOfficial ? (ex.subtitle || 'istqb.org') : (ex.trapLevel || ''))}</strong></div>
+            <button type="button" class="btn btn-sm ${btnCls} exam-set-btn" data-exam-id="${escapeHtml(ex.id)}">
+              ${isOfficial ? 'Thi Đề Chính Thức (60 Phút)' : 'Vào Thi Đề Này (60 Phút)'}
+            </button>
+          </article>
+        `;
+      };
+
+      const bindClicks = (container) => {
+        if (!container) return;
+        container.querySelectorAll('[data-exam-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (window.CTFLSound) window.CTFLSound.click();
+            const id = btn.getAttribute('data-exam-id');
+            if (id) this.startMockExamById(id);
+          });
+        });
+      };
+
+      if (officialGrid && practiceGrid) {
+        const officialExams = allExams.filter((e) => e.category === 'official');
+        const practiceExams = allExams.filter((e) => e.category !== 'official');
+        officialGrid.innerHTML = officialExams.map(buildCard).join('');
+        practiceGrid.innerHTML = practiceExams.map(buildCard).join('');
+        bindClicks(officialGrid);
+        bindClicks(practiceGrid);
+      } else if (practiceGrid) {
+        practiceGrid.innerHTML = allExams.map(buildCard).join('');
+        bindClicks(practiceGrid);
+      }
+    }
+
+    _launchExamSession(qs, meta = {}) {
+      if (this.exam && this.exam.timerInterval) {
+        clearInterval(this.exam.timerInterval);
+      }
+
+      const finalQs = qs.map(_permuteQuestionOptions);
+      this.exam = {
+        questions: finalQs,
+        answers: new Array(finalQs.length).fill(null),
+        flagged: new Array(finalQs.length).fill(false),
+        currentIndex: 0,
+        remainingSeconds: 60 * 60,
+        submitted: false,
+        useAiMode: Boolean(meta.useAiMode),
+        hardMode: Boolean(meta.hardMode),
+        examId: meta.examId || null,
+        examTitle: meta.examTitle || 'Đề Chuẩn ISTQB (40 Câu)',
+        timerInterval: null
+      };
+
+      const titleBadge = safeEl('exam-title-badge');
+      if (titleBadge) {
+        titleBadge.textContent = this.exam.examTitle;
+      }
+
+      const intro = safeEl('exam-intro-card');
+      const workspace = safeEl('exam-workspace');
+      const result = safeEl('exam-result-panel');
+
+      if (intro) intro.classList.add('hidden');
+      if (result) result.classList.add('hidden');
+      if (workspace) workspace.classList.remove('hidden');
+
+      this._startExamTimer();
+      this.renderExamQuestion();
+    }
+
+    startMockExamById(examId) {
+      const helper = typeof window !== 'undefined' ? window.CTFLMockExamsHelper : null;
+      const meta = helper && typeof helper.getExamById === 'function' ? helper.getExamById(examId) : null;
+      const resolved = helper && typeof helper.resolveExamQuestions === 'function'
+        ? helper.resolveExamQuestions(examId, this.questions)
+        : [];
+      if (!meta || resolved.length < 40) {
+        this._showToast('[CẢNH BÁO] Không đủ 40 câu cho đề đã chọn — chuyển sang đề ngẫu nhiên chuẩn!');
+        this.startMockExam(false);
+        return;
+      }
+      this._showToast(`[THI THỬ] Đã mở ${meta.title} (${meta.difficultyLabel}) — Đã đảo ngẫu nhiên A/B/C/D!`);
+      this._launchExamSession(shuffleArray(resolved), {
+        examId: meta.id,
+        examTitle: `${meta.code} • ${meta.difficultyLabel}`,
+        hardMode: meta.difficultyLevel >= 4,
+        useAiMode: false
+      });
+    }
+
+    startHardMockExam() {
+      let qs = [];
+      Object.keys(EXAM_WEIGHTS).forEach((chStr) => {
+        const chId = Number(chStr);
+        const needed = EXAM_WEIGHTS[chId];
+        const chPool = this.questions.filter((q) => Number(q.chapter) === chId);
+        const hardOnes = shuffleArray(chPool.filter((q) => q.difficulty === 'hard'));
+        const normalOnes = shuffleArray(chPool.filter((q) => q.difficulty === 'normal'));
+        const easyOnes = shuffleArray(chPool.filter((q) => q.difficulty === 'easy'));
+        qs = qs.concat(hardOnes.concat(normalOnes, easyOnes).slice(0, needed));
+      });
+      const hardCount = qs.filter((q) => q.difficulty === 'hard').length;
+      this._showToast(`[SIÊU KHÓ] Đã trộn đề ngẫu nhiên chuẩn ma trận (${hardCount}/40 câu Khó & Bẫy)!`);
+      this._launchExamSession(shuffleArray(qs), {
+        examId: null,
+        examTitle: `Đề Ngẫu Nhiên Khó (${hardCount}/40 Khó)`,
+        hardMode: true,
+        useAiMode: false
+      });
     }
 
     _generateWeightedExamQuestions() {
@@ -3164,18 +3364,44 @@
       return examQs;
     }
 
-    startMockExam(useAiOrDynamic = false, customQuestions = null) {
-      if (this.exam && this.exam.timerInterval) {
-        clearInterval(this.exam.timerInterval);
-      }
-
+    startMockExam(useAiOrDynamic = false, customQuestions = null, options = {}) {
       let qs = [];
+      let examTitle = options.examTitle || (useAiOrDynamic ? 'Đề AI Chuẩn Ma Trận (40 Câu)' : 'Đề Ngẫu Nhiên Chuẩn (40 Câu)');
+
       if (Array.isArray(customQuestions) && customQuestions.length > 0) {
-        qs = customQuestions.slice(0, 40);
-        if (qs.length < 40) {
-          const base = this._generateWeightedExamQuestions();
-          const usedIds = new Set(qs.map((q) => q.id));
-          qs = qs.concat(base.filter((q) => !usedIds.has(q.id))).slice(0, 40);
+        if (options.enforceMatrix === false) {
+          qs = customQuestions.slice(0, 40);
+          if (qs.length < 40) {
+            const usedIds = new Set(qs.map((q) => q.id));
+            const targetCh = Number(qs[0] && qs[0].chapter) || 1;
+            const sameChFill = shuffleArray(this.questions.filter((q) => Number(q.chapter) === targetCh && !usedIds.has(q.id)));
+            qs = qs.concat(sameChFill).slice(0, 40);
+          }
+        } else {
+          const ai = typeof window !== 'undefined' ? window.CTFLAIProvider : null;
+          if (ai && typeof ai.rebalanceQuestionsToPlan === 'function') {
+            const rb = ai.rebalanceQuestionsToPlan(customQuestions, EXAM_WEIGHTS, this.questions, {
+              preferredDifficulty: options.difficulty
+            });
+            qs = shuffleArray(rb.questions);
+            this._showToast(`[MA TRẬN 40 CÂU] Đã cân bằng đúng 8/6/4/11/9/2 (${rb.aiCount} câu AI/K3 + ${rb.fallbackCount} câu chuẩn)!`);
+          } else {
+            const usedIds = new Set();
+            Object.keys(EXAM_WEIGHTS).forEach((chStr) => {
+              const chId = Number(chStr);
+              const needed = EXAM_WEIGHTS[chId];
+              const fromCustom = customQuestions.filter((q) => Number(q.chapter) === chId && !usedIds.has(q.id)).slice(0, needed);
+              fromCustom.forEach((q) => { usedIds.add(q.id); qs.push(q); });
+              const rem = needed - fromCustom.length;
+              if (rem > 0) {
+                shuffleArray(this.questions.filter((q) => Number(q.chapter) === chId && !usedIds.has(q.id))).slice(0, rem).forEach((q) => {
+                  usedIds.add(q.id);
+                  qs.push(q);
+                });
+              }
+            });
+            qs = shuffleArray(qs);
+          }
         }
       } else if (useAiOrDynamic && typeof window !== 'undefined' && window.CTFLAIProvider) {
         const ai = window.CTFLAIProvider;
@@ -3183,57 +3409,25 @@
         const dynK3Ch4 = typeof ai.generateDynamicK3Questions === 'function' ? ai.generateDynamicK3Questions(6, 4) : [];
         const dynK3Ch5 = typeof ai.generateDynamicK3Questions === 'function' ? ai.generateDynamicK3Questions(4, 5) : [];
         const aiCandidates = shuffleArray(aiStored).concat(dynK3Ch4, dynK3Ch5);
-        const usedIds = new Set();
-        let replacedCount = 0;
-
-        Object.keys(EXAM_WEIGHTS).forEach((chStr) => {
-          const chId = Number(chStr);
-          const needed = EXAM_WEIGHTS[chId];
-          const fromAi = shuffleArray(aiCandidates.filter((q) => Number(q.chapter) === chId && !usedIds.has(q.id))).slice(0, needed);
-          fromAi.forEach((q) => {
-            usedIds.add(q.id);
-            qs.push(q);
-            replacedCount++;
+        if (typeof ai.rebalanceQuestionsToPlan === 'function') {
+          const rb = ai.rebalanceQuestionsToPlan(aiCandidates, EXAM_WEIGHTS, this.questions, {
+            preferredDifficulty: options.difficulty || 'hard'
           });
-          const rem = needed - fromAi.length;
-          if (rem > 0) {
-            const fromBase = shuffleArray(this.questions.filter((q) => Number(q.chapter) === chId && !usedIds.has(q.id))).slice(0, rem);
-            fromBase.forEach((q) => {
-              usedIds.add(q.id);
-              qs.push(q);
-            });
-          }
-        });
-        qs = shuffleArray(qs);
-        this._showToast(`[AI] Đã tạo đề thi chuẩn ma trận 40 câu (${replacedCount} câu AI/Biến thể K3 & đảo vị trí A/B/C/D)!`);
+          qs = shuffleArray(rb.questions);
+          this._showToast(`[AI] Đã tạo đề thi chuẩn ma trận 40 câu (${rb.aiCount} câu AI/Biến thể K3 & đảo vị trí A/B/C/D)!`);
+        } else {
+          qs = this._generateWeightedExamQuestions();
+        }
       } else {
         qs = this._generateWeightedExamQuestions();
       }
 
-      // Chống học thuộc lòng: đảo ngẫu nhiên vị trí 4 đáp án cho toàn bộ đề thi
-      qs = qs.map(_permuteQuestionOptions);
-
-      this.exam = {
-        questions: qs,
-        answers: new Array(qs.length).fill(null),
-        flagged: new Array(qs.length).fill(false),
-        currentIndex: 0,
-        remainingSeconds: 60 * 60,
-        submitted: false,
+      this._launchExamSession(qs, {
+        examId: options.examId || null,
+        examTitle,
         useAiMode: Boolean(useAiOrDynamic),
-        timerInterval: null
-      };
-
-      const intro = safeEl('exam-intro-card');
-      const workspace = safeEl('exam-workspace');
-      const result = safeEl('exam-result-panel');
-
-      if (intro) intro.classList.add('hidden');
-      if (result) result.classList.add('hidden');
-      if (workspace) workspace.classList.remove('hidden');
-
-      this._startExamTimer();
-      this.renderExamQuestion();
+        hardMode: options.difficulty === 'hard' || options.difficulty === 'hardcore'
+      });
     }
 
     _startExamTimer() {
@@ -3276,12 +3470,16 @@
 
       const elQCard = safeEl('exam-q-card');
       if (elQCard) {
+        const diffLabelMap = { easy: 'Dễ', normal: 'Chuẩn thi', hard: 'Khó • Bẫy' };
+        const diffBadgeCls = q.difficulty === 'hard' ? 'badge-rose' : (q.difficulty === 'easy' ? 'badge-emerald' : 'badge-outline');
         elQCard.innerHTML = `
           <div class="q-meta-header">
             <div class="q-badges-left">
               <span class="meta-badge badge-cyan">CHƯƠNG ${q.chapter}</span>
               <span class="meta-badge badge-slate">Mục ${escapeHtml(q.section || q.chapter)}</span>
+              ${q.lo ? `<span class="meta-badge badge-emerald">${escapeHtml(q.lo)}</span>` : ''}
               <span class="meta-badge badge-amber">${escapeHtml(q.kLevel)}</span>
+              <span class="meta-badge ${diffBadgeCls}">${diffLabelMap[q.difficulty] || 'Chuẩn thi'}</span>
             </div>
             <span class="mono-label">CÂU HỎI #${ex.currentIndex + 1}</span>
           </div>
@@ -3408,13 +3606,15 @@
 
       this.state.examHistory.unshift({
         date: getTodayString(),
+        examId: ex.examId || null,
+        examTitle: ex.examTitle || 'Đề Chuẩn ISTQB',
         score: score,
         total: total,
         pct: pct,
         passed: passed,
         timeTaken: timeTaken
       });
-      this.state.examHistory = this.state.examHistory.slice(0, 10);
+      this.state.examHistory = this.state.examHistory.slice(0, 15);
 
       if (passed) {
         this.unlockAchievement('exam_certified');
@@ -3482,6 +3682,7 @@
                 <div class="q-badges-left">
                   <span class="meta-badge badge-cyan">Câu ${idx + 1}</span>
                   <span class="meta-badge badge-slate">Chương ${q.chapter} (${escapeHtml(q.section || '')})</span>
+                  ${q.lo ? `<span class="meta-badge badge-emerald">${escapeHtml(q.lo)}</span>` : ''}
                   <span class="meta-badge badge-amber">${escapeHtml(q.kLevel)}</span>
                 </div>
                 <span class="badge-pill ${isRight ? 'badge-emerald' : 'badge-rose'}">
@@ -3496,6 +3697,7 @@
               <div class="explanation-text" style="font-size:0.86rem; border-top:1px solid var(--border-subtle); padding-top:0.5rem;">
                 <strong>Giải thích chi tiết:</strong> ${escapeHtml(q.explanation)}
                 ${q.mnemonic ? `<div class="text-amber" style="margin-top:0.25rem;"><strong>Mẹo nhớ nhanh:</strong> ${escapeHtml(q.mnemonic)}</div>` : ''}
+                ${q.source ? `<div class="exam-source-note">Nguồn: ${escapeHtml(q.source)}</div>` : ''}
               </div>
             </div>
           `;
@@ -4078,18 +4280,33 @@
         return;
       }
 
+      const dist = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+      list.forEach((q) => {
+        const ch = Number(q && q.chapter);
+        if (ch >= 1 && ch <= 6) dist[ch] = (dist[ch] || 0) + 1;
+      });
+      const distBadges = [1, 2, 3, 4, 5, 6]
+        .filter((ch) => dist[ch] > 0)
+        .map((ch) => `<span class="meta-badge badge-slate">Ch${ch}: ${dist[ch]}</span>`)
+        .join('');
+
       const recent = list.slice(0, 8);
       previewEl.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
-          <span class="meta-badge badge-emerald">Đang lưu ${list.length} câu hỏi AI / Biến thể mới</span>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.55rem;">
+          <span class="meta-badge badge-emerald">Đang hiển thị ${list.length} câu hỏi AI / Biến thể mới</span>
           <button type="button" class="btn btn-sm btn-primary" id="btn-ai-launch-preview-arena">Đấu Trùm Với Bộ Câu Hỏi Này Ngay</button>
+        </div>
+        <div class="ai-dist-strip" aria-label="Phân bố số câu theo từng chương">
+          <span class="mono-label">Phân bố chương:</span>
+          ${distBadges}
         </div>
         <div style="display:flex; flex-direction:column; gap:0.65rem;">
           ${recent.map((q, idx) => `
             <div style="padding:0.75rem 0.9rem; background:var(--bg-slate-elevated); border:1px solid var(--border-subtle); border-radius:8px; font-size:0.86rem;">
-              <div style="display:flex; gap:0.4rem; margin-bottom:0.35rem;">
+              <div style="display:flex; gap:0.4rem; margin-bottom:0.35rem; flex-wrap:wrap;">
                 <span class="meta-badge badge-cyan">Câu ${idx + 1} • Chương ${q.chapter || 1}</span>
                 <span class="meta-badge badge-amber">${escapeHtml(q.kLevel || 'K2')}</span>
+                <span class="meta-badge ${q.difficulty === 'hard' ? 'badge-rose' : 'badge-outline'}">${escapeHtml(q.difficulty === 'hard' ? 'Khó' : (q.difficulty === 'easy' ? 'Dễ' : 'Vừa'))}</span>
               </div>
               <div style="font-weight:600; color:var(--text-primary); margin-bottom:0.3rem;">${escapeHtml(q.scenario)}</div>
               <div style="color:var(--emerald-bright); font-size:0.82rem;">Đáp án: ${escapeHtml((q.options && q.options[q.correct]) || '')}</div>
@@ -4289,32 +4506,46 @@
           const chVal = (safeEl('ai-gen-chapter') && safeEl('ai-gen-chapter').value) || 'all';
           const chapterId = chVal === 'all' ? 'all' : Number(chVal);
           const kLevel = (safeEl('ai-gen-klevel') && safeEl('ai-gen-klevel').value) || 'mixed';
+          const difficulty = (safeEl('ai-gen-difficulty') && safeEl('ai-gen-difficulty').value) || 'hard';
           const count = Number((safeEl('ai-gen-count') && safeEl('ai-gen-count').value) || 10);
           const statusEl = safeEl('ai-gen-status');
 
           btnGenNow.disabled = true;
-          if (statusEl) statusEl.textContent = `[AI] (${formCfg.model}) đang đọc Giáo trình ISTQB Tiếng Việt và soạn ${count} câu hỏi mới...`;
+          if (statusEl) statusEl.textContent = `[AI] (${formCfg.model}) đang đọc Giáo trình ISTQB Tiếng Việt và soạn ${count} câu hỏi (${difficulty})...`;
 
           try {
-            const aiRes = await ai.generateQuestionsFromSyllabus({ chapterId, count, kLevel });
+            const aiRes = await ai.generateQuestionsFromSyllabus({ chapterId, count, kLevel, difficulty });
             const generated = Array.isArray(aiRes) ? aiRes : (aiRes && Array.isArray(aiRes.questions) ? aiRes.questions : []);
             this._loadDataPools();
             if (statusEl) statusEl.textContent = (aiRes && aiRes.message) ? `[HOÀN THÀNH] ${aiRes.message}` : `[HOÀN THÀNH] Đã soạn xong ${generated.length} câu hỏi mới tinh từ Giáo trình!`;
             this._renderAIGeneratedPreview(generated);
-            this._showToast(`[HOÀN THÀNH] AI đã soạn xong ${generated.length} câu hỏi mới!`);
+            this._showToast(`[HOÀN THÀNH] AI đã soạn xong ${generated.length} câu hỏi đúng chương!`);
 
             if (count >= 40) {
               this.switchView('exam');
-              this.startMockExam(true, generated);
+              this.startMockExam(true, generated, {
+                enforceMatrix: chapterId === 'all',
+                difficulty,
+                examTitle: chapterId === 'all'
+                  ? 'Đề AI Chuẩn Ma Trận (40 Câu)'
+                  : `Đề AI Chuyên Đề Chương ${chapterId} (${generated.length} Câu)`
+              });
             } else if (generated.length > 0) {
               const targetCh = chapterId === 'all' ? (generated[0].chapter || 1) : chapterId;
               this.startArenaSession('chapter', targetCh, generated, `[AI] Đấu Trùm Đề Mới (${generated.length} câu)`);
             }
           } catch (err) {
-            const offlineQs = (chapterId === 'all' || chapterId === 4 || chapterId === 5)
-              ? ai.generateDynamicK3Questions(count, chapterId === 'all' ? null : chapterId)
-              : shuffleArray(this.questions.filter((q) => q.chapter === chapterId)).slice(0, count).map(_permuteQuestionOptions);
-            if (statusEl) statusEl.textContent = `[CẢNH BÁO] ${err.message || 'Lỗi gọi AI'}. Đã chuyển sang bộ câu hỏi Offline!`;
+            const plan = typeof ai.computeChapterPlan === 'function' ? ai.computeChapterPlan(count, chapterId) : null;
+            let offlineQs = [];
+            if (plan && typeof ai.rebalanceQuestionsToPlan === 'function') {
+              const seed = (chapterId === 'all' || chapterId === 4 || chapterId === 5)
+                ? ai.generateDynamicK3Questions(Math.min(20, count), chapterId === 'all' ? null : chapterId)
+                : [];
+              offlineQs = ai.rebalanceQuestionsToPlan(seed, plan, this.questions, { preferredDifficulty: difficulty }).questions;
+            } else {
+              offlineQs = shuffleArray(this.questions.filter((q) => chapterId === 'all' || q.chapter === chapterId)).slice(0, count).map(_permuteQuestionOptions);
+            }
+            if (statusEl) statusEl.textContent = `[CẢNH BÁO] ${err.message || 'Lỗi gọi AI'}. Đã chuyển sang bộ câu hỏi Offline đúng phân bố chương!`;
             this._renderAIGeneratedPreview(offlineQs);
           } finally {
             btnGenNow.disabled = false;
@@ -4329,17 +4560,27 @@
           if (!ai || typeof ai.generateDynamicK3Questions !== 'function') return;
           const chVal = (safeEl('ai-gen-chapter') && safeEl('ai-gen-chapter').value) || 'all';
           const chapterFilter = chVal === 'all' ? null : Number(chVal);
+          const difficulty = (safeEl('ai-gen-difficulty') && safeEl('ai-gen-difficulty').value) || 'hard';
           const count = Number((safeEl('ai-gen-count') && safeEl('ai-gen-count').value) || 10);
-          const dynQs = ai.generateDynamicK3Questions(count, chapterFilter);
-
-          const statusEl = safeEl('ai-gen-status');
-          if (statusEl) statusEl.textContent = `[K3] Đã tạo tức thì ${dynQs.length} câu hỏi toán K3 số liệu mới tinh (đảo cả A/B/C/D)!`;
-          this._renderAIGeneratedPreview(dynQs);
+          const dynQs = ai.generateDynamicK3Questions(Math.min(30, count), chapterFilter);
 
           if (count >= 40) {
+            const k3Ch4 = ai.generateDynamicK3Questions(8, 4);
+            const k3Ch5 = ai.generateDynamicK3Questions(5, 5);
+            const seed = k3Ch4.concat(k3Ch5);
+            const statusEl = safeEl('ai-gen-status');
+            if (statusEl) statusEl.textContent = `[K3 + MA TRẬN] Đã ghép biến thể toán K3 Ch4/Ch5 vào đề thi 40 câu chuẩn 8/6/4/11/9/2!`;
+            this._renderAIGeneratedPreview(seed);
             this.switchView('exam');
-            this.startMockExam(true, dynQs);
+            this.startMockExam(true, seed, {
+              enforceMatrix: true,
+              difficulty,
+              examTitle: 'Đề Chuẩn Ma Trận + Biến Thể K3'
+            });
           } else {
+            const statusEl = safeEl('ai-gen-status');
+            if (statusEl) statusEl.textContent = `[K3] Đã tạo tức thì ${dynQs.length} câu hỏi toán K3 số liệu mới tinh (đảo cả A/B/C/D)!`;
+            this._renderAIGeneratedPreview(dynQs);
             this.startArenaSession('k3', chapterFilter || 4, dynQs, `[K3] Đấu Trùm Biến Thể Toán (${dynQs.length} câu mới)`);
           }
         });

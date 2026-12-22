@@ -1536,6 +1536,7 @@ input:focus-visible,
   font-weight: 600;
   line-height: 1.6;
   color: var(--text-primary);
+  white-space: pre-line;
 }
 
 /* Syllabus Peek Drawer */
@@ -4189,4 +4190,235 @@ body.arena-3d-battle #view-arena .question-terminal-card {
   border-color: #DC2626;
   background: #FEF2F2;
   box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.18);
+}
+
+
+/* ==========================================================================
+   MULTI-YEAR MOCK EXAMS GRID & AI DISTRIBUTION STRIP (v4.3.0)
+   ========================================================================== */
+.exam-sets-section {
+  margin-bottom: 1.75rem;
+}
+
+.exam-sets-header {
+  margin-bottom: 0.9rem;
+}
+
+.exam-sets-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.exam-set-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  background: var(--bg-obsidian);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.05rem;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.exam-set-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--cyan);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.exam-set-card.tier-5:hover,
+.exam-set-card.tier-6:hover {
+  border-color: var(--rose-bright);
+}
+
+.exam-set-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.exam-tier-pill {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+
+.exam-tier-pill.tier-1 { color: #34d399; background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.35); }
+.exam-tier-pill.tier-2 { color: #38bdf8; background: rgba(14, 165, 233, 0.14); border-color: rgba(14, 165, 233, 0.35); }
+.exam-tier-pill.tier-3 { color: #a78bfa; background: rgba(139, 92, 246, 0.14); border-color: rgba(139, 92, 246, 0.35); }
+.exam-tier-pill.tier-4 { color: #fbbf24; background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.35); }
+.exam-tier-pill.tier-5 { color: #fb923c; background: rgba(249, 115, 22, 0.14); border-color: rgba(249, 115, 22, 0.35); }
+.exam-tier-pill.tier-6 { color: #fb7185; background: rgba(244, 63, 94, 0.16); border-color: rgba(244, 63, 94, 0.45); }
+
+.exam-set-title {
+  margin: 0.1rem 0 0;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.exam-set-desc {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+  flex: 1;
+}
+
+.exam-tier-bar {
+  height: 6px;
+  width: 100%;
+  background: var(--bg-slate-elevated);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.exam-tier-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.exam-tier-fill.tier-1 { background: linear-gradient(90deg, #10b981, #34d399); }
+.exam-tier-fill.tier-2 { background: linear-gradient(90deg, #0284c7, #38bdf8); }
+.exam-tier-fill.tier-3 { background: linear-gradient(90deg, #7c3aed, #a78bfa); }
+.exam-tier-fill.tier-4 { background: linear-gradient(90deg, #d97706, #fbbf24); }
+.exam-tier-fill.tier-5 { background: linear-gradient(90deg, #ea580c, #fb923c); }
+.exam-tier-fill.tier-6 { background: linear-gradient(90deg, #e11d48, #fb7185); }
+
+.exam-set-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.exam-set-trap {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.exam-set-btn {
+  width: 100%;
+  margin-top: 0.25rem;
+}
+
+.ai-dist-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.45rem 0.65rem;
+  margin-bottom: 0.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-obsidian);
+  border: 1px solid var(--border-subtle);
+}
+
+[data-theme="light"] .exam-set-card {
+  background: #F8FAFC;
+  border-color: #CBD5E1;
+}
+
+[data-theme="light"] .exam-tier-pill.tier-1 { color: #047857; background: #ECFDF5; border-color: #6EE7B7; }
+[data-theme="light"] .exam-tier-pill.tier-2 { color: #0369A1; background: #E0F2FE; border-color: #7DD3FC; }
+[data-theme="light"] .exam-tier-pill.tier-3 { color: #6D28D9; background: #EDE9FE; border-color: #C4B5FD; }
+[data-theme="light"] .exam-tier-pill.tier-4 { color: #B45309; background: #FEF3C7; border-color: #FCD34D; }
+[data-theme="light"] .exam-tier-pill.tier-5 { color: #C2410C; background: #FFEDD5; border-color: #FDBA74; }
+[data-theme="light"] .exam-tier-pill.tier-6 { color: #BE123C; background: #FFE4E6; border-color: #FDA4AF; }
+
+@media (max-width: 1120px) {
+  .exam-sets-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .exam-sets-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   Official ISTQB Sample Exams Section (v4.4.0)
+   ========================================================================== */
+.exam-sets-grid-official {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.exam-sets-section-official {
+  margin-bottom: 1.6rem;
+  padding-bottom: 1.4rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.exam-set-card.is-official {
+  border-color: rgba(16, 185, 129, 0.45);
+  background: linear-gradient(155deg, rgba(16, 185, 129, 0.08), var(--bg-obsidian));
+}
+
+.exam-set-card.is-official:hover {
+  border-color: #34d399;
+  box-shadow: 0 10px 26px rgba(16, 185, 129, 0.16);
+}
+
+.official-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.45);
+}
+
+.exam-tier-pill.tier-official {
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.4);
+}
+
+.exam-tier-fill.tier-official {
+  background: linear-gradient(90deg, #059669, #34d399);
+}
+
+.exam-source-note {
+  margin-top: 0.55rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+[data-theme="light"] .exam-set-card.is-official {
+  background: linear-gradient(155deg, #ECFDF5, #F8FAFC);
+  border-color: #6EE7B7;
+}
+
+[data-theme="light"] .official-badge,
+[data-theme="light"] .exam-tier-pill.tier-official {
+  color: #047857;
+  background: #D1FAE5;
+  border-color: #34D399;
+}
+
+@media (max-width: 860px) {
+  .exam-sets-grid-official {
+    grid-template-columns: 1fr;
+  }
 }

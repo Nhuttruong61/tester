@@ -163,10 +163,10 @@ window.CTFL_QUESTIONS_123 = [
     "difficulty": "easy",
     "scenario": "Theo ISTQB CTFL v4.0.1, mục tiêu nào sau đây là mục tiêu kiểm thử (test objective) hợp lệ?",
     "options": [
-      "A. Đánh giá các sản phẩm công việc như yêu cầu, thiết kế, mã nguồn và giảm mức độ rủi ro về chất lượng",
-      "B. Loại bỏ hoàn toàn nhu cầu thẩm định (validation) từ phía người dùng cuối",
-      "C. Chứng minh rằng hệ thống phần mềm hoàn toàn không còn khiếm khuyết trước khi phát hành",
-      "D. Tìm ra nguyên nhân gốc rễ và trực tiếp sửa các khiếm khuyết trong mã nguồn"
+      "A. Đánh giá sản phẩm công việc (yêu cầu, thiết kế, mã) và giảm rủi ro chất lượng",
+      "B. Loại bỏ hoàn toàn nhu cầu thẩm định (validation) từ phía người dùng cuối trong dự án",
+      "C. Chứng minh rằng hệ thống phần mềm hoàn toàn không còn khiếm khuyết nào trước khi phát hành",
+      "D. Tìm ra nguyên nhân gốc rễ và trực tiếp sửa các khiếm khuyết trong mã nguồn thay cho lập trình viên"
     ],
     "correct": 0,
     "explanation": "Mục 1.1.1 nêu rõ mục tiêu kiểm thử bao gồm đánh giá các sản phẩm công việc (requirements, user stories, design, code) và giảm rủi ro chất lượng. Việc chứng minh phần mềm hoàn toàn không còn lỗi trái với Nguyên lý 1; tìm nguyên nhân gốc rễ và trực tiếp sửa lỗi trong mã nguồn là công việc của Debugging.",
@@ -180,10 +180,10 @@ window.CTFL_QUESTIONS_123 = [
     "difficulty": "normal",
     "scenario": "Phát biểu nào sau đây phân biệt ĐÚNG giữa kiểm thử (testing) và gỡ lỗi (debugging)?",
     "options": [
-      "A. Kiểm thử động tìm ra nguyên nhân của hỏng hóc, còn gỡ lỗi chỉ kiểm tra xem bản sửa lỗi đã hoạt động chưa",
-      "B. Kiểm thử kích hoạt hỏng hóc (động) hoặc tìm khiếm khuyết (tĩnh), còn gỡ lỗi chẩn đoán nguyên nhân và loại bỏ khiếm khuyết",
-      "C. Kiểm thử tĩnh gây ra các hỏng hóc khi chạy hệ thống, còn gỡ lỗi tái hiện lại các hỏng hóc đó",
-      "D. Gỡ lỗi là một phần của hoạt động thực thi kiểm thử (test execution) do kiểm thử viên độc lập thực hiện"
+      "A. Kiểm thử động tìm ra nguyên nhân của hỏng hóc, còn gỡ lỗi chỉ xác nhận bản sửa lỗi đã hoạt động đúng trên môi trường thật",
+      "B. Kiểm thử kích hoạt hỏng hóc (động) hoặc tìm khiếm khuyết (tĩnh), còn gỡ lỗi chẩn đoán nguyên nhân và loại bỏ khiếm khuyết trong mã nguồn",
+      "C. Kiểm thử tĩnh trực tiếp gây ra hỏng hóc khi chạy hệ thống, còn gỡ lỗi tái hiện lại các hỏng hóc đó theo nhật ký hệ thống",
+      "D. Gỡ lỗi là một bước bắt buộc thuộc hoạt động thực thi kiểm thử (test execution) do kiểm thử viên độc lập trực tiếp đảm nhận"
     ],
     "correct": 1,
     "explanation": "Theo mục 1.1.2, kiểm thử động kích hoạt hỏng hóc (failures) và kiểm thử tĩnh tìm trực tiếp khiếm khuyết (defects). Gỡ lỗi (debugging) bao gồm tái hiện hỏng hóc, chẩn đoán tìm defect và sửa defect.",
@@ -214,10 +214,10 @@ window.CTFL_QUESTIONS_123 = [
     "difficulty": "normal",
     "scenario": "Kiểm thử đóng góp vào sự thành công của dự án theo cách TRỰC TIẾP (directly) và GIÁN TIẾP (indirectly) như thế nào?",
     "options": [
-      "A. Gián tiếp cung cấp số liệu cho quyết định phát hành và trực tiếp lập trình tính năng mới",
-      "B. Trực tiếp sửa lỗi trong mã nguồn và gián tiếp viết lại tài liệu yêu cầu",
-      "C. Trực tiếp thay thế hoàn toàn sự tham gia của người dùng và gián tiếp quản lý ngân sách dự án",
-      "D. Gián tiếp giúp tạo ra đối tượng kiểm thử chất lượng cao hơn (nhờ phát hiện lỗi để gỡ bỏ) và trực tiếp đánh giá chất lượng ở các giai đoạn SDLC"
+      "A. Gián tiếp cung cấp số liệu cho quyết định phát hành sản phẩm và trực tiếp lập trình bổ sung các tính năng mới",
+      "B. Trực tiếp sửa các khiếm khuyết trong mã nguồn và gián tiếp viết lại toàn bộ tài liệu đặc tả yêu cầu hệ thống",
+      "C. Trực tiếp thay thế hoàn toàn vai trò phản hồi của người dùng và gián tiếp kiểm soát ngân sách toàn bộ dự án",
+      "D. Gián tiếp nâng chất lượng qua việc phát hiện lỗi để sửa và trực tiếp đánh giá chất lượng đối tượng kiểm thử"
     ],
     "correct": 3,
     "explanation": "Theo mục 1.2.1, kiểm thử phát hiện defect để từ đó gỡ lỗi loại bỏ chúng (gián tiếp nâng cao chất lượng) và trực tiếp đo lường/đánh giá chất lượng đối tượng kiểm thử phục vụ quyết định quản lý (như release).",
@@ -231,10 +231,10 @@ window.CTFL_QUESTIONS_123 = [
     "difficulty": "easy",
     "scenario": "Sự khác biệt cốt lõi giữa Kiểm thử (Testing) và Đảm bảo Chất lượng (Quality Assurance - QA) là gì?",
     "options": [
-      "A. Kiểm thử là một hình thức Kiểm soát chất lượng (QC) hướng sản phẩm, mang tính khắc phục; QA là hướng quy trình, mang tính phòng ngừa",
-      "B. Kiểm thử là hướng quy trình (process-oriented) và phòng ngừa; QA là hướng sản phẩm (product-oriented) và khắc phục",
-      "C. Kiểm thử và QA là hai thuật ngữ đồng nghĩa hoàn toàn trong tiêu chuẩn ISTQB",
-      "D. QA chỉ áp dụng cho nhóm kiểm thử, còn Kiểm thử là trách nhiệm của riêng ban giám đốc"
+      "A. Kiểm thử thuộc QC (hướng sản phẩm, khắc phục); QA hướng quy trình, phòng ngừa",
+      "B. Kiểm thử hướng quy trình, phòng ngừa; QA hướng sản phẩm, khắc phục",
+      "C. Kiểm thử và QA là hai thuật ngữ đồng nghĩa, thay thế nhau ở mọi tình huống",
+      "D. QA chỉ thuộc đội kiểm thử độc lập; Kiểm thử là trách nhiệm của ban giám đốc"
     ],
     "correct": 0,
     "explanation": "Theo mục 1.2.2, Testing là hình thức chính của QC (hướng sản phẩm, khắc phục - corrective), còn QA là hướng quy trình, mang tính phòng ngừa (preventive) và là trách nhiệm của mọi người.",
@@ -250,7 +250,7 @@ window.CTFL_QUESTIONS_123 = [
     "options": [
       "A. Hiểu nhầm công thức = Root cause; Code viết sai = Error; Tiền lãi hiển thị sai = Defect; Áp lực tiến độ = Failure",
       "B. Áp lực tiến độ = Root cause; Hiểu nhầm công thức = Error; Code viết sai = Defect; Tiền lãi hiển thị sai khi chạy = Failure",
-      "C. Code viết sai = Root cause; Tiền lãi hiển thị sai = Error; Khiếu nại khách hàng = Failure",
+      "C. Code viết sai = Root cause; Hiểu nhầm công thức = Error; Áp lực tiến độ = Defect; Khiếu nại khách hàng = Failure",
       "D. Áp lực tiến độ = Error; Hiểu nhầm công thức = Defect; Code sai = Failure; Tiền lãi hiển thị sai = Root cause"
     ],
     "correct": 1,
@@ -265,9 +265,9 @@ window.CTFL_QUESTIONS_123 = [
     "difficulty": "normal",
     "scenario": "Nhóm kiểm thử chạy đi chạy lại cùng một bộ 200 kịch bản kiểm thử hồi quy suốt 6 tháng và không tìm thêm được bất kỳ lỗi mới nào ở các bản phát hành gần đây, dù khách hàng vẫn báo lỗi ở các luồng mới. Nguyên lý kiểm thử nào giải thích hiện tượng này?",
     "options": [
-      "A. Kiểm thử sớm (Early testing)",
-      "B. Sự phân cụm khiếm khuyết (Defects cluster together)",
-      "C. Các bài kiểm thử bị thoái hóa / Nghịch lý thuốc trừ sâu (Tests wear out)",
+      "A. Kiểm thử sớm tiết kiệm thời gian và chi phí (Early testing)",
+      "B. Sự phân cụm khiếm khuyết theo nguyên lý Pareto (Defects cluster)",
+      "C. Các bài kiểm thử bị thoái hóa (Tests wear out)",
       "D. Ảo tưởng về sự không có khiếm khuyết (Absence-of-defects fallacy)"
     ],
     "correct": 2,
@@ -333,10 +333,10 @@ window.CTFL_QUESTIONS_123 = [
     "difficulty": "normal",
     "scenario": "Hoạt động nào sau đây được thực hiện trong giai đoạn Thiết kế kiểm thử (Test design)?",
     "options": [
-      "A. Xác định tiêu chí bắt đầu (entry criteria) và tiêu chí kết thúc (exit criteria) cho dự án",
-      "B. Sắp xếp các thủ tục kiểm thử vào lịch trình thực thi và tạo các kịch bản kiểm thử tự động",
-      "C. Thiết kế các ca kiểm thử (test cases), xác định dữ liệu kiểm thử tiềm năng và thiết kế môi trường kiểm thử",
-      "D. Lưu trữ testware, tổng kết bài học kinh nghiệm và viết báo cáo hoàn tất kiểm thử"
+      "A. Xác định tiêu chí bắt đầu (entry criteria) và tiêu chí kết thúc (exit criteria) cho từng cấp độ kiểm thử",
+      "B. Sắp xếp các thủ tục kiểm thử vào lịch trình thực thi và xây dựng các kịch bản kiểm thử tự động",
+      "C. Thiết kế ca kiểm thử, xác định dữ liệu kiểm thử và môi trường kiểm thử",
+      "D. Lưu trữ testware, tổng kết bài học kinh nghiệm và soạn báo cáo hoàn tất kiểm thử của dự án"
     ],
     "correct": 2,
     "explanation": "Theo mục 1.4.1, Test design trả lời câu hỏi 'Kiểm thử như thế nào?' bằng cách áp dụng các kỹ thuật kiểm thử để thiết kế test cases, test charters, xác định test data coverage và thiết kế môi trường kiểm thử.",
@@ -350,10 +350,10 @@ window.CTFL_QUESTIONS_123 = [
     "difficulty": "normal",
     "scenario": "Sự khác biệt giữa Giám sát kiểm thử (Test monitoring) và Kiểm soát kiểm thử (Test control) là gì?",
     "options": [
-      "A. Giám sát là việc viết báo cáo lỗi; Kiểm soát là việc gỡ lỗi trong mã nguồn",
-      "B. Giám sát do lập trình viên thực hiện; Kiểm soát do khách hàng thực hiện",
-      "C. Giám sát chỉ diễn ra khi kết thúc dự án; Kiểm soát chỉ diễn ra trước khi bắt đầu dự án",
-      "D. Giám sát là thu thập thông tin và đánh giá tiến độ liên tục; Kiểm soát là sử dụng thông tin đó để đưa ra các hành động điều chỉnh hướng đi"
+      "A. Giám sát là lập báo cáo lỗi sau chạy test; Kiểm soát là việc gỡ lỗi và sửa mã nguồn",
+      "B. Giám sát do Dev thực hiện khi viết mã; Kiểm soát do khách hàng làm khi nghiệm thu cuối",
+      "C. Giám sát chỉ làm một lần khi đóng dự án; Kiểm soát làm trước khi lập kế hoạch test",
+      "D. Giám sát thu thập số liệu đánh giá tiến độ; Kiểm soát dùng thông tin đó để điều chỉnh hướng đi"
     ],
     "correct": 3,
     "explanation": "Theo mục 1.4.1, Test monitoring liên tục kiểm tra mọi hoạt động kiểm thử và so sánh tiến độ thực tế với kế hoạch; Test control sử dụng thông tin từ giám sát để đưa ra các chỉ đạo/hành động khắc phục nhằm đạt mục tiêu.",
@@ -384,10 +384,10 @@ window.CTFL_QUESTIONS_123 = [
     "difficulty": "normal",
     "scenario": "Việc thiết lập và duy trì khả năng truy vết hai chiều (traceability) giữa cơ sở kiểm thử (test basis) và các sản phẩm kiểm thử (testware) mang lại giá trị nào sau đây?",
     "options": [
-      "A. Tự động sửa mọi lỗi biên dịch trong mã nguồn mà không cần lập trình viên",
-      "B. Đánh giá chính xác độ bao phủ yêu cầu, xác định tác động của các thay đổi và tính toán rủi ro tồn đọng",
-      "C. Thay thế hoàn toàn hoạt động lập kế hoạch kiểm thử và quản lý rủi ro",
-      "D. Đảm bảo kiểm thử vét cạn 100% mọi tổ hợp đầu vào của hệ thống"
+      "A. Tự động phát hiện và sửa chữa mọi lỗi biên dịch trong mã nguồn mà không cần sự can thiệp của lập trình viên",
+      "B. Đánh giá chính xác độ bao phủ yêu cầu, xác định tác động khi có thay đổi và đánh giá mức độ rủi ro tồn đọng của sản phẩm",
+      "C. Thay thế hoàn toàn các hoạt động lập kế hoạch kiểm thử, quản lý rủi ro và báo cáo tiến độ của dự án",
+      "D. Đảm bảo kiểm thử vét cạn 100% mọi tổ hợp dữ liệu đầu vào cũng như các trạng thái nội tại của hệ thống"
     ],
     "correct": 1,
     "explanation": "Theo mục 1.4.4, khả năng truy vết giúp đánh giá độ bao phủ (coverage), phân tích tác động khi yêu cầu thay đổi (impact analysis), hỗ trợ kiểm toán (audits) và đánh giá chất lượng sản phẩm/rủi ro tồn đọng.",
@@ -401,10 +401,10 @@ window.CTFL_QUESTIONS_123 = [
     "difficulty": "normal",
     "scenario": "Theo ISTQB CTFL v4.0.1, nhiệm vụ nào sau đây thuộc về vai trò Quản lý kiểm thử (Test management role) thay vì vai trò Kiểm thử (Testing role)?",
     "options": [
-      "A. Thực thi các bài kiểm thử và ghi chép kết quả vào nhật ký kiểm thử",
-      "B. Chuẩn bị dữ liệu kiểm thử và viết kịch bản kiểm thử tự động ở cấp độ thành phần",
-      "C. Lập kế hoạch kiểm thử, giám sát - kiểm soát tiến độ và viết báo cáo hoàn tất kiểm thử",
-      "D. Phân tích cơ sở kiểm thử và thiết kế các ca kiểm thử chi tiết"
+      "A. Thực thi các bài kiểm thử và ghi chép đầy đủ kết quả thực tế vào nhật ký kiểm thử hằng ngày",
+      "B. Chuẩn bị dữ liệu kiểm thử và viết kịch bản kiểm thử tự động ở cấp độ thành phần (unit test)",
+      "C. Lập kế hoạch, giám sát - kiểm soát tiến độ và viết báo cáo hoàn tất kiểm thử",
+      "D. Phân tích cơ sở kiểm thử để định nghĩa điều kiện kiểm thử và thiết kế các ca kiểm thử chi tiết"
     ],
     "correct": 2,
     "explanation": "Theo mục 1.4.5, vai trò Quản lý kiểm thử chịu trách nhiệm tổng thể về tiến trình kiểm thử, đặc biệt là Test planning, Test monitoring & control, và Test completion. Vai trò Kiểm thử tập trung vào kỹ thuật (Analysis, Design, Implementation, Execution).",
@@ -435,10 +435,10 @@ window.CTFL_QUESTIONS_123 = [
     "difficulty": "easy",
     "scenario": "Ưu điểm chính của cách tiếp cận toàn nhóm (Whole-team approach) là gì?",
     "options": [
-      "A. Mọi thành viên trong nhóm có kỹ năng cần thiết đều có thể thực hiện nhiệm vụ bất kỳ, cùng chia sẻ trách nhiệm về chất lượng và tăng cường sức mạnh tổng hợp",
-      "B. Chỉ có các kiểm thử viên mới được phép thực hiện bất kỳ hoạt động kiểm thử nào",
-      "C. Loại bỏ hoàn toàn nhu cầu kiểm thử chấp nhận của người dùng và đại diện kinh doanh",
-      "D. Tách biệt hoàn toàn nhóm kiểm thử sang một tòa nhà khác để tránh giao tiếp với lập trình viên"
+      "A. Cả nhóm chia sẻ trách nhiệm chất lượng, tận dụng đa dạng kỹ năng để hỗ trợ lẫn nhau",
+      "B. Chỉ riêng kiểm thử viên mới được phép thực hiện các hoạt động kiểm thử trong Sprint",
+      "C. Loại bỏ nhu cầu kiểm thử chấp nhận của người dùng và đại diện bộ phận kinh doanh",
+      "D. Tách biệt đội kiểm thử sang phòng ban độc lập nhằm hạn chế giao tiếp với Dev"
     ],
     "correct": 0,
     "explanation": "Theo mục 1.5.2, Whole-team approach cho phép mọi thành viên cùng chia sẻ trách nhiệm chất lượng, tận dụng đa dạng kỹ năng, cải thiện giao tiếp và tạo sức mạnh tổng hợp (synergy) cho cả nhóm.",
@@ -449,13 +449,13 @@ window.CTFL_QUESTIONS_123 = [
     "chapter": 1,
     "section": "1.5.3",
     "kLevel": "K2",
-    "difficulty": "normal",
+    "difficulty": "hard",
     "scenario": "Lợi ích chính và hạn chế tiềm ẩn của việc có mức độ độc lập cao trong kiểm thử (ví dụ: nhóm kiểm thử độc lập hoặc bên thứ ba) là gì?",
     "options": [
-      "A. Lợi ích: Luôn rút ngắn 50% thời gian phát hành; Hạn chế: Không thể thực hiện kiểm thử hệ thống",
-      "B. Lợi ích: Tìm ra các loại lỗi khác nhờ góc nhìn khách quan không thiên kiến; Hạn chế: Dễ bị cô lập, thiếu giao tiếp và lập trình viên có thể giảm tinh thần trách nhiệm với chất lượng",
-      "C. Lợi ích: Thay thế hoàn toàn kiểm thử thành phần; Hạn chế: Làm tăng số lượng lỗi do phần cứng gây ra",
-      "D. Lợi ích: Không tốn chi phí chuyển giao kiến thức; Hạn chế: Kiểm thử viên có cùng định kiến nhận thức giống hệt tác giả viết code"
+      "A. Lợi ích: Luôn rút ngắn một nửa thời gian phát hành; Hạn chế: Không thể áp dụng cho kiểm thử hệ thống hoặc kiểm thử chấp nhận",
+      "B. Lợi ích: Góc nhìn khách quan bắt lỗi khác; Hạn chế: Dễ bị cô lập và giảm tinh thần đồng sở hữu chất lượng",
+      "C. Lợi ích: Thay thế hoàn toàn kiểm thử thành phần của Dev; Hạn chế: Làm tăng tỷ lệ lỗi phần cứng trên môi trường vận hành",
+      "D. Lợi ích: Không tốn chi phí chuyển giao nghiệp vụ; Hạn chế: Kiểm thử viên mang cùng định kiến nhận thức giống hệt tác giả viết code"
     ],
     "correct": 1,
     "explanation": "Theo mục 1.5.3, kiểm thử viên độc lập có nền tảng và góc nhìn khác với tác giả nên phát hiện được các giả định sai lầm, nhưng nhược điểm là dễ bị cô lập khỏi nhóm phát triển, giao tiếp chậm hoặc tạo tâm lý đối đầu.",
@@ -469,10 +469,10 @@ window.CTFL_QUESTIONS_123 = [
     "difficulty": "normal",
     "scenario": "Sự khác biệt chính về hoạt động kiểm thử giữa mô hình phát triển tuần tự (Sequential models như V-model) và mô hình phát triển lặp/tăng trưởng (Iterative & Incremental models như Agile Scrum) là gì?",
     "options": [
-      "A. Trong mô hình tuần tự, kiểm thử động diễn ra ngay từ giai đoạn yêu cầu; trong Agile, kiểm thử chỉ diễn ra ở cuối dự án",
-      "B. Mô hình tuần tự không cần tài liệu thiết kế kiểm thử, còn Agile yêu cầu tài liệu kế hoạch kiểm thử đồ sộ trước khi viết code",
-      "C. Trong mô hình tuần tự, kiểm thử tĩnh được thực hiện sớm nhưng kiểm thử động thường thực hiện muộn hơn; trong Agile, mỗi vòng lặp đều thực hiện cả kiểm thử tĩnh và động liên tục",
-      "D. Mô hình Agile không cần kiểm thử hồi quy, trong khi mô hình tuần tự phải chạy kiểm thử hồi quy mỗi ngày"
+      "A. Tuần tự chạy kiểm thử động từ yêu cầu; Agile chỉ chạy kiểm thử khi đóng gói cuối",
+      "B. Tuần tự không cần thiết kế test; Agile bắt buộc lập kế hoạch test đồ sộ từ đầu",
+      "C. Tuần tự: kiểm thử tĩnh sớm, động muộn; Lặp/Agile: cả tĩnh và động diễn ra liên tục mỗi vòng lặp",
+      "D. Agile bỏ hẳn kiểm thử hồi quy; Tuần tự chạy kiểm thử hồi quy sau mỗi giờ làm việc"
     ],
     "correct": 2,
     "explanation": "Theo mục 2.1.1, ở mô hình tuần tự, phân tích và duyệt tĩnh diễn ra sớm nhưng kiểm thử động phải đợi đến khi code được xây dựng ở các pha sau; ở mô hình lặp/tăng trưởng, mỗi vòng lặp đều có kiểm thử tĩnh và động cùng nhu cầu hồi quy liên tục.",
@@ -503,10 +503,10 @@ window.CTFL_QUESTIONS_123 = [
     "difficulty": "normal",
     "scenario": "Thực hành nào sau đây là ví dụ ĐIỂN HÌNH của cách tiếp cận Dịch chuyển sang trái (Shift-Left) trong kiểm thử?",
     "options": [
-      "A. Rà soát đặc tả yêu cầu sớm, viết các ca kiểm thử trước khi viết mã nguồn và tích hợp phân tích tĩnh tự động vào quy trình CI",
-      "B. Bỏ qua kiểm thử thành phần và kiểm thử tích hợp để tập trung toàn bộ ngân sách cho kiểm thử chấp nhận",
-      "C. Đợi đến khi hoàn tất toàn bộ mã nguồn của hệ thống rồi mới bắt đầu phân tích yêu cầu và viết test case",
-      "D. Chuyển toàn bộ trách nhiệm kiểm thử cho người dùng cuối sau khi phần mềm đã lên môi trường Production"
+      "A. Duyệt đặc tả yêu cầu sớm, viết các ca kiểm thử trước khi lập trình và tích hợp phân tích tĩnh tự động vào đường ống CI",
+      "B. Bỏ qua kiểm thử thành phần và kiểm thử tích hợp để dồn toàn bộ ngân sách cho kiểm thử chấp nhận của khách hàng",
+      "C. Đợi đến khi hoàn tất toàn bộ mã nguồn của hệ thống rồi mới bắt đầu phân tích yêu cầu và thiết kế các ca kiểm thử",
+      "D. Chuyển toàn bộ trách nhiệm kiểm thử sang người dùng cuối sau khi phần mềm đã được triển khai trên môi trường thật"
     ],
     "correct": 0,
     "explanation": "Theo mục 2.1.3, Shift-Left là thực hiện các hoạt động kiểm thử sớm hơn trong SDLC, như duyệt đặc tả, viết test case trước khi code, áp dụng TDD/ATDD/BDD, phân tích tĩnh trước khi đẩy code vào CI và kiểm thử phi chức năng sớm.",
@@ -520,10 +520,10 @@ window.CTFL_QUESTIONS_123 = [
     "difficulty": "normal",
     "scenario": "Việc áp dụng DevOps và đường ống CI/CD mang lại lợi ích và thách thức nào đối với hoạt động kiểm thử?",
     "options": [
-      "A. Loại bỏ hoàn toàn nhu cầu kiểm thử thủ công và kiểm thử thăm dò",
-      "B. Cung cấp phản hồi nhanh về chất lượng mã nguồn, thúc đẩy tự động hóa kiểm thử hồi quy, nhưng vẫn cần đầu tư thiết lập môi trường và duy trì bộ test tự động",
-      "C. Làm chậm tốc độ phát hành phần mềm do phải chờ phê duyệt thủ công ở mọi bước biên dịch",
-      "D. Chỉ hỗ trợ kiểm thử tĩnh và không cho phép chạy các bài kiểm thử động"
+      "A. Loại bỏ hoàn toàn nhu cầu kiểm thử thủ công, kiểm thử khả dụng và kiểm thử thăm dò của con người",
+      "B. Phản hồi chất lượng nhanh và đẩy mạnh tự động hóa hồi quy, nhưng tốn công bảo trì test",
+      "C. Làm chậm tốc độ phát hành phần mềm do bắt buộc chờ phê duyệt thủ công ở từng bước biên dịch mã nguồn",
+      "D. Chỉ hỗ trợ kiểm thử tĩnh và phân tích cú pháp, không cho phép thực thi tự động các bài kiểm thử động"
     ],
     "correct": 1,
     "explanation": "Theo mục 2.1.4, DevOps và CI/CD cung cấp phản hồi nhanh, giảm rủi ro hồi quy nhờ kiểm thử tự động liên tục, thúc đẩy Shift-Left, nhưng có thách thức về chi phí thiết lập đường ống, bảo trì test tự động và vẫn cần kiểm thử thủ công.",
@@ -537,10 +537,10 @@ window.CTFL_QUESTIONS_123 = [
     "difficulty": "easy",
     "scenario": "Buổi họp Cải tiến (Retrospective) vào cuối mỗi vòng lặp mang lại lợi ích gì cho hoạt động kiểm thử?",
     "options": [
-      "A. Thay thế hoàn toàn cho hoạt động thực thi kiểm thử chấp nhận của khách hàng",
-      "B. Đóng băng mọi thay đổi quy trình trong suốt phần còn lại của dự án",
-      "C. Cải thiện hiệu quả tạo test case, nâng cao chất lượng cơ sở kiểm thử và tăng cường sự hợp tác giữa phát triển với kiểm thử dựa trên bài học thực tế",
-      "D. Xác định cá nhân làm phát sinh nhiều lỗi nhất để phạt trừ lương"
+      "A. Thay thế hoàn toàn cho kiểm thử chấp nhận và nghiệm thu của khách hàng cuối",
+      "B. Đóng băng mọi thay đổi quy trình và công cụ trong suốt phần còn lại dự án",
+      "C. Rút kinh nghiệm để cải tiến quy trình, testware và sự hợp tác trong nhóm",
+      "D. Xác định cá nhân Dev tạo nhiều lỗi nhất để áp dụng hình thức phạt lương"
     ],
     "correct": 2,
     "explanation": "Theo mục 2.1.5, họp Cải tiến (Retrospective) giúp nhóm thảo luận điều gì đã làm tốt, điều gì chưa tốt và thống nhất các hành động cải tiến quy trình phát triển cũng như kiểm thử ở vòng lặp kế tiếp.",
@@ -588,10 +588,10 @@ window.CTFL_QUESTIONS_123 = [
     "difficulty": "normal",
     "scenario": "Phân biệt ĐÚNG giữa Kiểm thử Alpha (Alpha testing) và Kiểm thử Beta (Beta testing) trong Kiểm thử chấp nhận?",
     "options": [
-      "A. Alpha chỉ kiểm tra mã nguồn tĩnh; Beta chỉ kiểm tra sao lưu dữ liệu hệ thống",
-      "B. Alpha được thực hiện tại địa điểm của tổ chức phát triển (không có sự tham gia của nhóm phát triển); Beta được thực hiện bởi người dùng thực tế tại chính địa điểm/môi trường của họ",
-      "C. Alpha dành cho phần mềm thương mại đóng gói, còn Beta chỉ dành cho kiểm thử đơn vị",
-      "D. Alpha được thực hiện tại địa điểm của khách hàng; Beta được thực hiện tại địa điểm của nhóm phát triển"
+      "A. Alpha chỉ kiểm tra cấu trúc mã nguồn tĩnh; Beta chỉ kiểm tra quy trình sao lưu và khôi phục dữ liệu hệ thống",
+      "B. Alpha chạy tại nhà phát triển; Beta chạy bởi người dùng thật tại môi trường họ",
+      "C. Alpha chỉ dành cho phần mềm thương mại đóng gói đại trà, còn Beta chỉ áp dụng riêng cho kiểm thử đơn vị của Dev",
+      "D. Alpha thực hiện tại địa điểm thực tế của khách hàng; Beta thực hiện tại phòng kiểm thử nội bộ của nhóm phát triển"
     ],
     "correct": 1,
     "explanation": "Theo mục 2.2.1, Alpha testing được thực hiện tại địa điểm của tổ chức phát triển bởi người dùng tiềm năng hoặc nhóm độc lập; Beta testing được thực hiện bởi người dùng thực tế tại địa điểm riêng của họ.",
@@ -622,10 +622,10 @@ window.CTFL_QUESTIONS_123 = [
     "difficulty": "easy",
     "scenario": "Sự khác biệt giữa Kiểm thử chức năng (Functional testing) và Kiểm thử phi chức năng (Non-functional testing) là gì?",
     "options": [
-      "A. Kiểm thử chức năng đánh giá hệ thống hoạt động tốt như thế nào (How well); Kiểm thử phi chức năng đánh giá hệ thống làm cái gì (What)",
-      "B. Kiểm thử chức năng chỉ áp dụng ở cấp độ thành phần; Kiểm thử phi chức năng chỉ áp dụng ở cấp độ chấp nhận",
-      "C. Kiểm thử chức năng luôn là hộp trắng; Kiểm thử phi chức năng luôn là hộp đen",
-      "D. Kiểm thử chức năng đánh giá các chức năng mà hệ thống phải thực hiện (What); Kiểm thử phi chức năng đánh giá các thuộc tính như hiệu năng, bảo mật, tính khả dụng (How well)"
+      "A. Chức năng đánh giá làm tốt như thế nào (How well); Phi chức năng đánh giá làm cái gì (What)",
+      "B. Chức năng chỉ áp dụng ở cấp thành phần; Phi chức năng chỉ chạy ở cấp độ chấp nhận cuối",
+      "C. Chức năng bắt buộc dùng hộp trắng; Phi chức năng bắt buộc dùng kỹ thuật theo kinh nghiệm",
+      "D. Chức năng kiểm tra hệ thống làm gì (What); Phi chức năng kiểm tra làm tốt ra sao (How well)"
     ],
     "correct": 3,
     "explanation": "Theo mục 2.2.2, Functional testing kiểm tra 'hệ thống làm cái gì' (What), còn Non-functional testing kiểm tra 'hệ thống thực hiện tốt như thế nào' (How well). Cả hai đều có thể thực hiện ở mọi cấp độ kiểm thử.",
@@ -639,10 +639,10 @@ window.CTFL_QUESTIONS_123 = [
     "difficulty": "normal",
     "scenario": "Phát biểu nào sau đây ĐÚNG khi so sánh Kiểm thử hộp đen (Black-box testing) và Kiểm thử hộp trắng (White-box testing)?",
     "options": [
-      "A. Kiểm thử hộp đen suy xuất ca kiểm thử từ tài liệu đặc tả mà không quan tâm cấu trúc bên trong; Kiểm thử hộp trắng suy xuất ca kiểm thử từ cấu trúc nội tại, mã nguồn hoặc kiến trúc của hệ thống",
-      "B. Kiểm thử hộp trắng không bao giờ được áp dụng cho kiểm thử tĩnh hoặc kiểm thử tích hợp",
-      "C. Kiểm thử hộp đen chỉ dùng cho kiểm thử phi chức năng, còn hộp trắng chỉ dùng cho kiểm thử chức năng",
-      "D. Kiểm thử hộp đen dựa trên cấu trúc mã nguồn bên trong; Kiểm thử hộp trắng chỉ dựa vào tài liệu đặc tả bên ngoài"
+      "A. Hộp đen dựa trên đặc tả hành vi bên ngoài; Hộp trắng dựa trên cấu trúc nội tại hệ thống",
+      "B. Hộp trắng không bao giờ áp dụng cho kiểm thử tĩnh, kiểm thử thành phần hay tích hợp",
+      "C. Hộp đen chỉ dùng cho phi chức năng; Hộp trắng chỉ dùng cho kiểm thử chức năng nghiệp vụ",
+      "D. Hộp đen suy xuất test từ mã nguồn bên trong; Hộp trắng chỉ dựa vào tài liệu đặc tả"
     ],
     "correct": 0,
     "explanation": "Theo mục 2.2.2, Black-box testing dựa trên hành vi bên ngoài/đặc tả không phụ thuộc vào cấu trúc nội tại; White-box testing dựa trên cấu trúc nội tại, thiết kế, mã nguồn hoặc luồng dữ liệu.",
@@ -673,10 +673,10 @@ window.CTFL_QUESTIONS_123 = [
     "difficulty": "normal",
     "scenario": "Theo ISTQB CTFL v4.0.1, ba yếu tố kích hoạt (triggers) chính cho Kiểm thử bảo trì (Maintenance testing) trên một hệ thống đang vận hành là gì?",
     "options": [
-      "A. Lập kế hoạch dự án mới, Tuyển dụng kiểm thử viên mới và Mua công cụ quản lý lỗi mới",
-      "B. Kiểm thử đơn vị, Kiểm thử tích hợp và Kiểm thử hệ thống",
-      "C. Sửa đổi (Modification), Di chuyển/Chuyển đổi (Migration) và Ngừng hoạt động/Nghỉ hưu hệ thống (Retirement)",
-      "D. Phân tích tĩnh, Duyệt kỹ thuật và Thanh tra mã nguồn"
+      "A. Lập kế hoạch dự án mới, Tuyển dụng kiểm thử viên mới và Triển khai mua sắm công cụ quản lý lỗi",
+      "B. Kiểm thử đơn vị cô lập, Kiểm thử tích hợp thành phần và Kiểm thử hệ thống đầu-cuối",
+      "C. Sửa đổi (Modification), Di chuyển nền tảng (Migration) và Ngừng hoạt động (Retirement)",
+      "D. Phân tích mã tĩnh tự động, Duyệt kỹ thuật đồng cấp và Thanh tra chính thức mã nguồn"
     ],
     "correct": 2,
     "explanation": "Theo mục 2.3, các yếu tố kích hoạt Kiểm thử bảo trì được phân loại thành: Sửa đổi (nâng cấp/khắc phục), Di chuyển sang nền tảng mới (Migration) và Ngừng hoạt động ứng dụng (Retirement).",
@@ -690,10 +690,10 @@ window.CTFL_QUESTIONS_123 = [
     "difficulty": "normal",
     "scenario": "Khi một hệ thống kế toán cũ ngừng hoạt động (Retirement / Decommissioning), hoạt động kiểm thử bảo trì cần tập trung vào điều gì?",
     "options": [
-      "A. Viết lại toàn bộ mã nguồn của hệ thống cũ bằng ngôn ngữ lập trình mới",
-      "B. Không cần thực hiện bất kỳ hoạt động kiểm thử nào khi hệ thống nghỉ hưu",
-      "C. Kiểm thử các tính năng giao diện người dùng mới vừa được thêm vào hệ thống cũ",
-      "D. Kiểm thử việc lưu trữ dữ liệu (data archiving) và khả năng khôi phục/truy xuất dữ liệu trong thời gian lưu trữ theo quy định pháp luật"
+      "A. Viết lại toàn bộ mã nguồn của hệ thống kế toán cũ bằng một ngôn ngữ lập trình hiện đại hơn",
+      "B. Không cần thực hiện bất kỳ hoạt động kiểm thử bảo trì nào một khi hệ thống cũ đã có lịch ngừng chạy",
+      "C. Kiểm thử các tính năng giao diện người dùng mới vừa được thiết kế bổ sung cho hệ thống chuẩn bị tắt",
+      "D. Kiểm thử việc lưu trữ (archiving) và khả năng khôi phục dữ liệu lịch sử theo quy định"
     ],
     "correct": 3,
     "explanation": "Theo mục 2.3, khi một ứng dụng ngừng hoạt động (retirement), việc kiểm thử việc lưu trữ dữ liệu lâu dài (archiving) hoặc quy trình khôi phục/truy xuất dữ liệu là cần thiết để đáp ứng yêu cầu pháp lý.",
@@ -707,10 +707,10 @@ window.CTFL_QUESTIONS_123 = [
     "difficulty": "easy",
     "scenario": "Phạm vi của Kiểm thử bảo trì (Scope of maintenance testing) phụ thuộc vào ba yếu tố chính nào?",
     "options": [
-      "A. Mức độ thay đổi (degree of risk of change), kích thước của hệ thống hiện có và mức độ rủi ro của thay đổi",
-      "B. Chỉ phụ thuộc vào ngân sách quảng cáo sản phẩm",
-      "C. Số lượng lập trình viên, loại màn hình máy tính và múi giờ làm việc",
-      "D. Chỉ phụ thuộc duy nhất vào số lượng dòng mã nguồn được xóa đi"
+      "A. Mức độ rủi ro của thay đổi, kích thước hệ thống và quy mô thay đổi",
+      "B. Chỉ phụ thuộc vào ngân sách quảng cáo sản phẩm và chiến dịch tiếp thị quý tiếp theo",
+      "C. Số lượng lập trình viên hiện có, loại màn hình máy tính và múi giờ làm việc của nhóm",
+      "D. Chỉ phụ thuộc duy nhất vào tổng số dòng mã nguồn cũ đã bị xóa bỏ khỏi kho lưu trữ"
     ],
     "correct": 0,
     "explanation": "Theo mục 2.3, phạm vi kiểm thử bảo trì phụ thuộc vào: mức độ rủi ro của thay đổi, kích thước của hệ thống hiện có, và quy mô của thay đổi đó.",
@@ -724,9 +724,9 @@ window.CTFL_QUESTIONS_123 = [
     "difficulty": "easy",
     "scenario": "Sản phẩm công việc nào sau đây KHÔNG phù hợp để áp dụng Kiểm thử tĩnh (Static testing)?",
     "options": [
-      "A. Mã nguồn, kế hoạch kiểm thử, các ca kiểm thử và hợp đồng dự án",
-      "B. Mã thực thi của bên thứ ba đã được biên dịch/mã hóa mà con người hoặc công cụ không thể đọc hiểu cấu trúc",
-      "C. Mô hình kiến trúc hệ thống và hướng dẫn sử dụng dành cho khách hàng",
+      "A. Mã nguồn, kế hoạch kiểm thử, các ca kiểm thử và tài liệu hợp đồng dự án",
+      "B. Mã thực thi bên thứ ba đã mã hóa, không thể đọc hay phân tích cấu trúc",
+      "C. Mô hình kiến trúc hệ thống và tài liệu hướng dẫn sử dụng dành cho khách hàng cuối",
       "D. Tài liệu đặc tả yêu cầu, câu chuyện người dùng (User stories) và tiêu chí chấp nhận"
     ],
     "correct": 1,
@@ -741,9 +741,9 @@ window.CTFL_QUESTIONS_123 = [
     "difficulty": "normal",
     "scenario": "Giá trị nổi bật của Kiểm thử tĩnh (Static testing) là gì?",
     "options": [
-      "A. Thay thế hoàn toàn nhu cầu thực hiện kiểm thử động ở mọi cấp độ",
+      "A. Thay thế hoàn toàn nhu cầu thực hiện kiểm thử động ở tất cả các cấp độ kiểm thử trong dự án",
       "B. Chỉ có thể thực hiện sau khi phần mềm đã được biên dịch và triển khai hoàn chỉnh lên máy chủ thật",
-      "C. Phát hiện khiếm khuyết ở giai đoạn sớm nhất trong SDLC (như lỗi yêu cầu, lỗi thiết kế, chuẩn mã hóa) với chi phí thấp hơn nhiều so với kiểm thử động ở giai đoạn muộn",
+      "C. Phát hiện khiếm khuyết từ sớm trong SDLC với chi phí sửa thấp hơn kiểm thử động",
       "D. Đo lường trực tiếp thời gian phản hồi thực tế của hệ thống dưới tải 10.000 người dùng đồng thời"
     ],
     "correct": 2,
@@ -758,10 +758,10 @@ window.CTFL_QUESTIONS_123 = [
     "difficulty": "normal",
     "scenario": "Điểm khác biệt căn bản giữa Kiểm thử tĩnh (Static testing) và Kiểm thử động (Dynamic testing) là gì?",
     "options": [
-      "A. Kiểm thử tĩnh chỉ áp dụng cho mã nguồn; Kiểm thử động chỉ áp dụng cho tài liệu yêu cầu",
+      "A. Kiểm thử tĩnh chỉ áp dụng cho mã nguồn; Kiểm thử động chỉ áp dụng cho các tài liệu đặc tả yêu cầu",
       "B. Kiểm thử tĩnh tìm ra Hỏng hóc (Failures); Kiểm thử động tìm trực tiếp Sai sót của con người (Errors)",
-      "C. Kiểm thử tĩnh luôn phải sử dụng công cụ tự động; Kiểm thử động luôn phải làm thủ công",
-      "D. Kiểm thử tĩnh tìm thấy trực tiếp các Khiếm khuyết (Defects) mà không cần chạy code; Kiểm thử động chạy phần mềm để kích hoạt các Hỏng hóc (Failures) từ đó mới tìm ra Khiếm khuyết"
+      "C. Kiểm thử tĩnh luôn bắt buộc chạy bằng công cụ tự động; Kiểm thử động luôn phải thực hiện thủ công bằng tay",
+      "D. Kiểm thử tĩnh phát hiện trực tiếp Khiếm khuyết mà không chạy code; kiểm thử động chạy phần mềm để kích hoạt Hỏng hóc"
     ],
     "correct": 3,
     "explanation": "Theo mục 3.1.3, kiểm thử tĩnh phát hiện trực tiếp khiếm khuyết (defects) trong sản phẩm công việc, trong khi kiểm thử động gây ra các hỏng hóc (failures) nhìn thấy được khi chạy phần mềm rồi qua gỡ lỗi mới xác định defect.",
@@ -775,10 +775,10 @@ window.CTFL_QUESTIONS_123 = [
     "difficulty": "normal",
     "scenario": "Loại khiếm khuyết nào sau đây DỄ được phát hiện bởi Kiểm thử tĩnh hơn so với Kiểm thử động?",
     "options": [
-      "A. Sự sai lệch chuẩn viết code (coding standard violations), biến khai báo nhưng không bao giờ sử dụng (dead code) và sự mâu thuẫn/mơ hồ trong tài liệu yêu cầu",
-      "B. Sự cố xung đột trình điều khiển phần cứng trên một dòng điện thoại cụ thể khi mất sóng 4G",
-      "C. Thời gian phản hồi API vượt quá 3 giây khi cơ sở dữ liệu bị khóa bảng",
-      "D. Lỗi rò rỉ bộ nhớ chỉ xuất hiện sau khi máy chủ chạy liên tục 72 giờ dưới tải cao"
+      "A. Vi phạm chuẩn code, mã chết (dead code) và mâu thuẫn trong tài liệu yêu cầu",
+      "B. Sự cố xung đột trình điều khiển phần cứng trên một dòng điện thoại cụ thể khi bị mất sóng di động 4G",
+      "C. Thời gian phản hồi API vượt quá 3 giây khi cơ sở dữ liệu rơi vào tình trạng khóa bảng đồng thời",
+      "D. Lỗi rò rỉ bộ nhớ chỉ xuất hiện sau khi máy chủ chạy liên tục suốt 72 giờ dưới mức tải cao"
     ],
     "correct": 0,
     "explanation": "Theo mục 3.1.3, các lỗi trong yêu cầu, thiết kế, độ phức tạp mã quá mức, mã chết (unreachable/dead code), vi phạm chuẩn mã hóa và lỗ hổng bảo mật mẫu dễ được phát hiện bằng kiểm thử tĩnh hơn nhiều so với kiểm thử động.",
@@ -792,10 +792,10 @@ window.CTFL_QUESTIONS_123 = [
     "difficulty": "easy",
     "scenario": "Lợi ích của việc thu thập phản hồi sớm và thường xuyên từ các bên liên quan (early and frequent stakeholder feedback) là gì?",
     "options": [
-      "A. Tăng số lượng tài liệu bàn giao cuối dự án lên gấp đôi",
-      "B. Giúp phát hiện sớm các hiểu lầm về yêu cầu, đảm bảo các thay đổi được thống nhất nhanh chóng và giúp nhóm phát triển tập trung vào các tính năng mang lại giá trị cao nhất",
-      "C. Cho phép nhóm phát triển bỏ qua hoàn toàn việc viết tài liệu và kiểm thử hệ thống",
-      "D. Ngăn cản khách hàng thay đổi bất kỳ yêu cầu nào trong suốt dự án"
+      "A. Tăng gấp đôi số lượng tài liệu bàn giao cuối dự án để dễ dàng lưu trữ phục vụ kiểm toán",
+      "B. Tránh hiểu lầm yêu cầu, giảm làm lại và tập trung đúng tính năng giá trị cao",
+      "C. Cho phép nhóm phát triển bỏ qua hoàn toàn việc viết tài liệu thiết kế và kiểm thử hệ thống",
+      "D. Ngăn cản tuyệt đối việc khách hàng thay đổi bất kỳ yêu cầu nghiệp vụ nào trong suốt dự án"
     ],
     "correct": 1,
     "explanation": "Theo mục 3.2.1, phản hồi sớm và thường xuyên giúp ngăn ngừa hiểu lầm về yêu cầu, giảm chi phí làm lại (rework) và đảm bảo sản phẩm xây dựng đúng hướng mong đợi của các bên liên quan.",
@@ -809,10 +809,10 @@ window.CTFL_QUESTIONS_123 = [
     "difficulty": "normal",
     "scenario": "Theo tiêu chuẩn quy trình duyệt (Review process) trong ISTQB CTFL v4.0.1, thứ tự ĐÚNG của 5 hoạt động chính là gì?",
     "options": [
-      "A. Khởi động -> Lập kế hoạch -> Duyệt cá nhân -> Sửa lỗi & Báo cáo -> Giao tiếp & Phân tích",
-      "B. Duyệt cá nhân -> Lập kế hoạch -> Giao tiếp và phân tích -> Khởi động duyệt -> Sửa lỗi và báo cáo",
-      "C. Lập kế hoạch (Planning) -> Khởi động duyệt (Review initiation) -> Duyệt cá nhân (Individual review) -> Giao tiếp và phân tích (Communication and analysis) -> Sửa lỗi và báo cáo (Fixing and reporting)",
-      "D. Lập kế hoạch -> Thực thi kiểm thử -> Gỡ lỗi -> Kiểm thử hồi quy -> Đóng dự án"
+      "A. Khởi động duyệt -> Lập kế hoạch -> Duyệt cá nhân -> Sửa lỗi & Báo cáo -> Giao tiếp & Phân tích",
+      "B. Duyệt cá nhân -> Lập kế hoạch -> Giao tiếp & Phân tích -> Khởi động duyệt -> Sửa lỗi & Báo cáo",
+      "C. Lập kế hoạch -> Khởi động duyệt -> Duyệt cá nhân -> Giao tiếp và phân tích -> Sửa lỗi và báo cáo",
+      "D. Lập kế hoạch -> Thực thi kiểm thử -> Gỡ lỗi -> Kiểm thử hồi quy -> Tổng kết đóng dự án"
     ],
     "correct": 2,
     "explanation": "Theo mục 3.2.2, quy trình duyệt gồm 5 bước tuần tự: 1. Planning -> 2. Review initiation -> 3. Individual review -> 4. Communication and analysis -> 5. Fixing and reporting.",
@@ -843,10 +843,10 @@ window.CTFL_QUESTIONS_123 = [
     "difficulty": "normal",
     "scenario": "Trong buổi họp duyệt thuộc bước Giao tiếp và phân tích (Communication and analysis), công việc chính của nhóm là gì?",
     "options": [
-      "A. Thảo luận, phân tích, đánh giá mức độ nghiêm trọng của các điểm bất thường (anomalies) đã phát hiện và đưa ra quyết định về trạng thái duyệt của sản phẩm công việc",
-      "B. Viết kịch bản kiểm thử tự động cho hệ thống",
-      "C. Ngồi viết lại toàn bộ mã nguồn của tính năng ngay trong phòng họp",
-      "D. Phân phát tài liệu lần đầu tiên cho những người tham gia"
+      "A. Phân tích điểm bất thường và quyết định trạng thái duyệt của sản phẩm",
+      "B. Viết trực tiếp các kịch bản kiểm thử tự động cho toàn bộ tính năng liên quan trong hệ thống",
+      "C. Ngồi viết lại toàn bộ mã nguồn của tính năng bị lỗi ngay trong thời gian họp duyệt",
+      "D. Phân phát tài liệu cần duyệt lần đầu tiên cho các thành viên ngay tại thời điểm mở họp"
     ],
     "correct": 0,
     "explanation": "Theo mục 3.2.2, bước Giao tiếp và phân tích dùng để phân tích các điểm bất thường được ghi nhận trong bước duyệt cá nhân, thống nhất xem chúng có phải là defect thực sự hay không, ai sẽ sửa và đánh giá kết quả duyệt (Pass/Cần sửa).",
@@ -860,10 +860,10 @@ window.CTFL_QUESTIONS_123 = [
     "difficulty": "easy",
     "scenario": "Trong một buổi duyệt chính thức, ai là người chịu trách nhiệm điều hành các cuộc họp duyệt hiệu quả, quản lý thời gian và đảm bảo mọi người đều có thể phát biểu ý kiến một cách an toàn?",
     "options": [
-      "A. Tác giả (Author)",
-      "B. Người điều phối (Moderator / Facilitator)",
-      "C. Thư ký (Scribe / Recorder)",
-      "D. Quản lý (Manager)"
+      "A. Tác giả (Author) — người tạo sản phẩm",
+      "B. Điều phối viên (Moderator / Facilitator)",
+      "C. Thư ký (Scribe / Recorder) ghi biên bản",
+      "D. Quản lý (Manager) cấp nguồn lực duyệt"
     ],
     "correct": 1,
     "explanation": "Theo mục 3.2.3, Người điều phối (Moderator / Facilitator) đảm bảo các cuộc họp duyệt diễn ra hiệu quả, hòa giải các quan điểm khác nhau, quản lý thời gian và tạo môi trường an toàn cho mọi người tham gia.",
@@ -911,10 +911,10 @@ window.CTFL_QUESTIONS_123 = [
     "difficulty": "hard",
     "scenario": "Đặc điểm nào sau đây chỉ thuộc về Thanh tra (Inspection) — loại hình duyệt mang tính chính thức cao nhất?",
     "options": [
-      "A. Tuân theo quy trình đầy đủ, dựa trên các quy tắc/danh mục kiểm tra (checklists), thu thập số liệu (metrics) để cải tiến quy trình và Tác giả KHÔNG được đóng vai trò Trưởng nhóm duyệt, Người đọc hay Thư ký",
-      "B. Không cần tuân theo quy trình được định nghĩa và không cần ghi biên bản",
-      "C. Tác giả (Author) bắt buộc phải đóng vai trò là Người điều phối (Moderator) và Thư ký (Scribe)",
-      "D. Không yêu cầu bước duyệt cá nhân (Individual review) trước cuộc họp"
+      "A. Có quy trình chuẩn, thu thập số liệu; Tác giả cấm làm Leader, Reader hay Scribe",
+      "B. Không cần tuân theo quy trình định nghĩa và không cần lưu biên bản lỗi",
+      "C. Tác giả (Author) bắt buộc kiêm cả Điều phối viên (Moderator) và Thư ký",
+      "D. Không yêu cầu bước duyệt cá nhân (Individual review) trước khi vào họp"
     ],
     "correct": 0,
     "explanation": "Theo mục 3.2.4, Inspection là loại duyệt chính thức nhất, tuân thủ quy trình đầy đủ, thu thập metrics, có bước duyệt cá nhân bắt buộc, và Tác giả không được phép làm Review Leader, Reader hay Scribe.",
@@ -928,10 +928,10 @@ window.CTFL_QUESTIONS_123 = [
     "difficulty": "normal",
     "scenario": "Mục tiêu chính của một buổi Duyệt kỹ thuật (Technical review) là gì?",
     "options": [
-      "A. Đào tạo quy trình hành chính nhân sự cho nhân viên mới",
-      "B. Đạt được sự đồng thuận về một bài toán kỹ thuật, đánh giá chất lượng và xây dựng sự tự tin vào sản phẩm công việc bởi các chuyên gia kỹ thuật đồng cấp",
-      "C. Kiểm thử hiệu năng tải cao bằng công cụ bắn tải tự động",
-      "D. Đánh giá năng lực nhân sự hàng năm để xét tăng lương cho tác giả"
+      "A. Đào tạo quy trình hành chính nhân sự và nội quy công ty cho các nhân viên mới gia nhập",
+      "B. Đạt đồng thuận kỹ thuật, đánh giá chất lượng và tìm lỗi bởi các chuyên gia đồng cấp",
+      "C. Kiểm thử hiệu năng chịu tải cao bằng công cụ bắn tải giả lập người dùng ảo tự động",
+      "D. Đánh giá năng lực cá nhân hằng năm nhằm làm căn cứ xét duyệt tăng lương cho tác giả"
     ],
     "correct": 1,
     "explanation": "Theo mục 3.2.4, Technical review được thực hiện bởi các người duyệt có trình độ kỹ thuật (technically qualified reviewers) và điều hành bởi Moderator nhằm đạt được sự đồng thuận kỹ thuật và phát hiện khiếm khuyết.",
@@ -945,10 +945,10 @@ window.CTFL_QUESTIONS_123 = [
     "difficulty": "easy",
     "scenario": "Yếu tố nào sau đây là yếu tố quyết định sự thành công về mặt CON NGƯỜI (people-related success factor) cho các buổi duyệt?",
     "options": [
-      "A. Bỏ qua việc sử dụng danh mục kiểm tra (checklists) để tiết kiệm thời gian",
-      "B. Gom toàn bộ tài liệu 500 trang vào một buổi họp kéo dài 8 tiếng liên tục",
-      "C. Đánh giá sản phẩm công việc một cách khách quan, thúc đẩy văn hóa tin cậy và KHÔNG sử dụng kết quả buổi duyệt để đánh giá nhân sự (tác giả)",
-      "D. Mời tất cả nhân viên trong công ty tham gia mọi buổi duyệt dù không liên quan"
+      "A. Bỏ qua việc sử dụng danh mục kiểm tra (checklists) nhằm tiết kiệm tối đa thời gian họp",
+      "B. Gom toàn bộ tài liệu 500 trang vào một buổi họp duy nhất kéo dài 8 giờ liên tục không nghỉ",
+      "C. Đánh giá khách quan sản phẩm, không dùng kết quả duyệt để đánh giá nhân sự",
+      "D. Mời toàn bộ nhân viên trong công ty tham dự mọi buổi duyệt bất kể có liên quan hay không"
     ],
     "correct": 2,
     "explanation": "Theo mục 3.2.5, các yếu tố thành công gồm: chia nhỏ sản phẩm công việc thành các phần vừa sức, dùng checklists, giới hạn thời gian họp hợp lý, và đặc biệt là duy trì văn hóa tin cậy, không biến việc tìm lỗi thành việc đánh giá cá nhân tác giả.",
@@ -962,10 +962,10 @@ window.CTFL_QUESTIONS_123 = [
     "difficulty": "normal",
     "scenario": "Khi cần duyệt một tài liệu đặc tả hệ thống rất lớn (300 trang), cách tiếp cận nào sau đây tuân thủ thực hành tốt của ISTQB CTFL v4.0.1?",
     "options": [
-      "A. Yêu cầu người duyệt đọc hết 300 trang trong vòng 30 phút ngay trước giờ họp",
-      "B. Chỉ duyệt trang bìa và mục lục để tiết kiệm chi phí dự án",
-      "C. Hủy bỏ buổi duyệt và chuyển thẳng sang giai đoạn lập trình",
-      "D. Chia nhỏ tài liệu thành các phần nhỏ (small chunks) để duyệt theo từng đợt, cung cấp đủ thời gian chuẩn bị cá nhân và áp dụng danh mục kiểm tra (checklists) phù hợp"
+      "A. Yêu cầu toàn bộ người duyệt đọc hết 300 trang trong vòng 30 phút ngay trước giờ bắt đầu họp",
+      "B. Chỉ duyệt lướt trang bìa, mục lục và danh mục viết tắt nhằm tối ưu hóa chi phí của dự án",
+      "C. Hủy bỏ buổi duyệt và chuyển thẳng tài liệu sang giai đoạn lập trình để không chậm tiến độ",
+      "D. Chia nhỏ tài liệu vừa sức, có đủ thời gian chuẩn bị và áp dụng checklist phù hợp"
     ],
     "correct": 3,
     "explanation": "Theo mục 3.2.5, để tránh mệt mỏi và giảm sự tập trung của người duyệt, các sản phẩm công việc lớn cần được chia thành các phần nhỏ (small chunks), thông báo sớm và có thời gian chuẩn bị đầy đủ.",

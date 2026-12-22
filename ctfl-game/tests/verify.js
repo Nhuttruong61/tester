@@ -76,6 +76,15 @@ console.log('\n2. Running `node --check` on JavaScript files...');
 const jsFiles = [
   'js/data-chap123.js',
   'js/data-chap456.js',
+  'js/data-exam-2024.js',
+  'js/data-exam-2025.js',
+  'js/data-exam-2026.js',
+  'js/data-exam-hardcore.js',
+  'js/data-official-set-a.js',
+  'js/data-official-set-b.js',
+  'js/data-official-set-c.js',
+  'js/data-official-set-d.js',
+  'js/data-mock-exams.js',
   'js/syllabus-full-vi.js',
   'js/syllabus-key-vi.js',
   'js/ai-provider.js',
@@ -702,6 +711,36 @@ domWindow.self = domWindow;
 
 vm.createContext(domWindow);
 
+const exam2024Path = path.join(ROOT_DIR, 'js/data-exam-2024.js');
+const exam2025Path = path.join(ROOT_DIR, 'js/data-exam-2025.js');
+const exam2026Path = path.join(ROOT_DIR, 'js/data-exam-2026.js');
+const examHardcorePath = path.join(ROOT_DIR, 'js/data-exam-hardcore.js');
+const officialSetAPath = path.join(ROOT_DIR, 'js/data-official-set-a.js');
+const officialSetBPath = path.join(ROOT_DIR, 'js/data-official-set-b.js');
+const officialSetCPath = path.join(ROOT_DIR, 'js/data-official-set-c.js');
+const officialSetDPath = path.join(ROOT_DIR, 'js/data-official-set-d.js');
+const mockExamsPath = path.join(ROOT_DIR, 'js/data-mock-exams.js');
+
+const extraExamFiles = [
+  { label: 'data-exam-2024.js', fullPath: exam2024Path },
+  { label: 'data-exam-2025.js', fullPath: exam2025Path },
+  { label: 'data-exam-2026.js', fullPath: exam2026Path },
+  { label: 'data-exam-hardcore.js', fullPath: examHardcorePath },
+  { label: 'data-official-set-a.js', fullPath: officialSetAPath },
+  { label: 'data-official-set-b.js', fullPath: officialSetBPath },
+  { label: 'data-official-set-c.js', fullPath: officialSetCPath },
+  { label: 'data-official-set-d.js', fullPath: officialSetDPath },
+  { label: 'data-mock-exams.js', fullPath: mockExamsPath }
+];
+for (const ef of extraExamFiles) {
+  try {
+    vm.runInContext(fs.readFileSync(ef.fullPath, 'utf8'), sandbox, { filename: ef.label });
+    assertCheck(true, `Executed ${ef.label} in VM sandbox`);
+  } catch (e) {
+    assertCheck(false, `Executed ${ef.label} in VM sandbox`, e.message);
+  }
+}
+
 const syllabusViPath = path.join(ROOT_DIR, 'js/syllabus-full-vi.js');
 const syllabusKeyViPath = path.join(ROOT_DIR, 'js/syllabus-key-vi.js');
 const aiProviderPath = path.join(ROOT_DIR, 'js/ai-provider.js');
@@ -713,6 +752,15 @@ const mobileShellPath = path.join(ROOT_DIR, 'js/mobile-shell.js');
 try {
   vm.runInContext(fs.readFileSync(chap123Path, 'utf8'), domWindow, { filename: 'data-chap123.js' });
   vm.runInContext(fs.readFileSync(chap456Path, 'utf8'), domWindow, { filename: 'data-chap456.js' });
+  vm.runInContext(fs.readFileSync(exam2024Path, 'utf8'), domWindow, { filename: 'data-exam-2024.js' });
+  vm.runInContext(fs.readFileSync(exam2025Path, 'utf8'), domWindow, { filename: 'data-exam-2025.js' });
+  vm.runInContext(fs.readFileSync(exam2026Path, 'utf8'), domWindow, { filename: 'data-exam-2026.js' });
+  vm.runInContext(fs.readFileSync(examHardcorePath, 'utf8'), domWindow, { filename: 'data-exam-hardcore.js' });
+  vm.runInContext(fs.readFileSync(officialSetAPath, 'utf8'), domWindow, { filename: 'data-official-set-a.js' });
+  vm.runInContext(fs.readFileSync(officialSetBPath, 'utf8'), domWindow, { filename: 'data-official-set-b.js' });
+  vm.runInContext(fs.readFileSync(officialSetCPath, 'utf8'), domWindow, { filename: 'data-official-set-c.js' });
+  vm.runInContext(fs.readFileSync(officialSetDPath, 'utf8'), domWindow, { filename: 'data-official-set-d.js' });
+  vm.runInContext(fs.readFileSync(mockExamsPath, 'utf8'), domWindow, { filename: 'data-mock-exams.js' });
   vm.runInContext(fs.readFileSync(syllabusViPath, 'utf8'), domWindow, { filename: 'syllabus-full-vi.js' });
   vm.runInContext(fs.readFileSync(syllabusKeyViPath, 'utf8'), domWindow, { filename: 'syllabus-key-vi.js' });
   vm.runInContext(fs.readFileSync(aiProviderPath, 'utf8'), domWindow, { filename: 'ai-provider.js' });
@@ -1181,6 +1229,249 @@ try {
   assertCheck(!htmlNow.includes('<option value="round-robin">'), '[A4] index.html uses normalized value="round_robin"');
 } catch (e) {
   assertCheck(false, '[D2/D2b/A13/D1b] static checks', e.message);
+}
+
+// ---------------------------------------------------------------------------
+// 7. Official ISTQB Sample Exams, Practice Exams, Anti-Length-Bias & AI Suite
+// ---------------------------------------------------------------------------
+console.log('\n7. Checking Official ISTQB Sample Exams, Practice Exams, Length Balance & AI Distribution...');
+try {
+  const q2024 = sandbox.window.CTFL_QUESTIONS_EXAM_2024 || [];
+  const q2025 = sandbox.window.CTFL_QUESTIONS_EXAM_2025 || [];
+  const q2026 = sandbox.window.CTFL_QUESTIONS_EXAM_2026 || [];
+  const qHardcore = sandbox.window.CTFL_QUESTIONS_EXAM_HARDCORE || [];
+  const qOffA = sandbox.window.CTFL_OFFICIAL_SET_A || [];
+  const qOffB = sandbox.window.CTFL_OFFICIAL_SET_B || [];
+  const qOffC = sandbox.window.CTFL_OFFICIAL_SET_C || [];
+  const qOffD = sandbox.window.CTFL_OFFICIAL_SET_D || [];
+  const allBank = [...allQuestions, ...q2024, ...q2025, ...q2026, ...qHardcore, ...qOffA, ...qOffB, ...qOffC, ...qOffD];
+
+  assertCheck(allBank.length >= 415, `[EX-BANK] Total question bank >= 415 (found ${allBank.length})`);
+  const uniqueBankIds = new Set(allBank.map(q => q && q.id));
+  const dupOptsBank = allBank.filter(q => {
+    if (!q || !Array.isArray(q.options) || q.options.length !== 4) return true;
+    const stripped = q.options.map(o => String(o || '').replace(/^[A-D]\.\s*/i, '').trim().toLowerCase());
+    return new Set(stripped).size < 4 || stripped.some(s => !s);
+  });
+  assertCheck(uniqueBankIds.size === allBank.length && dupOptsBank.length === 0, `[EX-UNIQ] All ${allBank.length} questions have unique IDs and 4 distinct options`, `unique=${uniqueBankIds.size}, dupOpts=${dupOptsBank.map(x => x && x.id).join(',')}`);
+
+  // Answer key balance across full bank and every 40-question file
+  const distAll = { 0: 0, 1: 0, 2: 0, 3: 0 };
+  allBank.forEach(q => { distAll[q.correct]++; });
+  const maxPctAll = Math.max(...Object.values(distAll)) / allBank.length * 100;
+  assertCheck(maxPctAll <= 35, `[EX-KEY] Full ${allBank.length}-question bank answer key balanced (max ${maxPctAll.toFixed(1)}% <= 35%)`, JSON.stringify(distAll));
+
+  for (const [label, arr] of [
+    ['2024', q2024], ['2025', q2025], ['2026', q2026], ['hardcore', qHardcore],
+    ['official-A', qOffA], ['official-B', qOffB], ['official-C', qOffC], ['official-D', qOffD]
+  ]) {
+    const d = { 0: 0, 1: 0, 2: 0, 3: 0 };
+    arr.forEach(q => { d[q.correct]++; });
+    const pct = arr.length ? Math.max(...Object.values(d)) / arr.length * 100 : 100;
+    assertCheck(arr.length === 40 && pct <= 35, `[EX-KEY-${label}] ${label} bank has 40 Qs and balanced keys (max ${pct.toFixed(1)}% <= 35%)`, JSON.stringify(d));
+  }
+
+  // Official ISTQB metadata check (LO, source, no uppercase letter leaks in explanations)
+  const officialBanks = [['A', qOffA], ['B', qOffB], ['C', qOffC], ['D', qOffD]];
+  const letterLeakRe = /(?:đáp án|phương án|lựa chọn|câu|chuỗi|mục|chọn|xem|option)\s+[ABCD](?=[\s.,):;]|$)|(?:^|[\s,(])[ABCD]\s+(?:là|đúng|sai|không đúng)(?=[\s.,):;]|$)/;
+  const badOfficialMeta = [];
+  officialBanks.forEach(([letter, arr]) => {
+    arr.forEach((q, idx) => {
+      if (!/^FL-[1-6]\.\d+\.\d+$/.test(q.lo || '')) badOfficialMeta.push(`${q.id}:lo`);
+      if (!q.source || !q.source.includes(`ISTQB CTFL v4.0 Sample Exam Set ${letter}`)) badOfficialMeta.push(`${q.id}:source`);
+      if (q.chapter !== Number(String(q.lo || '0-0').split('-')[1].split('.')[0])) badOfficialMeta.push(`${q.id}:ch!=lo`);
+      if (letterLeakRe.test(q.explanation || '') || letterLeakRe.test(q.mnemonic || '')) badOfficialMeta.push(`${q.id}:letter-ref`);
+    });
+  });
+  assertCheck(badOfficialMeta.length === 0, '[OFF-META] All 160 official ISTQB questions have valid FL LO, source, matching chapter & letter-free explanations', badOfficialMeta.join(', '));
+
+  // Length-bias gate across full bank (distinguish 4-way ties on numeric/K3 choices)
+  function measureLengthBias(qs) {
+    let strictlyLongest = 0;
+    let nonFourWayLongest = 0;
+    let nonFourWayTotal = 0;
+    let sumC = 0;
+    let sumW = 0;
+    qs.forEach(q => {
+      const lens = q.options.map(o => String(o || '').replace(/^[A-D]\.\s*/i, '').trim().length);
+      const maxL = Math.max(...lens);
+      const minL = Math.min(...lens);
+      const cL = lens[q.correct];
+      const wAvg = lens.filter((_, i) => i !== q.correct).reduce((a, b) => a + b, 0) / 3;
+      sumC += cL;
+      sumW += wAvg;
+      if (cL === maxL && lens.filter(l => l === maxL).length === 1) strictlyLongest++;
+      if (maxL !== minL) {
+        nonFourWayTotal++;
+        if (cL === maxL) nonFourWayLongest++;
+      }
+    });
+    return {
+      strictlyLongest,
+      strictPct: strictlyLongest / qs.length,
+      nonFourWayLongest,
+      nonFourWayPct: nonFourWayTotal ? nonFourWayLongest / nonFourWayTotal : 0,
+      ratio: sumC / sumW
+    };
+  }
+
+  const biasAll = measureLengthBias(allBank);
+  assertCheck(
+    biasAll.strictPct <= 0.30 && biasAll.nonFourWayPct <= 0.36 && biasAll.ratio >= 0.88 && biasAll.ratio <= 1.12,
+    `[EX-LEN] Anti-length-bias passed on ${allBank.length} Qs (strict=${(biasAll.strictPct * 100).toFixed(1)}%, non4Way=${(biasAll.nonFourWayPct * 100).toFixed(1)}%, ratio=${biasAll.ratio.toFixed(3)})`,
+    JSON.stringify(biasAll)
+  );
+
+  // 10 mock exams (4 official + 6 practice) integrity, disjointness, matrix & monotonic difficulty
+  const helper = sandbox.window.CTFLMockExamsHelper;
+  const officialExams = helper && typeof helper.getOfficialExams === 'function' ? helper.getOfficialExams() : [];
+  const practiceExams = helper && typeof helper.getPracticeExams === 'function' ? helper.getPracticeExams() : [];
+  const allExams = helper && typeof helper.getAllExams === 'function' ? helper.getAllExams() : [];
+  const expectedOfficialIds = ['istqb_v4_set_a', 'istqb_v4_set_b', 'istqb_v4_set_c', 'istqb_v4_set_d'];
+  const expectedPracticeIds = ['exam_2022', 'exam_2023', 'exam_2024', 'exam_2025', 'exam_2026', 'exam_hardcore'];
+  assertCheck(
+    expectedOfficialIds.every((id, i) => (officialExams[i] && officialExams[i].id) === id) && officialExams.length === 4,
+    '[OFF-CAT] CTFLMockExamsHelper.getOfficialExams() defines all 4 official sets (A..D)',
+    JSON.stringify(officialExams.map(e => e.id))
+  );
+  assertCheck(
+    expectedPracticeIds.every((id, i) => (practiceExams[i] && practiceExams[i].id) === id) && practiceExams.length === 6,
+    '[EX-CAT] CTFLMockExamsHelper.getPracticeExams() defines all 6 progressive practice exams (2022..hardcore)',
+    JSON.stringify(practiceExams.map(e => e.id))
+  );
+
+  const usedAcross10 = new Set();
+  const hardCounts = [];
+  let matrixAllOk = true;
+  let biasExamsOk = true;
+  let biasExamDetail = '';
+
+  for (const ex of allExams) {
+    const resolved = helper.resolveExamQuestions(ex.id, allBank);
+    const stats = helper.getExamStats(ex.id, allBank);
+    resolved.forEach(q => usedAcross10.add(q.id));
+    if (ex.category !== 'official') hardCounts.push(stats.hardCount);
+    if (resolved.length !== 40 || !stats.exactMatrix) matrixAllOk = false;
+    const b = measureLengthBias(resolved);
+    if (b.strictlyLongest > 14) {
+      biasExamsOk = false;
+      biasExamDetail += `${ex.id}:${b.strictlyLongest} `;
+    }
+  }
+
+  assertCheck(matrixAllOk && usedAcross10.size === 400, `[EX-DISJOINT] All 10 exams (4 official + 6 practice) have exact 8/6/4/11/9/2 matrix and 0 overlap (${usedAcross10.size}/400 unique IDs)`, `matrixOk=${matrixAllOk}, unique=${usedAcross10.size}`);
+  const monotonicHard = hardCounts.length === 6 && hardCounts.every((c, i) => i === 0 || c > hardCounts[i - 1]) && hardCounts[5] >= 35;
+  assertCheck(monotonicHard, `[EX-PROG] Hard question count strictly increases across 6 practice exams (${hardCounts.join(' < ')})`, JSON.stringify(hardCounts));
+  assertCheck(biasExamsOk, '[EX-LEN-EACH] Each of the 10 mock exams has strictlyLongest <= 14/40 (<= 35%)', biasExamDetail);
+
+  // AI chapter apportionment & locking regression checks
+  const ai = domWindow.CTFLAIProvider;
+  const plan40 = ai.computeChapterPlan(40, 'all');
+  const plan20 = ai.computeChapterPlan(20, 'all');
+  const plan10 = ai.computeChapterPlan(10, 'all');
+  const planCh3 = ai.computeChapterPlan(12, 3);
+  const sumPlan = p => Object.values(p).reduce((a, b) => a + b, 0);
+
+  assertCheck(
+    plan40[1] === 8 && plan40[2] === 6 && plan40[3] === 4 && plan40[4] === 11 && plan40[5] === 9 && plan40[6] === 2,
+    '[AI-PLAN-40] computeChapterPlan(40, "all") matches exact 8/6/4/11/9/2',
+    JSON.stringify(plan40)
+  );
+  assertCheck(
+    sumPlan(plan20) === 20 && [1, 2, 3, 4, 5, 6].every(c => plan20[c] >= 1) && plan20[6] === 1,
+    '[AI-PLAN-20] computeChapterPlan(20, "all") sums to 20 and includes Ch6 === 1',
+    JSON.stringify(plan20)
+  );
+  assertCheck(
+    sumPlan(plan10) === 10 && [1, 2, 3, 4, 5, 6].every(c => plan10[c] >= 1),
+    '[AI-PLAN-10] computeChapterPlan(10, "all") sums to 10 and covers all 6 chapters',
+    JSON.stringify(plan10)
+  );
+  assertCheck(
+    sumPlan(planCh3) === 12 && planCh3[3] === 12 && Object.keys(planCh3).length === 1,
+    '[AI-PLAN-CH3] computeChapterPlan(12, 3) allocates strictly 12 Qs to Chapter 3',
+    JSON.stringify(planCh3)
+  );
+
+  // parseQuestionsJSON lockChapter test
+  const badChapterJson = JSON.stringify([{
+    id: 'ai_lock_test',
+    chapter: 1,
+    section: '1.2',
+    kLevel: 'K2',
+    difficulty: 'hard',
+    scenario: 'Câu kiểm thử khóa chương',
+    options: ['A. Một', 'B. Hai', 'C. Ba', 'D. Bốn'],
+    correct: 0,
+    explanation: 'OK',
+    mnemonic: 'OK'
+  }]);
+  const lockedParsed = ai.parseQuestionsJSON(badChapterJson, { chapter: 5, section: '5.1', lockChapter: true });
+  assertCheck(
+    lockedParsed.length === 1 && lockedParsed[0].chapter === 5 && String(lockedParsed[0].section).startsWith('5.'),
+    '[AI-LOCK] parseQuestionsJSON(lockChapter:true) forces chapter=5 & section=5.* even if LLM outputs chapter=1',
+    JSON.stringify(lockedParsed[0])
+  );
+
+  // rebalanceQuestionsToPlan test with 30 skewed Ch4/Ch5 questions
+  const skewed30 = ai.generateDynamicK3Questions(30);
+  const rebalanced = ai.rebalanceQuestionsToPlan(skewed30, { 1: 8, 2: 6, 3: 4, 4: 11, 5: 9, 6: 2 }, domWindow.CTFLApp.questions);
+  const rbUnique = new Set(rebalanced.questions.map(q => q.id)).size;
+  assertCheck(
+    rebalanced.isExactMatch && rebalanced.questions.length === 40 && rbUnique === 40,
+    '[AI-REBAL] rebalanceQuestionsToPlan balances 30 skewed K3 Qs to exact 8/6/4/11/9/2 with 0 duplicate IDs',
+    JSON.stringify(rebalanced.distribution)
+  );
+
+  // App integration: startMockExam(true, dyn30), official sets A..D, exam_2025, startHardMockExam()
+  const app = domWindow.CTFLApp;
+  assertCheck(app.questions.length >= 415, `[APP-POOL] app.questions loaded >= 415 Qs (found ${app.questions.length})`);
+
+  app.startMockExam(true, skewed30);
+  const distDyn = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+  app.exam.questions.forEach(q => { distDyn[q.chapter] = (distDyn[q.chapter] || 0) + 1; });
+  assertCheck(
+    distDyn[1] === 8 && distDyn[2] === 6 && distDyn[3] === 4 && distDyn[4] === 11 && distDyn[5] === 9 && distDyn[6] === 2,
+    '[APP-DYN-MAT] startMockExam(true, dynK3(30)) enforces exact 8/6/4/11/9/2 matrix',
+    JSON.stringify(distDyn)
+  );
+
+  for (const offId of expectedOfficialIds) {
+    app.startMockExamById(offId);
+    const dOff = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+    app.exam.questions.forEach(q => { dOff[q.chapter] = (dOff[q.chapter] || 0) + 1; });
+    const offOk = app.exam.examId === offId && app.exam.questions.length === 40 && dOff[1] === 8 && dOff[2] === 6 && dOff[3] === 4 && dOff[4] === 11 && dOff[5] === 9 && dOff[6] === 2;
+    app.submitMockExam();
+    const savedHist = app.state.examHistory[0] && app.state.examHistory[0].examId === offId;
+    assertCheck(offOk && savedHist, `[APP-${offId}] startMockExamById("${offId}") matches matrix & records examId in history`, JSON.stringify(dOff));
+  }
+
+  app.startMockExamById('exam_2025');
+  const dist25 = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+  app.exam.questions.forEach(q => { dist25[q.chapter] = (dist25[q.chapter] || 0) + 1; });
+  const ex25Ok = app.exam.examId === 'exam_2025' && dist25[1] === 8 && dist25[2] === 6 && dist25[3] === 4 && dist25[4] === 11 && dist25[5] === 9 && dist25[6] === 2;
+  app.submitMockExam();
+  const savedHist25 = app.state.examHistory[0] && app.state.examHistory[0].examId === 'exam_2025';
+  assertCheck(ex25Ok && savedHist25, '[APP-EX25] startMockExamById("exam_2025") matches matrix & records examId in history', JSON.stringify(dist25));
+
+  app.startHardMockExam();
+  const distH = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+  let hardPicked = 0;
+  app.exam.questions.forEach(q => {
+    distH[q.chapter] = (distH[q.chapter] || 0) + 1;
+    if (q.difficulty === 'hard') hardPicked++;
+  });
+  assertCheck(
+    distH[1] === 8 && distH[2] === 6 && distH[3] === 4 && distH[4] === 11 && distH[5] === 9 && distH[6] === 2 && hardPicked >= 35,
+    `[APP-HARD] startHardMockExam() matches matrix with ${hardPicked}/40 hard questions`,
+    JSON.stringify(distH)
+  );
+  if (app.exam && app.exam.timerInterval) {
+    clearInterval(app.exam.timerInterval);
+    app.exam.timerInterval = null;
+  }
+} catch (e) {
+  assertCheck(false, '[EX/AI] Multi-year mock exam & AI apportionment checks', e.stack || e.message);
 }
 
 console.log('\n==============================================================');

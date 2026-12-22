@@ -908,6 +908,169 @@
     return text;
   }
 
+  const ISTQB_EXAM_WEIGHTS = { 1: 8, 2: 6, 3: 4, 4: 11, 5: 9, 6: 2 };
+
+  /**
+   * Tính kế hoạch phân bổ câu hỏi chuẩn ma trận ISTQB CTFL v4.0.1 bằng Largest Remainder Method
+   * (Hamilton apportionment). Đảm bảo:
+   *  - Khi chapterId là số 1..6 -> { [chapterId]: safeCount }
+   *  - Khi chapterId === 'all' và safeCount === 40 -> đúng { 1:8, 2:6, 3:4, 4:11, 5:9, 6:2 }
+   *  - Khi chapterId === 'all' và safeCount >= 6 -> mọi chương 1..6 đều có ít nhất 1 câu và tổng đúng safeCount
+   */
+  function computeChapterPlan(totalCount, chapterId = 'all') {
+    const safeCount = Math.min(40, Math.max(1, parseInt(totalCount, 10) || 5));
+    const isAll = chapterId === 'all' || chapterId === null || chapterId === undefined || chapterId === '' || Number.isNaN(Number(chapterId));
+    if (!isAll) {
+      const ch = Math.min(6, Math.max(1, Number(chapterId)));
+      return { [ch]: safeCount };
+    }
+    if (safeCount === 40) {
+      return { 1: 8, 2: 6, 3: 4, 4: 11, 5: 9, 6: 2 };
+    }
+
+    const chapters = [1, 2, 3, 4, 5, 6];
+    const items = chapters.map((ch) => {
+      const exact = (ISTQB_EXAM_WEIGHTS[ch] / 40) * safeCount;
+      const floor = Math.floor(exact);
+      return { ch, exact, alloc: floor, rem: exact - floor };
+    });
+
+    let remaining = safeCount - items.reduce((s, it) => s + it.alloc, 0);
+    items
+      .slice()
+      .sort((a, b) => (b.rem - a.rem) || (ISTQB_EXAM_WEIGHTS[b.ch] - ISTQB_EXAM_WEIGHTS[a.ch]))
+      .forEach((it) => {
+        if (remaining > 0) {
+          it.alloc += 1;
+          remaining -= 1;
+        }
+      });
+
+    // Đảm bảo khi safeCount >= 6, không chương nào bị 0 câu (chuyển 1 suất từ chương dư nhiều nhất)
+    if (safeCount >= 6) {
+      items.forEach((zeroItem) => {
+        if (zeroItem.alloc === 0) {
+          const donor = items
+            .filter((x) => x.alloc >= 2)
+            .sort((a, b) => ((b.alloc - b.exact) - (a.alloc - a.exact)) || (b.alloc - a.alloc))[0];
+          if (donor) {
+            donor.alloc -= 1;
+            zeroItem.alloc += 1;
+          }
+        }
+      });
+    }
+
+    const plan = {};
+    items.forEach((it) => {
+      if (it.alloc > 0) plan[it.ch] = it.alloc;
+    });
+    return plan;
+  }
+
+  function getDefaultFallbackPool() {
+    return []
+      .concat(Array.isArray(global.CTFL_QUESTIONS_123) ? global.CTFL_QUESTIONS_123 : [])
+      .concat(Array.isArray(global.CTFL_QUESTIONS_456) ? global.CTFL_QUESTIONS_456 : [])
+      .concat(Array.isArray(global.CTFL_QUESTIONS_EXAM_2024) ? global.CTFL_QUESTIONS_EXAM_2024 : [])
+      .concat(Array.isArray(global.CTFL_QUESTIONS_EXAM_2025) ? global.CTFL_QUESTIONS_EXAM_2025 : [])
+      .concat(Array.isArray(global.CTFL_QUESTIONS_EXAM_2026) ? global.CTFL_QUESTIONS_EXAM_2026 : [])
+      .concat(Array.isArray(global.CTFL_QUESTIONS_EXAM_HARDCORE) ? global.CTFL_QUESTIONS_EXAM_HARDCORE : []);
+  }
+
+  function pickArrayRandom(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
+    }
+    return copy;
+  }
+
+  /**
+   * Cân bằng danh sách câu hỏi ứng viên để khớp CHÍNH XÁC chapterPlan.
+   * Lọc trùng id và scenario; nếu chương nào thiếu thì bù ĐÚNG chương đó từ fallbackPool.
+   */
+  function rebalanceQuestionsToPlan(candidateQuestions, chapterPlan, fallbackPool = [], opts = {}) {
+    const plan = chapterPlan && typeof chapterPlan === 'object' ? chapterPlan : computeChapterPlan(40, 'all');
+    const candidates = Array.isArray(candidateQuestions) ? candidateQuestions : [];
+    const pool = (Array.isArray(fallbackPool) && fallbackPool.length > 0) ? fallbackPool : getDefaultFallbackPool();
+    const rawDiff = String(opts.preferredDifficulty || '').toLowerCase();
+    const preferredDiff = rawDiff === 'hardcore' ? 'hard' : rawDiff;
+
+    const usedIds = new Set();
+    const usedScenarios = new Set();
+    const result = [];
+    const distribution = {};
+    let aiCount = 0;
+    let fallbackCount = 0;
+
+    function canUse(q) {
+      if (!q || typeof q !== 'object') return false;
+      if (q.id && usedIds.has(q.id)) return false;
+      const scKey = String(q.scenario || '').trim().toLowerCase();
+      if (scKey && usedScenarios.has(scKey)) return false;
+      return Array.isArray(q.options) && q.options.length === 4;
+    }
+
+    function markUsed(q) {
+      if (q.id) usedIds.add(q.id);
+      const scKey = String(q.scenario || '').trim().toLowerCase();
+      if (scKey) usedScenarios.add(scKey);
+    }
+
+    const planChapters = Object.keys(plan).map(Number).sort((a, b) => a - b);
+    for (const ch of planChapters) {
+      const needed = Number(plan[ch]) || 0;
+      if (needed <= 0) continue;
+      distribution[ch] = 0;
+
+      // 1) Lấy từ danh sách ứng viên (câu AI / biến thể K3) đúng chương ch
+      const chCandidates = candidates.filter((q) => Number(q.chapter) === ch);
+      for (const q of chCandidates) {
+        if (distribution[ch] >= needed) break;
+        if (!canUse(q)) continue;
+        result.push(q);
+        markUsed(q);
+        distribution[ch]++;
+        aiCount++;
+      }
+
+      // 2) Nếu vẫn thiếu, bù ĐÚNG chương ch từ fallbackPool (ưu tiên khớp độ khó nếu yêu cầu)
+      const rem = needed - distribution[ch];
+      if (rem > 0) {
+        let chPool = pool.filter((q) => Number(q.chapter) === ch && canUse(q));
+        if (preferredDiff) {
+          const matched = pickArrayRandom(chPool.filter((q) => q.difficulty === preferredDiff));
+          const others = pickArrayRandom(chPool.filter((q) => q.difficulty !== preferredDiff));
+          chPool = matched.concat(others);
+        } else {
+          chPool = pickArrayRandom(chPool);
+        }
+        for (const q of chPool) {
+          if (distribution[ch] >= needed) break;
+          if (!canUse(q)) continue;
+          result.push(q);
+          markUsed(q);
+          distribution[ch]++;
+          fallbackCount++;
+        }
+      }
+    }
+
+    const isExactMatch = planChapters.every((ch) => (distribution[ch] || 0) === (Number(plan[ch]) || 0));
+    return {
+      questions: result,
+      distribution,
+      targetPlan: Object.assign({}, plan),
+      aiCount,
+      fallbackCount,
+      isExactMatch
+    };
+  }
+
   function parseQuestionsJSON(rawText, defaults = {}) {
     const cleaned = cleanLLMJsonString(rawText);
     let parsed = null;
@@ -937,6 +1100,8 @@
     const letters = ['A', 'B', 'C', 'D'];
     const stamp = Date.now();
     const normalized = [];
+    const lockedChapter = defaults.lockChapter ? Number(defaults.chapter) : null;
+    const isHardcoreDefault = String(defaults.difficulty || '').toLowerCase() === 'hardcore';
 
     for (let i = 0; i < parsed.length; i++) {
       const item = parsed[i];
@@ -944,29 +1109,54 @@
         continue;
       }
 
-      const opts4 = item.options.slice(0, 4).map((o, idx) => {
-        const body = stripOptionPrefix(o);
-        return `${letters[idx]}. ${body}`;
-      });
+      const cleanBodies = item.options.slice(0, 4).map((o) => stripOptionPrefix(o));
+      if (new Set(cleanBodies.map((b) => b.toLowerCase())).size < 4 || cleanBodies.some((b) => !b)) {
+        continue;
+      }
+      const opts4 = cleanBodies.map((body, idx) => `${letters[idx]}. ${body}`);
 
       let correctIdx = parseInt(item.correct, 10);
       if (!Number.isInteger(correctIdx) || correctIdx < 0 || correctIdx > 3) {
         correctIdx = 0;
       }
 
+      let resolvedChapter;
+      if (lockedChapter && lockedChapter >= 1 && lockedChapter <= 6) {
+        resolvedChapter = lockedChapter;
+      } else {
+        const rawCh = Number(item.chapter);
+        const secMatch = String(item.section || '').trim().match(/^([1-6])\./);
+        if (Number.isInteger(rawCh) && rawCh >= 1 && rawCh <= 6) {
+          resolvedChapter = rawCh;
+        } else if (secMatch) {
+          resolvedChapter = Number(secMatch[1]);
+        } else {
+          resolvedChapter = Number(defaults.chapter) || 1;
+        }
+      }
+
+      let resolvedSection = String(item.section || defaults.section || `${resolvedChapter}.1`).trim();
+      if (!new RegExp(`^${resolvedChapter}(\\.|-|$)`).test(resolvedSection)) {
+        resolvedSection = `${resolvedChapter}.1`;
+      }
+
+      const rawDiff = String(item.difficulty || defaults.difficulty || 'normal').toLowerCase();
+      const resolvedDiff = rawDiff === 'hardcore'
+        ? 'hard'
+        : (['easy', 'normal', 'hard'].includes(rawDiff) ? rawDiff : 'normal');
+
       const defaultK = ['K1', 'K2', 'K3'].includes(String(defaults.kLevel || '').toUpperCase())
         ? String(defaults.kLevel).toUpperCase()
         : 'K2';
       const qObj = {
-        id: item.id || `ai_ch${defaults.chapter || 1}_${stamp}_${i + 1}`,
-        chapter: Number(item.chapter) || Number(defaults.chapter) || 1,
-        section: String(item.section || defaults.section || `${defaults.chapter || 1}.1`),
+        id: item.id || `ai_ch${resolvedChapter}_${stamp}_${i + 1}`,
+        chapter: resolvedChapter,
+        section: resolvedSection,
         kLevel: ['K1', 'K2', 'K3'].includes(String(item.kLevel).toUpperCase())
           ? String(item.kLevel).toUpperCase()
           : defaultK,
-        difficulty: ['easy', 'normal', 'hard'].includes(item.difficulty)
-          ? item.difficulty
-          : (defaults.difficulty || 'normal'),
+        difficulty: resolvedDiff,
+        isHardcore: isHardcoreDefault || rawDiff === 'hardcore' || Boolean(item.isHardcore),
         scenario: String(item.scenario).trim(),
         options: opts4,
         correct: correctIdx,
@@ -1039,54 +1229,57 @@
     difficulty = 'normal'
   } = {}) {
     const totalCount = Math.min(40, Math.max(1, parseInt(count, 10) || 5));
-    const isAllChapters = chapterId === 'all' || chapterId === null || chapterId === undefined || Number.isNaN(Number(chapterId));
-    const weights = [
-      { ch: 1, w: 8 },
-      { ch: 2, w: 6 },
-      { ch: 3, w: 4 },
-      { ch: 4, w: 11 },
-      { ch: 5, w: 9 },
-      { ch: 6, w: 2 }
-    ];
+    const isAllChapters = chapterId === 'all' || chapterId === null || chapterId === undefined || chapterId === '' || Number.isNaN(Number(chapterId));
+    const targetPlan = computeChapterPlan(totalCount, isAllChapters ? 'all' : Number(chapterId));
+    const effectiveDiff = ['easy', 'normal', 'hard', 'hardcore'].includes(String(difficulty || '').toLowerCase())
+      ? String(difficulty).toLowerCase()
+      : 'normal';
+    const schemaDiff = effectiveDiff === 'hardcore' ? 'hard' : effectiveDiff;
 
-    // Build chunk specs (<= 15 questions per LLM request)
+    // Tạo danh sách chunk theo đúng kế hoạch phân bổ chương (tối đa 14 câu / request)
     const chunks = [];
-    if (isAllChapters && totalCount > 15) {
-      let remaining = totalCount;
-      for (const item of weights) {
-        if (remaining <= 0) break;
-        const share = Math.max(1, Math.min(remaining, Math.round((item.w / 40) * totalCount)));
-        chunks.push({ ch: item.ch, count: Math.min(15, share) });
-        remaining -= share;
-      }
-      if (remaining > 0) {
-        chunks[chunks.length - 1].count = Math.min(15, chunks[chunks.length - 1].count + remaining);
-      }
-    } else if (totalCount > 15) {
+    if (isAllChapters && totalCount > 10) {
+      Object.keys(targetPlan).map(Number).sort((a, b) => a - b).forEach((ch) => {
+        let rem = targetPlan[ch];
+        while (rem > 0) {
+          const take = Math.min(14, rem);
+          chunks.push({ ch, count: take, lockChapter: true });
+          rem -= take;
+        }
+      });
+    } else if (!isAllChapters) {
       let rem = totalCount;
-      const chNum = isAllChapters ? 'all' : Number(chapterId);
+      const chNum = Number(chapterId);
       while (rem > 0) {
         const take = Math.min(14, rem);
-        chunks.push({ ch: chNum, count: take });
+        chunks.push({ ch: chNum, count: take, lockChapter: true });
         rem -= take;
       }
     } else {
-      chunks.push({ ch: isAllChapters ? 'all' : Number(chapterId), count: totalCount });
+      chunks.push({ ch: 'all', count: totalCount, lockChapter: false });
     }
 
     const kLevelInstruction = kLevel === 'mixed'
-      ? 'Kết hợp đa dạng mức độ K1 (Nhớ), K2 (Hiểu/Phân biệt) và K3 (Áp dụng tình huống thực tế).'
+      ? 'Kết hợp đa dạng mức độ K1 (Nhớ), K2 (Hiểu/Phân biệt) và K3 (Áp dụng tình huống & tính toán thực tế).'
       : `Tập trung chủ yếu vào mức độ nhận thức ${kLevel}.`;
 
-    const diffInstruction = difficulty === 'hard'
-      ? 'Độ khó CAO: tình huống lắt léo giống đề thi thật ISTQB quốc tế, các phương án nhiễu rất sát nhau.'
-      : (difficulty === 'easy'
-        ? 'Độ khó CƠ BẢN: rõ ràng, giúp người mới nắm chắc khái niệm cốt lõi.'
-        : 'Độ khó TRUNG BÌNH - CHUẨN ĐỀ THI: tình huống thực tế trong dự án phần mềm.');
+    const diffInstruction = effectiveDiff === 'hardcore'
+      ? 'Độ khó CỰC KHÓ (Sát thủ bẫy ISTQB): dùng edge case sâu của v4.0.1, câu phủ định (KHÔNG đúng/NGOẠI TRỪ), câu đa mệnh đề (I, II, III, IV), tính toán K3 nhiều bước; cố ý viết các phương án sai rất học thuật và dài bằng hoặc dài hơn đáp án đúng.'
+      : (effectiveDiff === 'hard'
+        ? 'Độ khó CAO: tình huống lắt léo giống đề thi thật ISTQB quốc tế, ưu tiên bẫy phủ định, đảo khái niệm dễ nhầm và các phương án nhiễu rất sát nhau.'
+        : (effectiveDiff === 'easy'
+          ? 'Độ khó CƠ BẢN: rõ ràng, giúp người mới nắm chắc khái niệm cốt lõi nhưng vẫn cân bằng độ dài 4 phương án.'
+          : 'Độ khó TRUNG BÌNH - CHUẨN ĐỀ THI: tình huống thực tế trong dự án phần mềm có phương án nhiễu hợp lý.'));
 
     const allQuestions = [];
     let lastRes = null;
+    let firstError = null;
     let combinedTitle = isAllChapters ? 'Tổng hợp 6 Chương ISTQB CTFL v4.0.1' : '';
+    const planSummaryText = Object.keys(targetPlan)
+      .map(Number)
+      .sort((a, b) => a - b)
+      .map((ch) => `Chương ${ch}: ${targetPlan[ch]} câu`)
+      .join(', ');
 
     for (let cIdx = 0; cIdx < chunks.length; cIdx++) {
       const chunk = chunks[cIdx];
@@ -1094,35 +1287,36 @@
       const ctx = extractSyllabusContext(chunkIsAll ? 1 : chunk.ch, chunkIsAll ? null : sectionCode);
       if (!combinedTitle) combinedTitle = ctx.title;
 
-      const exampleChapter = chunkIsAll ? 1 : Number(chunk.ch);
+      const exampleChapter = chunkIsAll ? Number(Object.keys(targetPlan)[0] || 1) : Number(chunk.ch);
       const exampleSection = (!chunkIsAll && sectionCode) ? sectionCode : `${exampleChapter}.1`;
       const chapterRule = chunkIsAll
-        ? 'Phân bổ đều các câu hỏi từ chương 1 đến chương 6; trường "chapter" phải là số nguyên 1..6.'
-        : `Tất cả câu hỏi thuộc Chương ${exampleChapter}.`;
+        ? `BẮT BUỘC phân bổ CHÍNH XÁC số câu từng chương như sau: ${planSummaryText}. Trường "chapter" phải là số nguyên đúng chương đó và "section" phải bắt đầu bằng số chương tương ứng (VD: "4.2").`
+        : `Tất cả ${chunk.count} câu hỏi BẮT BUỘC thuộc Chương ${exampleChapter} (trường "chapter": ${exampleChapter}, "section" bắt đầu bằng "${exampleChapter}.").`;
 
       const systemPrompt = [
         'Bạn là Trưởng ban ra đề thi Quốc tế ISTQB CTFL v4.0.1.',
         'NHIỆM VỤ: Dựa SÁT vào đoạn Tài liệu Giáo trình Tiếng Việt được cung cấp bên dưới để soạn các câu hỏi trắc nghiệm HOÀN TOÀN MỚI.',
         'QUY TẮC BẮT BUỘC:',
-        '1. Dùng 100% Tiếng Việt chuẩn thuật ngữ ISTQB (có thể giữ thuật ngữ tiếng Anh trong ngoặc đơn như Verification, Defect, Equivalence Partitioning...).',
+        '1. Dùng 100% Tiếng Việt chuẩn thuật ngữ ISTQB (có thể giữ thuật ngữ tiếng Anh trong ngoặc đơn).',
         '2. Tạo tình huống thực tế MỚI, số liệu MỚI, góc hỏi MỚI để chống học thuộc lòng đáp án cũ.',
-        '3. Mỗi câu hỏi có đúng 4 phương án bắt đầu bằng "A. ", "B. ", "C. ", "D. ", chỉ có 1 đáp án đúng duy nhất (correct là số nguyên 0, 1, 2 hoặc 3).',
-        '4. Phân bổ đáp án đúng ngẫu nhiên giữa 0, 1, 2, 3 (KHÔNG dồn hết vào 0 hay 1).',
-        `5. ${chapterRule}`,
-        '6. Trả về DUY NHẤT một mảng JSON hợp lệ (không thêm lời bình luận ngoài JSON).',
+        '3. Mỗi câu có đúng 4 phương án KHÁC NHAU bắt đầu bằng "A. ", "B. ", "C. ", "D. ", chỉ 1 đáp án đúng duy nhất (correct là số nguyên 0..3).',
+        '4. CHỐNG LỘ ĐÁP ÁN THEO ĐỘ DÀI: 4 phương án A/B/C/D phải có độ dài tương đương nhau (chênh lệch ≤ 25%). KHÔNG viết đáp án đúng dài nhất; phải tạo ít nhất 1-2 phương án nhiễu dài bằng hoặc hơn đáp án đúng nhưng chứa bẫy thuật ngữ tinh vi.',
+        '5. Phân bổ đáp án đúng ngẫu nhiên giữa 0, 1, 2, 3. Trong explanation KHÔNG nhắc chữ cái A/B/C/D (vì hệ thống sẽ đảo đáp án).',
+        `6. ${chapterRule}`,
+        '7. Trả về DUY NHẤT một mảng JSON hợp lệ (không thêm lời bình luận ngoài JSON).',
         'Cấu trúc mỗi phần tử JSON:',
-        `{"id":"ai_q${cIdx + 1}_1","chapter":${exampleChapter},"section":"${exampleSection}","kLevel":"K2","difficulty":"${difficulty}","scenario":"...","options":["A. ...","B. ...","C. ...","D. ..."],"correct":0,"explanation":"Giải thích chi tiết tại sao đáp án đúng và tại sao các đáp án khác sai dựa vào giáo trình.","mnemonic":"Mẹo ghi nhớ ngắn gọn 1 câu."}`
+        `{"id":"ai_q${cIdx + 1}_1","chapter":${exampleChapter},"section":"${exampleSection}","kLevel":"K2","difficulty":"${schemaDiff}","scenario":"...","options":["A. ...","B. ...","C. ...","D. ..."],"correct":0,"explanation":"Giải thích chi tiết dựa vào giáo trình (không nêu chữ cái A/B/C/D).","mnemonic":"Mẹo ghi nhớ ngắn gọn 1 câu."}`
       ].join('\n');
 
       const syllabusExcerpt = chunkIsAll
-        ? [1, 2, 3, 4, 5, 6].map((id) => {
+        ? Object.keys(targetPlan).map(Number).sort((a, b) => a - b).map((id) => {
             const c = extractSyllabusContext(id, null);
-            return `[CHƯƠNG ${id}] ${String(c.text || '').slice(0, 900)}`;
+            return `[CHƯƠNG ${id} — ${targetPlan[id]} CÂU] ${String(c.text || '').slice(0, 900)}`;
           }).join('\n\n')
         : String(ctx.text || '').slice(0, 5500);
 
       const userPrompt = [
-        `Hãy soạn đúng ${chunk.count} câu hỏi trắc nghiệm mới cho: ${chunkIsAll ? 'Tổng hợp 6 Chương ISTQB CTFL v4.0.1' : ctx.title}.`,
+        `Hãy soạn đúng ${chunk.count} câu hỏi trắc nghiệm mới cho: ${chunkIsAll ? 'Tổng hợp ISTQB CTFL v4.0.1 (' + planSummaryText + ')' : ctx.title}.`,
         kLevelInstruction,
         diffInstruction,
         '',
@@ -1130,38 +1324,67 @@
         syllabusExcerpt,
         '=== HẾT TÀI LIỆU ===',
         '',
-        `Trả về ngay mảng JSON gồm ${chunk.count} câu hỏi.`
+        `Trả về ngay mảng JSON gồm đúng ${chunk.count} câu hỏi.`
       ].join('\n');
 
-      const llmRes = await callLLMWithFailover([
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: userPrompt }
-      ], {
-        maxTokens: Math.min(4000, Math.max(1500, chunk.count * 320)),
-        timeoutMs: 60000
-      });
+      try {
+        const llmRes = await callLLMWithFailover([
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userPrompt }
+        ], {
+          maxTokens: Math.min(4000, Math.max(1500, chunk.count * 340)),
+          timeoutMs: 60000
+        });
 
-      const batchQs = parseQuestionsJSON(llmRes.text, {
-        chapter: exampleChapter,
-        section: exampleSection,
-        kLevel,
-        difficulty
-      });
-      allQuestions.push(...batchQs);
-      lastRes = llmRes;
+        const batchQs = parseQuestionsJSON(llmRes.text, {
+          chapter: exampleChapter,
+          section: exampleSection,
+          kLevel,
+          difficulty: effectiveDiff,
+          lockChapter: chunk.lockChapter
+        }).slice(0, chunk.count);
+
+        allQuestions.push(...batchQs);
+        lastRes = llmRes;
+      } catch (chunkErr) {
+        if (!firstError) firstError = chunkErr;
+        if (chunks.length === 1) throw chunkErr;
+      }
     }
 
-    saveGeneratedQuestions(allQuestions);
+    if (!lastRes || allQuestions.length === 0) {
+      throw firstError || new Error('AI không trả về câu hỏi hợp lệ nào.');
+    }
+
+    // Kiểm tra và cân bằng lại phân bố chương về ĐÚNG targetPlan (bù đúng chương bị thiếu nếu cần)
+    const rebalanced = rebalanceQuestionsToPlan(allQuestions, targetPlan, getDefaultFallbackPool(), {
+      preferredDifficulty: effectiveDiff
+    });
+
+    // Chỉ lưu các câu thực sự do AI sinh (tránh nhân bản câu từ kho gốc vào bộ AI đã lưu)
+    const aiOnly = rebalanced.questions.filter((q) => q && q.isAiGenerated);
+    saveGeneratedQuestions(aiOnly);
+
+    const distStr = Object.keys(rebalanced.distribution)
+      .map(Number)
+      .sort((a, b) => a - b)
+      .map((ch) => `Ch${ch}:${rebalanced.distribution[ch]}`)
+      .join(' • ');
+    const fbNote = rebalanced.fallbackCount > 0 ? ` (bù đúng chương ${rebalanced.fallbackCount} câu chuẩn)` : '';
 
     return {
       success: true,
-      questions: allQuestions,
+      questions: rebalanced.questions,
+      chapterDistribution: rebalanced.distribution,
+      targetPlan: rebalanced.targetPlan,
+      aiCount: rebalanced.aiCount,
+      fallbackCount: rebalanced.fallbackCount,
       provider: lastRes.provider,
       model: lastRes.model,
       keyUsedMasked: lastRes.keyUsedMasked,
       attempts: lastRes.attempts,
       sourceContext: combinedTitle,
-      message: `AI (${lastRes.model}) đã soạn thành công ${allQuestions.length} câu hỏi mới từ "${combinedTitle}".`
+      message: `AI (${lastRes.model}) đã tạo ${rebalanced.questions.length} câu [${distStr}]${fbNote}.`
     };
   }
 
@@ -1556,6 +1779,10 @@
     testAllKeys,
 
     // Sinh đề AI dựa vào giáo trình
+    ISTQB_EXAM_WEIGHTS,
+    computeChapterPlan,
+    rebalanceQuestionsToPlan,
+    parseQuestionsJSON,
     extractSyllabusContext,
     generateQuestionsFromSyllabus,
     getGeneratedQuestions,

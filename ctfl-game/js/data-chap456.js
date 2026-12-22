@@ -193,10 +193,10 @@ window.CTFL_QUESTIONS_456 = [
     "difficulty": "normal",
     "scenario": "Khi thiết kế kiểm thử bằng kỹ thuật Phân vùng tương đương (EP) cho một biểu mẫu có 3 trường nhập liệu độc lập, tại sao các phân vùng KHÔNG hợp lệ nên được kiểm thử riêng lẻ từng trường thay vì gộp chung vào một ca kiểm thử âm tính duy nhất?",
     "options": [
-      "A. Vì kiểm thử riêng lẻ các phân vùng không hợp lệ là yêu cầu bắt buộc để đạt BVA 3 giá trị.",
-      "B. Vì các phân vùng không hợp lệ chỉ có thể thực thi trong kiểm thử tích hợp thành phần.",
-      "C. Vì thông báo lỗi của một đầu vào không hợp lệ có thể che khuất việc kiểm tra các đầu vào không hợp lệ khác (hiện tượng che khuất lỗi - defect masking).",
-      "D. Vì gộp các giá trị không hợp lệ sẽ làm giảm độ bao phủ nhánh ở phía máy chủ."
+      "A. Vì kiểm thử riêng lẻ các phân vùng không hợp lệ là điều kiện bắt buộc để đạt độ bao phủ BVA 3 giá trị.",
+      "B. Vì các phân vùng không hợp lệ chỉ được phép thực thi cô lập trong giai đoạn kiểm thử tích hợp thành phần.",
+      "C. Vì lỗi ở một đầu vào có thể che khuất việc kiểm tra các lỗi khác (defect masking).",
+      "D. Vì gộp nhiều giá trị không hợp lệ sẽ làm giảm trực tiếp độ bao phủ nhánh mã nguồn ở phía máy chủ."
     ],
     "correct": 2,
     "explanation": "Nếu nhập nhiều giá trị không hợp lệ cùng lúc và trường đầu tiên lập tức báo lỗi dừng xử lý, logic kiểm tra của các trường không hợp lệ còn lại sẽ không bao giờ được chạy (gây che khuất lỗi - defect masking).",
@@ -312,10 +312,10 @@ window.CTFL_QUESTIONS_456 = [
     "difficulty": "normal",
     "scenario": "Trong kỹ thuật Kiểm thử chuyển đổi trạng thái (State Transition Testing), cách biểu diễn nào hiệu quả NHẤT để nhận diện và thiết kế ca kiểm thử cho các chuyển đổi KHÔNG hợp lệ (các sự kiện cần bị chặn ở một trạng thái nhất định)?",
     "options": [
-      "A. Đồ thị dòng điều khiển (Control flow graph) của mã nguồn",
-      "B. Bảng trạng thái (State table) liệt kê mọi trạng thái theo hàng và mọi sự kiện theo cột",
-      "C. Sơ đồ chuyển đổi trạng thái (State transition diagram) chỉ vẽ các mũi tên hợp lệ",
-      "D. Bảng phân vùng tương đương của các biến trạng thái"
+      "A. Đồ thị dòng điều khiển (Control flow graph) của toàn bộ các nhánh mã nguồn",
+      "B. Bảng trạng thái (State table) gồm trạng thái theo hàng và sự kiện theo cột",
+      "C. Sơ đồ chuyển đổi trạng thái (State transition diagram) chỉ thể hiện các mũi tên hợp lệ",
+      "D. Bảng phân vùng tương đương (Equivalence partitioning table) của các biến trạng thái nội tại"
     ],
     "correct": 1,
     "explanation": "Bảng trạng thái (State table) giao cắt từng trạng thái với từng sự kiện có thể xảy ra; các ô trống/null chính là các chuyển đổi không hợp lệ mà kiểm thử viên cần thiết kế test âm tính để kiểm tra.",
@@ -329,10 +329,10 @@ window.CTFL_QUESTIONS_456 = [
     "difficulty": "hard",
     "scenario": "Một khóa thông minh bắt đầu ở trạng thái LOCKED. Nhập sai mã PIN sẽ chuyển LOCKED -> WARNING_1 -> WARNING_2 -> ALARM. Từ WARNING_1 hoặc WARNING_2, nếu nhập đúng PIN sẽ quay về LOCKED; từ LOCKED nhập đúng PIN sẽ sang UNLOCKED (và có thể khóa lại về LOCKED). Mối quan hệ giữa 'bao phủ tất cả trạng thái (all states coverage)' và 'bao phủ các chuyển đổi hợp lệ (valid transitions coverage)' là gì?",
     "options": [
-      "A. Bao phủ tất cả trạng thái bao hàm (subsumes) bao phủ các chuyển đổi hợp lệ.",
-      "B. Hai tiêu chí hoàn toàn độc lập, không cái nào đảm bảo cái nào.",
-      "C. Bao phủ các chuyển đổi hợp lệ (0-switch) bao hàm (subsumes) bao phủ tất cả trạng thái.",
-      "D. Bao phủ tất cả trạng thái bắt buộc phải kiểm thử các chuyển đổi không hợp lệ trước."
+      "A. Bao phủ tất cả trạng thái (all states) bao hàm chuyển đổi hợp lệ.",
+      "B. Hai tiêu chí hoàn toàn độc lập, không cái nào kéo theo cái nào.",
+      "C. Bao phủ chuyển đổi hợp lệ (0-switch) bao hàm bao phủ tất cả trạng thái.",
+      "D. Bao phủ tất cả trạng thái bắt buộc chạy mọi chuyển đổi không hợp lệ."
     ],
     "correct": 2,
     "explanation": "Đạt 100% bao phủ các chuyển đổi hợp lệ (0-switch coverage) chắc chắn sẽ đi qua mọi trạng thái có thể tới được (đạt 100% all states coverage), trong khi chỉ đi qua đủ các trạng thái có thể bỏ sót các mũi tên quay lui (như WARNING_1 -> LOCKED).",
@@ -363,10 +363,10 @@ window.CTFL_QUESTIONS_456 = [
     "difficulty": "normal",
     "scenario": "Một bộ kiểm thử đạt được 100% Độ bao phủ nhánh (Branch Coverage) trên một mô-đun phần mềm. Phát biểu nào sau đây LUÔN ĐÚNG?",
     "options": [
-      "A. Bộ kiểm thử đó chắc chắn cũng đạt 100% Độ bao phủ câu lệnh (Statement Coverage) trên mô-đun đó.",
-      "B. Tất cả các phân vùng tương đương không hợp lệ đều đã được kiểm thử.",
-      "C. Mô-đun đó hoàn toàn không còn lỗi trong các biểu thức điều kiện.",
-      "D. Mọi tổ hợp điều kiện boolean phức hợp trong mô-đun đều đã được kiểm thử."
+      "A. Bộ test chắc chắn cũng đạt 100% Độ bao phủ câu lệnh (Statement Coverage).",
+      "B. Toàn bộ các phân vùng tương đương không hợp lệ của dữ liệu đầu vào đều đã được kiểm thử.",
+      "C. Mô-đun phần mềm đó hoàn toàn không còn khiếm khuyết nào trong các biểu thức điều kiện logic.",
+      "D. Mọi tổ hợp con của các điều kiện boolean phức hợp trong mô-đun đều đã được thực thi đủ."
     ],
     "correct": 0,
     "explanation": "Độ bao phủ nhánh bao hàm (subsumes) độ bao phủ câu lệnh: khi đã đi qua mọi nhánh trên đồ thị dòng điều khiển thì chắc chắn mọi câu lệnh thực thi được đều đã được chạy qua.",
@@ -380,10 +380,10 @@ window.CTFL_QUESTIONS_456 = [
     "difficulty": "normal",
     "scenario": "Điểm mạnh cốt lõi của các kỹ thuật kiểm thử hộp trắng so với các kỹ thuật kiểm thử hộp đen là gì?",
     "options": [
-      "A. Kiểm thử hộp trắng phát hiện được các yêu cầu bị thiếu chưa từng được lập trình trong code.",
-      "B. Kiểm thử hộp trắng bao phủ toàn bộ phần mã nguồn đã cài đặt, giúp phát hiện các đoạn code thừa hoặc logic ẩn không được nêu trong đặc tả.",
-      "C. Kiểm thử hộp trắng không đòi hỏi kiến thức về lập trình hay kiến trúc hệ thống.",
-      "D. Kiểm thử hộp trắng giúp thẩm định xem phần mềm có đáp ứng đúng kỳ vọng thực tế của người dùng cuối hay không."
+      "A. Phát hiện được các yêu cầu nghiệp vụ bị thiếu chưa từng được lập trình trong mã nguồn hiện tại.",
+      "B. Bao phủ toàn bộ mã nguồn đã cài đặt, giúp phát hiện đoạn mã thừa hoặc logic ẩn không nêu trong đặc tả.",
+      "C. Không đòi hỏi người kiểm thử có bất kỳ kiến thức lập trình hay kiến trúc hệ thống nào.",
+      "D. Giúp thẩm định trực tiếp xem phần mềm có đáp ứng đúng kỳ vọng thực tế của người dùng cuối."
     ],
     "correct": 1,
     "explanation": "Vì kiểm thử hộp trắng dựa trực tiếp trên mã nguồn nên nó có thể phát hiện lỗi trong các đoạn code làm thừa (backdoor, logic phụ không có trong đặc tả) mà kiểm thử hộp đen không thể biết để kiểm tra; ngược lại hộp trắng không phát hiện được yêu cầu bị quên chưa viết code.",
@@ -431,10 +431,10 @@ window.CTFL_QUESTIONS_456 = [
     "difficulty": "normal",
     "scenario": "Nhóm kiểm thử nên duy trì và cập nhật danh sách kiểm tra (checklist) dùng cho Kiểm thử dựa trên danh sách kiểm tra (Checklist-Based Testing) qua nhiều đợt phát hành như thế nào để giữ được hiệu quả cao?",
     "options": [
-      "A. Thường xuyên cập nhật checklist bằng cách bổ sung các mẫu lỗi nghiêm trọng mới phát hiện và loại bỏ hoặc tự động hóa các mục kiểm tra cơ bản lặp lại.",
-      "B. Không bao giờ xóa bất kỳ mục nào để danh sách ngày càng dài và đầy đủ vô hạn.",
-      "C. Chuyển toàn bộ các mục trong checklist thành unit test mức thấp rồi xóa bỏ hoàn toàn checklist.",
-      "D. Chỉ ghi các giá trị dữ liệu đầu vào cố định vào checklist thay vì các điều kiện kiểm thử tổng quát."
+      "A. Bổ sung các mẫu lỗi nghiêm trọng mới phát hiện và lược bỏ hoặc tự động hóa những mục cơ bản đã lặp lại cũ.",
+      "B. Tuyệt đối không xóa bất kỳ mục nào để danh sách ngày càng dài và bao quát mọi tình huống.",
+      "C. Chuyển toàn bộ các mục trong checklist thành unit test mức thấp rồi xóa bỏ hẳn checklist.",
+      "D. Chỉ lưu các giá trị dữ liệu đầu vào cố định trong checklist thay vì các điều kiện tổng quát."
     ],
     "correct": 0,
     "explanation": "Do nghịch lý thuốc trừ sâu (pesticide paradox), checklist sẽ giảm dần hiệu quả theo thời gian nếu không được làm mới bằng các kinh nghiệm lỗi mới và lược bỏ những mục rủi ro thấp hoặc đã được tự động hóa.",
@@ -448,10 +448,10 @@ window.CTFL_QUESTIONS_456 = [
     "difficulty": "easy",
     "scenario": "Trong kỹ thuật Viết User Story cộng tác (Collaborative User Story Writing), mô hình '3 chữ C' (3 C's) mô tả ba khía cạnh thiết yếu của một User Story. Ba chữ C đó là gì?",
     "options": [
-      "A. Context, Condition, Consequence",
-      "B. Card (Thẻ), Conversation (Cuộc trò chuyện), Confirmation (Sự xác nhận)",
-      "C. Charter, Checklist, Criteria",
-      "D. Code, Coverage, Completion"
+      "A. Context (Ngữ cảnh), Condition (Điều kiện), Consequence (Hệ quả)",
+      "B. Card (Thẻ), Conversation (Trò chuyện), Confirmation (Xác nhận)",
+      "C. Charter (Điều lệ), Checklist (Danh mục), Criteria (Tiêu chí)",
+      "D. Code (Mã nguồn), Coverage (Độ bao phủ), Completion (Hoàn tất)"
     ],
     "correct": 1,
     "explanation": "Mô hình 3 C gồm: Card (phương tiện vật lý hoặc điện tử ghi câu chuyện), Conversation (cuộc trao đổi giải thích cách phần mềm sẽ được sử dụng), và Confirmation (các tiêu chí chấp nhận - acceptance criteria).",
@@ -482,10 +482,10 @@ window.CTFL_QUESTIONS_456 = [
     "difficulty": "normal",
     "scenario": "Bạn đang viết Tiêu chí chấp nhận hướng kịch bản (scenario-oriented acceptance criteria) theo định dạng Given/When/Then cho User Story rút tiền tại cây ATM. Phát biểu nào sau đây tuân thủ ĐÚNG cấu trúc Given/When/Then?",
     "options": [
-      "A. GIVEN người dùng yêu cầu rút $100, WHEN tài khoản có $500, THEN thẻ ATM được đưa vào máy.",
-      "B. GIVEN máy trả ra $100, WHEN số dư còn $400, THEN người dùng đăng nhập.",
-      "C. GIVEN bảng cơ sở dữ liệu có cột balance, WHEN câu lệnh SQL UPDATE chạy, THEN trả về mã HTTP 200.",
-      "D. GIVEN tài khoản đã xác thực có số dư $500 và máy ATM còn đủ tiền, WHEN người dùng yêu cầu rút $100, THEN máy trả ra $100 và cập nhật số dư còn $400."
+      "A. GIVEN người dùng yêu cầu rút $100, WHEN tài khoản đã có sẵn số dư $500, THEN thẻ ATM được đưa vào máy.",
+      "B. GIVEN máy trả ra $100 tiền mặt, WHEN số dư tài khoản cập nhật còn $400, THEN người dùng hoàn tất đăng nhập.",
+      "C. GIVEN bảng cơ sở dữ liệu có cột balance kiểu số nguyên, WHEN câu lệnh SQL UPDATE chạy, THEN API trả về HTTP 200.",
+      "D. GIVEN tài khoản đã xác thực có $500 và ATM đủ tiền, WHEN yêu cầu rút $100, THEN máy trả $100 và số dư còn $400."
     ],
     "correct": 3,
     "explanation": "GIVEN xác định điều kiện tiên quyết / trạng thái ban đầu, WHEN xác định hành động kích hoạt của tác nhân, và THEN xác định kết quả đầu ra mong đợi có thể kiểm chứng.",
@@ -499,10 +499,10 @@ window.CTFL_QUESTIONS_456 = [
     "difficulty": "easy",
     "scenario": "Hai định dạng chính nào được ISTQB CTFL v4.0 nhấn mạnh khi viết Tiêu chí chấp nhận (Acceptance Criteria) cho một User Story?",
     "options": [
-      "A. Hướng kịch bản (Scenario-oriented, ví dụ Given/When/Then) và Hướng quy tắc (Rule-oriented, ví dụ danh sách gạch đầu dòng các quy tắc)",
-      "B. Biểu đồ Gantt và Bảng ước lượng PERT",
-      "C. Chú thích trong mã nguồn (Source code comments) và Database triggers",
-      "D. Lưu đồ hộp trắng (White-box flowcharts) và Công thức độ phức tạp Cyclomatic"
+      "A. Hướng kịch bản (Given/When/Then) và Hướng quy tắc (Rule-oriented).",
+      "B. Biểu đồ Gantt tiến độ và Bảng ước lượng 3 điểm PERT của quản lý dự án.",
+      "C. Chú thích trong mã nguồn (Source code comments) và các bộ kích hoạt Database triggers.",
+      "D. Lưu đồ dòng điều khiển hộp trắng (Flowcharts) và Công thức độ phức tạp Cyclomatic."
     ],
     "correct": 0,
     "explanation": "Đề cương ISTQB v4.0 nêu rõ hai cách phổ biến để viết tiêu chí chấp nhận: hướng kịch bản (Scenario-oriented như Given/When/Then trong BDD) và hướng quy tắc (Rule-oriented như danh sách các quy tắc nghiệp vụ hoặc bảng ánh xạ đầu vào-đầu ra).",
@@ -516,10 +516,10 @@ window.CTFL_QUESTIONS_456 = [
     "difficulty": "normal",
     "scenario": "Phát biểu nào sau đây mô tả ĐÚNG NHẤT về Phát triển hướng kiểm thử chấp nhận (Acceptance Test-Driven Development - ATDD)?",
     "options": [
-      "A. Quản lý dự án sử dụng các bài kiểm thử chấp nhận để đo tốc độ code của từng lập trình viên.",
-      "B. Các thành viên từ nhiều góc nhìn (khách hàng/nghiệp vụ, lập trình viên, kiểm thử viên) cùng nhau xây dựng các ca kiểm thử chấp nhận từ tiêu chí chấp nhận TRƯỚC KHI bắt đầu lập trình tính năng.",
-      "C. Lập trình viên viết unit test sau khi mã nguồn ứng dụng đã được triển khai lên môi trường production.",
-      "D. Kiểm thử viên làm việc độc lập một mình sau giai đoạn tích hợp hệ thống để tự động hóa bộ kiểm thử hồi quy."
+      "A. Quản lý dự án sử dụng các bài kiểm thử chấp nhận để chấm điểm năng suất viết code của từng lập trình viên.",
+      "B. Các góc nhìn nghiệp vụ, phát triển và kiểm thử cùng viết các ca kiểm thử chấp nhận trước khi bắt đầu lập trình tính năng.",
+      "C. Lập trình viên viết bộ unit test sau khi mã nguồn ứng dụng đã được triển khai hoàn chỉnh lên môi trường thật.",
+      "D. Kiểm thử viên làm việc độc lập sau giai đoạn tích hợp hệ thống để tự động hóa lại toàn bộ bộ kiểm thử hồi quy."
     ],
     "correct": 1,
     "explanation": "ATDD là phương pháp tiếp cận ưu tiên kiểm thử trước (test-first) dựa trên sự cộng tác của bộ ba 'Three Amigos' (Nghiệp vụ, Phát triển, Kiểm thử) nhằm định nghĩa các ca kiểm thử chấp nhận trước khi cài đặt mã nguồn cho User Story.",
@@ -533,10 +533,10 @@ window.CTFL_QUESTIONS_456 = [
     "difficulty": "easy",
     "scenario": "Điều nào sau đây KHÔNG PHẢI là mục đích điển hình của Kế hoạch kiểm thử (Test Plan)?",
     "options": [
-      "A. Giúp đảm bảo rằng các hoạt động kiểm thử được thực hiện sẽ đáp ứng các tiêu chí đã thiết lập.",
-      "B. Đóng vai trò là phương tiện giao tiếp với các thành viên trong nhóm và các bên liên quan khác.",
-      "C. Đóng băng cứng lịch trình dự án để không một thay đổi nào được phép xảy ra sau khi bắt đầu thực thi kiểm thử.",
-      "D. Ghi lại phương tiện và lịch trình để đạt được các mục tiêu kiểm thử."
+      "A. Giúp đảm bảo rằng các hoạt động kiểm thử thực hiện sẽ đáp ứng đầy đủ các tiêu chí đã thiết lập.",
+      "B. Đóng vai trò là phương tiện giao tiếp thống nhất với nhóm dự án và các bên liên quan khác.",
+      "C. Đóng băng cứng lịch trình để cấm mọi thay đổi sau khi bắt đầu thực thi kiểm thử.",
+      "D. Ghi lại phương tiện, nguồn lực và lịch trình dự kiến để đạt được các mục tiêu kiểm thử."
     ],
     "correct": 2,
     "explanation": "Lập kế hoạch kiểm thử là hoạt động diễn ra liên tục trong suốt vòng đời dự án; kế hoạch kiểm thử luôn được cập nhật linh hoạt khi rủi ro và thông tin phản hồi thay đổi, không bao giờ dùng để đóng băng thay đổi.",
@@ -567,10 +567,10 @@ window.CTFL_QUESTIONS_456 = [
     "difficulty": "normal",
     "scenario": "Cặp phân loại nào sau đây sắp xếp ĐÚNG 4 kỹ thuật ước lượng nỗ lực kiểm thử theo chương trình ISTQB CTFL v4.0?",
     "options": [
-      "A. Dựa trên số liệu (Metrics-based): Ước lượng theo tỷ lệ (Ratios), Ngoại suy (Extrapolation) | Dựa trên chuyên gia (Expert-based): Wideband Delphi, Ước lượng 3 điểm (Three-point estimation)",
-      "B. Dựa trên số liệu: Wideband Delphi, Planning Poker | Dựa trên chuyên gia: Ngoại suy, Ước lượng 3 điểm",
-      "C. Dựa trên số liệu: Ước lượng 3 điểm, Tỷ lệ | Dựa trên chuyên gia: Ngoại suy, Biểu đồ Burndown",
-      "D. Dựa trên số liệu: Độ phức tạp Cyclomatic, BVA | Dựa trên chuyên gia: Đoán lỗi, Ước lượng theo Checklist"
+      "A. Số liệu: Ratios, Extrapolation | Chuyên gia: Wideband Delphi, Ước lượng 3 điểm",
+      "B. Số liệu: Wideband Delphi, Planning Poker | Chuyên gia: Ngoại suy, Ước lượng 3 điểm (PERT)",
+      "C. Số liệu: Ước lượng 3 điểm, Tỷ lệ lịch sử | Chuyên gia: Ngoại suy, Biểu đồ Burn-down dự án",
+      "D. Số liệu: Độ phức tạp Cyclomatic, BVA | Chuyên gia: Đoán lỗi, Ước lượng dựa trên Checklist"
     ],
     "correct": 0,
     "explanation": "Kỹ thuật dựa trên số liệu (Metrics-based) dựa vào dữ liệu/con số (Tỷ lệ từ các dự án cũ, Ngoại suy từ xu hướng của dự án hiện tại). Kỹ thuật dựa trên chuyên gia (Expert-based) dựa vào kinh nghiệm con người (Wideband Delphi/Planning Poker và Ước lượng 3 điểm).",
@@ -601,9 +601,9 @@ window.CTFL_QUESTIONS_456 = [
     "difficulty": "easy",
     "scenario": "Trong các dự án trước đây tại công ty bạn, tỷ lệ nỗ lực giữa lập trình viên và kiểm thử viên luôn duy trì ổn định ở mức 3:2. Với một dự án mới có nỗ lực phát triển ước tính là 600 ngày-người, quản lý kiểm thử ước lượng cần 400 ngày-người cho kiểm thử. Kỹ thuật ước lượng nào đang được sử dụng?",
     "options": [
-      "A. Ngoại suy (Extrapolation)",
-      "B. Wideband Delphi",
-      "C. Ước lượng dựa trên tỷ lệ (Estimation based on ratios)",
+      "A. Ngoại suy (Extrapolation) theo tiến độ hiện tại",
+      "B. Wideband Delphi (Planning Poker của nhóm)",
+      "C. Ước lượng theo tỷ lệ (Ratios)",
       "D. Ước lượng 3 điểm (Three-point estimation)"
     ],
     "correct": 2,
@@ -635,10 +635,10 @@ window.CTFL_QUESTIONS_456 = [
     "difficulty": "normal",
     "scenario": "Một nhóm kiểm thử sắp xếp thứ tự bộ kiểm thử sao cho ca kiểm thử nào bao phủ được nhiều nhánh mã nguồn CHƯA ĐƯỢC BAO PHỦ nhất sẽ được chọn chạy tiếp theo, lặp lại cho đến khi toàn bộ các nhánh đều được bao phủ. Chiến lược ưu tiên ca kiểm thử nào đang được sử dụng?",
     "options": [
-      "A. Ưu tiên theo độ bao phủ bổ sung (Additional coverage prioritization — một biến thể của ưu tiên dựa trên độ bao phủ)",
-      "B. Ưu tiên dựa trên yêu cầu (Requirements-based prioritization)",
-      "C. Ưu tiên dựa trên kinh nghiệm (Experience-based prioritization)",
-      "D. Ưu tiên dựa trên rủi ro (Risk-based prioritization)"
+      "A. Ưu tiên theo độ bao phủ bổ sung (Additional coverage prioritization)",
+      "B. Ưu tiên dựa trên yêu cầu nghiệp vụ của các bên liên quan (Requirements-based)",
+      "C. Ưu tiên dựa trên kinh nghiệm thực chiến của nhóm (Experience-based)",
+      "D. Ưu tiên dựa trên mức độ rủi ro sản phẩm đã phân tích (Risk-based)"
     ],
     "correct": 0,
     "explanation": "Ưu tiên dựa trên độ bao phủ (Coverage-based prioritization) sắp xếp test theo độ phủ đạt được; trong biến thể 'Độ bao phủ bổ sung (Additional coverage)', mỗi ca kiểm thử tiếp theo được chọn dựa trên số lượng phần tử MỚI (chưa từng được phủ trước đó) mà nó đóng góp thêm.",
@@ -652,10 +652,10 @@ window.CTFL_QUESTIONS_456 = [
     "difficulty": "easy",
     "scenario": "Trong mô hình Kim tự tháp kiểm thử (Test Pyramid), các bài kiểm thử ở tầng đáy (unit/component test) khác với các bài kiểm thử ở tầng đỉnh (end-to-end UI test) như thế nào?",
     "options": [
-      "A. Cả hai tầng phải có số lượng ca kiểm thử bằng hệt nhau.",
-      "B. Kiểm thử tầng đáy chạy nhanh hơn, tính cô lập cao hơn (độ mịn nhỏ hơn) và có số lượng nhiều hơn hẳn so với tầng đỉnh.",
-      "C. Kiểm thử tầng đáy chạy chậm hơn, phạm vi rộng hơn và số lượng ít hơn tầng đỉnh.",
-      "D. Kiểm thử tầng đáy hoàn toàn làm thủ công trong khi tầng đỉnh được tự động hóa."
+      "A. Cả hai tầng phải có số lượng ca kiểm thử bằng hệt nhau để cân đối.",
+      "B. Tầng đáy chạy nhanh, cô lập và có số lượng nhiều hơn hẳn tầng đỉnh.",
+      "C. Tầng đáy chạy chậm, tích hợp rộng và có số lượng ít hơn tầng đỉnh.",
+      "D. Tầng đáy làm thủ công còn tầng đỉnh tự động hóa toàn diện trên CI."
     ],
     "correct": 1,
     "explanation": "Đáy của Kim tự tháp kiểm thử gồm rất nhiều unit test nhỏ gọn, cô lập và chạy cực nhanh, trong khi phần đỉnh chỉ gồm một số lượng nhỏ các bài kiểm thử đầu-cuối (End-to-End) có độ mịn lớn và chạy chậm hơn.",
@@ -686,10 +686,10 @@ window.CTFL_QUESTIONS_456 = [
     "difficulty": "easy",
     "scenario": "Hai yếu tố nào kết hợp với nhau để xác định Mức độ rủi ro (Risk Level) của một rủi ro đã được nhận diện?",
     "options": [
-      "A. Nỗ lực kiểm thử và Độ bao phủ mã nguồn",
-      "B. Số lượng lập trình viên và Số lượng kiểm thử viên",
-      "C. Độ ưu tiên rủi ro và Mật độ lỗi (Defect Density)",
-      "D. Khả năng xảy ra rủi ro (Risk Likelihood) và Mức độ tác động của rủi ro (Risk Impact)"
+      "A. Nỗ lực kiểm thử và Độ bao phủ mã nguồn đạt được",
+      "B. Số lượng lập trình viên và Số lượng kiểm thử viên dự án",
+      "C. Độ ưu tiên rủi ro và Mật độ khiếm khuyết (Defect Density)",
+      "D. Khả năng xảy ra (Likelihood) và Mức độ tác động (Impact)"
     ],
     "correct": 3,
     "explanation": "Mức độ rủi ro (Risk Level) được xác định bằng cách kết hợp Khả năng xảy ra (Risk Likelihood - xác suất sự kiện rủi ro xuất hiện) và Mức độ tác động (Risk Impact - mức độ thiệt hại nếu rủi ro đó xảy ra).",
@@ -703,9 +703,9 @@ window.CTFL_QUESTIONS_456 = [
     "difficulty": "normal",
     "scenario": "Trường hợp nào sau đây là RỦI RO SẢN PHẨM (Product Risk) chứ không phải Rủi ro dự án (Project Risk)?",
     "options": [
-      "A. Ứng dụng ngân hàng di động có nguy cơ tính sai lãi kép cho các khoản vay rơi vào năm nhuận.",
-      "B. Ngân sách dành cho kiểm thử bị cắt giảm 25% vào giữa quý.",
-      "C. Các kỹ sư tự động hóa chủ chốt nộp đơn nghỉ việc 2 tuần trước hạn phát hành.",
+      "A. Nguy cơ tính sai lãi kép cho các khoản vay rơi vào năm nhuận.",
+      "B. Ngân sách dành cho kiểm thử bị cắt giảm 25% vào giữa quý phát triển.",
+      "C. Các kỹ sư tự động hóa chủ chốt nộp đơn nghỉ việc chỉ 2 tuần trước hạn phát hành.",
       "D. Môi trường kiểm thử Staging bị bàn giao chậm 3 tuần do chậm trễ mua sắm phần cứng."
     ],
     "correct": 0,
@@ -720,10 +720,10 @@ window.CTFL_QUESTIONS_456 = [
     "difficulty": "normal",
     "scenario": "Trong quá trình Phân tích rủi ro sản phẩm (Product Risk Analysis), kết quả đánh giá rủi ro ảnh hưởng như thế nào đến việc lập kế hoạch và thực thi kiểm thử?",
     "options": [
-      "A. Chỉ dùng để quy trách nhiệm cho lập trình viên khi mô-đun rủi ro cao bị lỗi trên production.",
-      "B. Dùng để xác định phạm vi kiểm thử, chọn cấp độ và kỹ thuật kiểm thử phù hợp, mức độ nghiêm ngặt của độ bao phủ và thứ tự ưu tiên thực thi kiểm thử.",
-      "C. Thay thế hoàn toàn nhu cầu về tiêu chí đầu ra và báo cáo lỗi.",
-      "D. Bắt buộc phải kiểm thử các mục rủi ro thấp trước để lấy thành tích nhanh."
+      "A. Chỉ dùng để quy trách nhiệm cá nhân cho lập trình viên khi mô-đun rủi ro cao gặp lỗi trên production.",
+      "B. Xác định phạm vi kiểm thử, chọn cấp độ và kỹ thuật phù hợp, mức độ nghiêm ngặt độ bao phủ cùng thứ tự ưu tiên.",
+      "C. Thay thế hoàn toàn nhu cầu xác định tiêu chí đầu ra và quy trình báo cáo lỗi hằng ngày.",
+      "D. Bắt buộc phải thực thi các mục rủi ro thấp trước để đạt số lượng ca hoàn thành nhanh nhất."
     ],
     "correct": 1,
     "explanation": "Phân tích rủi ro sản phẩm giúp tập trung nỗ lực kiểm thử vào nơi quan trọng nhất: quyết định phạm vi test, chọn kỹ thuật kiểm thử mạnh hơn, mục tiêu bao phủ sâu hơn và ưu tiên chạy các ca kiểm thử rủi ro cao sớm nhất.",
@@ -771,10 +771,10 @@ window.CTFL_QUESTIONS_456 = [
     "difficulty": "easy",
     "scenario": "Phương thức nào phù hợp NHẤT để truyền đạt tiến độ kiểm thử ngắn gọn, theo thời gian thực trong một nhóm Agile làm việc cùng nhau?",
     "options": [
-      "A. Trao đổi trực tiếp trong buổi họp đứng hằng ngày (daily stand-up) kết hợp với bảng công việc trực quan (task boards), biểu đồ burn-down và dashboard",
-      "B. Một Báo cáo hoàn tất kiểm thử chính thức dài 150 trang gửi vào cuối năm",
-      "C. Nộp hồ sơ kiểm toán pháp lý cho cơ quan quản lý bên ngoài",
-      "D. Giấu kín toàn bộ số liệu cho đến khi tất cả các lỗi được sửa xong"
+      "A. Họp đứng (daily stand-up), bảng công việc trực quan và biểu đồ burn-down.",
+      "B. Báo cáo hoàn tất kiểm thử dài 150 trang gửi tổng hợp cuối năm tài chính.",
+      "C. Hồ sơ kiểm toán pháp lý chi tiết nộp hàng quý cho cơ quan quản lý ngoài.",
+      "D. Giấu toàn bộ số liệu lỗi tới khi tất cả khiếm khuyết nghiêm trọng đã đóng."
     ],
     "correct": 0,
     "explanation": "Các nhóm Agile ưu tiên giao tiếp gọn nhẹ, minh bạch cao như họp daily stand-up và các bảng thông tin trực quan (task boards, burn-down charts, dashboards).",
@@ -788,10 +788,10 @@ window.CTFL_QUESTIONS_456 = [
     "difficulty": "normal",
     "scenario": "Tại sao Quản lý cấu hình (Configuration Management - CM) lại đóng vai trò thiết yếu đối với kiểm thử, đặc biệt trong các đường ống tích hợp liên tục (CI/CD) và tự động hóa?",
     "options": [
-      "A. Vì nó thay thế hoàn toàn các công cụ quản lý lỗi.",
-      "B. Vì nó đảm bảo mọi đối tượng kiểm thử, testware và phiên bản môi trường đều được định danh duy nhất, quản lý phiên bản và truy vết được về một đường cơ sở (baseline) xác định để tái lập kết quả kiểm thử.",
-      "C. Vì nó đảm bảo đạt 100% độ bao phủ nhánh trên mọi bản commit.",
-      "D. Vì nó tự động viết tiêu chí chấp nhận cho các User Story."
+      "A. Vì nó thay thế hoàn toàn nhu cầu sử dụng các công cụ theo dõi lỗi và quản lý tiến độ.",
+      "B. Vì testware và môi trường được định danh, quản lý phiên bản theo baseline để tái lập.",
+      "C. Vì nó tự động bảo đảm đạt 100% độ bao phủ nhánh mã nguồn trên mọi lần commit code mới.",
+      "D. Vì nó tự động sinh ra toàn bộ tiêu chí chấp nhận chuẩn xác cho mọi User Story trong Sprint."
     ],
     "correct": 1,
     "explanation": "Quản lý cấu hình (CM) theo dõi chính xác phiên bản của mã nguồn, kịch bản test, dữ liệu test và môi trường dưới dạng các đường cơ sở (baselines) để kết quả kiểm thử có thể tái lập và kiểm chứng đáng tin cậy.",
@@ -805,10 +805,10 @@ window.CTFL_QUESTIONS_456 = [
     "difficulty": "normal",
     "scenario": "Một kiểm thử viên phát hiện khi bấm 'Thanh toán' với mã giảm giá chứa ký tự '%' thì trang thanh toán bị sập với lỗi HTTP 500 trên trình duyệt Chrome v124 ở môi trường Staging. Kiểm thử viên viết báo cáo lỗi gồm: Tiêu đề, Mô tả chung, Kết quả mong đợi, Kết quả thực tế, Mức độ nghiêm trọng (Severity) và Độ ưu tiên (Priority). Thông tin quan trọng nào đang BỊ THIẾU khiến lập trình viên khó tái hiện và sửa lỗi này?",
     "options": [
-      "A. Đoạn mã nguồn sửa lỗi do chính kiểm thử viên tự viết sẵn",
-      "B. Điểm đánh giá hiệu suất làm việc hằng năm của lập trình viên",
-      "C. Các bước tái hiện lỗi chi tiết (kèm dữ liệu mã giảm giá chứa '%'), thông tin môi trường/phiên bản kiểm thử (Staging, bản build, Chrome v124) và ảnh chụp màn hình/log lỗi",
-      "D. Bảng tính Ước lượng 3 điểm cho toàn bộ dự án"
+      "A. Đoạn mã nguồn sửa lỗi cụ thể do chính kiểm thử viên tự viết và kiểm chứng sẵn.",
+      "B. Điểm đánh giá hiệu suất làm việc hằng năm và lịch sử lỗi của lập trình viên đó.",
+      "C. Các bước tái hiện, dữ liệu mã giảm giá, môi trường/bản build và log/ảnh lỗi.",
+      "D. Bảng tính Ước lượng 3 điểm (PERT) và ngân sách thời gian còn lại của cả dự án."
     ],
     "correct": 2,
     "explanation": "Để lập trình viên tái hiện và khoanh vùng lỗi nhanh chóng, báo cáo lỗi bắt buộc phải có các bước tái hiện rõ ràng, dữ liệu đầu vào đã dùng, thông tin môi trường/phiên bản phần mềm và bằng chứng đính kèm (log/ảnh chụp màn hình).",
@@ -822,10 +822,10 @@ window.CTFL_QUESTIONS_456 = [
     "difficulty": "easy",
     "scenario": "Mục tiêu chính của Quản lý lỗi (Defect Management) đối với các điểm bất thường (anomalies) được ghi nhận là gì?",
     "options": [
-      "A. Tối đa hóa tổng số lượng lỗi ghi nhận để kiểm thử viên được thưởng nhiều hơn.",
-      "B. Đảm bảo mọi điểm bất thường đều bắt buộc phải sửa code, kể cả khi đó là báo lỗi nhầm (false positive).",
-      "C. Bỏ qua bước kiểm thử xác nhận (confirmation testing) ngay khi lập trình viên chuyển trạng thái ticket sang đã sửa.",
-      "D. Cung cấp đầy đủ thông tin để giải quyết các điểm bất thường và theo dõi chúng từ lúc phát hiện cho đến khi đóng lại (bao gồm cả phân loại và phân tích xu hướng thống kê)."
+      "A. Tối đa hóa tổng số lượng lỗi ghi nhận trong hệ thống để kiểm thử viên được đánh giá thưởng cao hơn.",
+      "B. Đảm bảo mọi điểm bất thường đều bắt buộc phải sửa code, kể cả khi đó chỉ là báo nhầm (false positive).",
+      "C. Bỏ qua bước kiểm thử xác nhận (confirmation testing) ngay khi Dev chuyển trạng thái ticket sang đã sửa.",
+      "D. Cung cấp thông tin giải quyết, theo dõi từ lúc phát hiện đến khi đóng và phân tích xu hướng."
     ],
     "correct": 3,
     "explanation": "Quản lý lỗi cung cấp quy trình khép kín để ghi nhận, phân loại, điều tra, khắc phục, kiểm thử xác nhận (hoặc đóng nếu là lỗi giả/hoãn lại) và phân tích xu hướng lỗi nhằm cải tiến quy trình.",
@@ -856,10 +856,10 @@ window.CTFL_QUESTIONS_456 = [
     "difficulty": "easy",
     "scenario": "Nhóm công cụ nào giúp kiểm thử viên ẩn danh hóa dữ liệu thực tế (data anonymization/masking), sinh các bản ghi khách hàng giả lập và nạp dữ liệu vào cơ sở dữ liệu trước khi chạy kiểm thử?",
     "options": [
-      "A. Công cụ hỗ trợ rà soát tĩnh (Static review tools)",
-      "B. Công cụ thiết kế và triển khai kiểm thử (cụ thể là công cụ chuẩn bị dữ liệu kiểm thử - test data preparation tools)",
-      "C. Công cụ theo dõi lỗi (Defect tracking tools)",
-      "D. Công cụ điều phối container (Container orchestration tools)"
+      "A. Công cụ hỗ trợ rà soát tĩnh và phân tích mã nguồn (Static review tools)",
+      "B. Công cụ thiết kế và triển khai kiểm thử (test data preparation tools)",
+      "C. Công cụ theo dõi vòng đời khiếm khuyết và báo cáo lỗi (Defect tracking tools)",
+      "D. Công cụ điều phối hạ tầng container và triển khai CI/CD (Container tools)"
     ],
     "correct": 1,
     "explanation": "Công cụ thiết kế và triển khai kiểm thử (Test design and implementation tools) hỗ trợ tạo ca kiểm thử, chuẩn bị dữ liệu kiểm thử (bao gồm làm mờ/ẩn danh dữ liệu nhạy cảm) và xây dựng thủ tục kiểm thử.",
@@ -873,10 +873,10 @@ window.CTFL_QUESTIONS_456 = [
     "difficulty": "normal",
     "scenario": "Tập hợp các hoạt động nào sau đây được hỗ trợ chính bởi Công cụ quản lý kiểm thử (Test Management Tools)?",
     "options": [
-      "A. Biên dịch mã bytecode Java sang mã máy",
+      "A. Biên dịch mã bytecode Java trực tiếp sang mã máy tối ưu cho phần cứng",
       "B. Đo tỷ lệ trượt bộ nhớ đệm (cache misses) của CPU ở mức thanh ghi phần cứng",
-      "C. Quản lý testware, lập lịch thực thi kiểm thử, theo dõi lỗi, truy vết yêu cầu và tổng hợp số liệu báo cáo tiến độ",
-      "D. Giả lập 10.000 người dùng ảo truy cập đồng thời để kiểm thử chịu tải máy chủ web"
+      "C. Quản lý testware, lịch chạy, theo dõi lỗi, truy vết và báo cáo tiến độ",
+      "D. Giả lập 10.000 người dùng ảo truy cập đồng thời để kiểm thử chịu tải máy chủ"
     ],
     "correct": 2,
     "explanation": "Công cụ quản lý kiểm thử và ALM nâng cao hiệu quả quản lý bằng cách tổ chức các ca kiểm thử, liên kết truy vết yêu cầu, theo dõi lỗi và xuất báo cáo số liệu tiến độ kiểm thử.",
@@ -891,9 +891,9 @@ window.CTFL_QUESTIONS_456 = [
     "scenario": "Một kiểm thử viên sử dụng công cụ để giả lập 5.000 khách hàng mua sắm thanh toán cùng lúc, đồng thời đo thời gian phản hồi, thông lượng (throughput) và mức sử dụng tài nguyên máy chủ. Nhóm công cụ nào đang được sử dụng?",
     "options": [
       "A. Công cụ thiết kế kiểm thử dựa trên mô hình (Model-based test design tool)",
-      "B. Công cụ phân tích tĩnh (Static analysis tool)",
-      "C. Công cụ quản lý cấu hình (Configuration management tool)",
-      "D. Công cụ kiểm thử phi chức năng (cụ thể là công cụ kiểm thử hiệu năng/chịu tải)"
+      "B. Công cụ phân tích tĩnh mã nguồn tự động (Static analysis tool)",
+      "C. Công cụ quản lý cấu hình và phiên bản (Configuration management tool)",
+      "D. Công cụ kiểm thử phi chức năng (hiệu năng / chịu tải)"
     ],
     "correct": 3,
     "explanation": "Công cụ kiểm thử phi chức năng (Non-functional testing tools) cho phép thực hiện kiểm thử tải, kiểm thử áp lực (stress), đo hiệu năng và quét bảo mật — những việc không thể thực hiện thủ công bằng tay.",
@@ -907,10 +907,10 @@ window.CTFL_QUESTIONS_456 = [
     "difficulty": "easy",
     "scenario": "Điều nào sau đây là LỢI ÍCH được công nhận của tự động hóa thực thi kiểm thử (test execution automation)?",
     "options": [
-      "A. Đảm bảo thực thi kiểm thử nhất quán, có thể lặp lại và ngăn ngừa sai sót của con người trong các tác vụ lặp đi lặp lại như kiểm thử hồi quy.",
-      "B. Loại bỏ hoàn toàn nhu cầu kiểm thử thăm dò thủ công của con người.",
-      "C. Không tốn bất kỳ công sức bảo trì nào sau khi kịch bản kiểm thử ban đầu được ghi lại.",
-      "D. Tự động đánh giá xem màu sắc giao diện có mang lại cảm xúc dễ chịu cho người dùng hay không."
+      "A. Thực thi nhất quán, lặp lại được và giảm sai sót ở tác vụ lặp lại.",
+      "B. Loại bỏ hoàn toàn kiểm thử thăm dò thủ công của người dùng cuối.",
+      "C. Không tốn công bảo trì nào sau khi bộ kịch bản ghi lại ban đầu.",
+      "D. Tự đánh giá xem phối màu giao diện có tạo cảm xúc dễ chịu không."
     ],
     "correct": 0,
     "explanation": "Thực thi kiểm thử tự động vượt trội ở tính lặp lại, tính nhất quán, tốc độ cao và giải phóng kiểm thử viên khỏi các công việc kiểm thử hồi quy nhàm chán, dễ nhầm lẫn.",
@@ -924,10 +924,10 @@ window.CTFL_QUESTIONS_456 = [
     "difficulty": "easy",
     "scenario": "Tại sao tự động hóa kiểm thử lại giúp mang lại phản hồi nhanh hơn (faster feedback) trong đường ống CI/CD so với thực thi thủ công?",
     "options": [
-      "A. Vì công cụ tự động tự sửa lại mã nguồn ứng dụng bị lỗi.",
-      "B. Vì bộ kiểm thử hồi quy và kiểm tra bản build tự động có thể chạy tự động ngay lập tức sau mỗi lần commit code, cảnh báo lập trình viên ngay khi bản build bị lỗi.",
-      "C. Vì kiểm thử tự động chỉ kiểm tra đúng 1% ứng dụng.",
-      "D. Vì kiểm thử tự động bỏ qua mọi bước kiểm tra kết quả (assertions) để chạy cho nhanh."
+      "A. Vì công cụ tự động có khả năng tự suy luận và sửa lại mã nguồn ứng dụng bị lỗi.",
+      "B. Vì test tự động chạy ngay sau mỗi commit và cảnh báo sớm khi build lỗi.",
+      "C. Vì bộ kiểm thử tự động luôn chỉ kiểm tra đúng 1% các luồng cơ bản của ứng dụng.",
+      "D. Vì kiểm thử tự động bỏ qua toàn bộ các bước kiểm tra kết quả (assertions) để chạy nhanh."
     ],
     "correct": 1,
     "explanation": "Thời gian chạy test được rút ngắn cùng khả năng kích hoạt tự động trên CI/CD giúp phát hiện lỗi hồi quy sớm và phản hồi tức thì cho lập trình viên trên từng bản build.",
@@ -941,10 +941,10 @@ window.CTFL_QUESTIONS_456 = [
     "difficulty": "normal",
     "scenario": "Điều nào sau đây là RỦI RO hoặc cạm bẫy phổ biến khi đưa tự động hóa kiểm thử vào dự án?",
     "options": [
-      "A. Khả năng chạy các bộ kiểm thử ngoài giờ hành chính",
-      "B. Đánh giá khách quan hơn về các chỉ số độ bao phủ",
-      "C. Kỳ vọng phi thực tế về khả năng của công cụ và đánh giá thấp công sức, thời gian cần thiết để duy trì, bảo trì các kịch bản kiểm thử khi phần mềm thay đổi",
-      "D. Ngăn chặn các lỗi nhập liệu đơn giản của con người"
+      "A. Khả năng lên lịch chạy tự động các bộ kiểm thử hồi quy ngoài giờ hành chính.",
+      "B. Đánh giá khách quan và nhất quán hơn về các chỉ số độ bao phủ mã nguồn.",
+      "C. Kỳ vọng phi thực tế và đánh giá thấp công sức bảo trì kịch bản khi phần mềm đổi.",
+      "D. Ngăn chặn đáng kể các lỗi nhập liệu lặp đi lặp lại của kiểm thử viên thủ công."
     ],
     "correct": 2,
     "explanation": "Ban quản lý và nhóm dự án rất hay đánh giá thấp thời gian, kỹ năng kỹ thuật và chi phí bảo trì liên tục cần thiết để giữ cho bộ kịch bản kiểm thử tự động hoạt động tốt khi giao diện hoặc nghiệp vụ thay đổi.",
@@ -958,10 +958,10 @@ window.CTFL_QUESTIONS_456 = [
     "difficulty": "normal",
     "scenario": "Một nhóm tự động hóa 100% bộ kiểm thử hồi quy và sau đó ngừng hoàn toàn mọi hoạt động kiểm thử thăm dò (exploratory testing) cũng như kiểm thử khả dụng thủ công vì tin rằng bộ auto sẽ bắt được mọi lỗi. Rủi ro tự động hóa nào đã xảy ra?",
     "options": [
-      "A. Không tương thích giấy phép bản quyền với các thư viện mã nguồn mở",
-      "B. Quá nhiều cảnh báo giả từ phân tích mã tĩnh",
-      "C. Thiếu các đường cơ sở quản lý cấu hình",
-      "D. Phụ thuộc quá mức vào công cụ (over-reliance on the tool), bỏ qua giá trị tư duy phản biện và kiểm thử thăm dò của con người"
+      "A. Không tương thích giấy phép bản quyền thương mại với các thư viện mã nguồn mở hiện dùng.",
+      "B. Quá nhiều cảnh báo giả (false positives) phát sinh từ các quy tắc phân tích mã tĩnh.",
+      "C. Thiếu các đường cơ sở (baselines) trong hoạt động quản lý cấu hình môi trường.",
+      "D. Phụ thuộc quá mức vào công cụ (over-reliance), bỏ quên tư duy phản biện và kiểm thử thăm dò thủ công."
     ],
     "correct": 3,
     "explanation": "Kịch bản tự động chỉ kiểm tra được đúng những gì nó được lập trình sẵn; phụ thuộc quá mức vào công cụ sẽ khiến nhóm mù quáng trước các lỗi bất ngờ nằm ngoài kịch bản mà chỉ kiểm thử thăm dò của con người mới phát hiện ra.",
@@ -975,10 +975,10 @@ window.CTFL_QUESTIONS_456 = [
     "difficulty": "normal",
     "scenario": "Trước khi lựa chọn một công cụ kiểm thử tự động thương mại cho tổ chức, tại sao cần đánh giá sự ổn định của nhà cung cấp (vendor), mô hình cấp phép và khả năng tương thích kỹ thuật với nền tảng công nghệ hiện tại?",
     "options": [
-      "A. Để giảm thiểu rủi ro chọn nhầm công cụ không tích hợp được với hệ thống hoặc bị ngừng hỗ trợ nếu nhà cung cấp giải thể",
-      "B. Để đảm bảo công cụ có thể thay thế hoàn toàn vai trò của quản lý dự án",
-      "C. Vì các công cụ mã nguồn mở bị cấm sử dụng trong các dự án Agile",
-      "D. Vì ISTQB bắt buộc mọi công cụ kiểm thử phải được viết bằng ngôn ngữ COBOL"
+      "A. Giảm rủi ro chọn công cụ không tương thích hoặc bị nhà cung cấp ngừng hỗ trợ.",
+      "B. Để đảm bảo công cụ có thể thay thế hoàn toàn vai trò điều phối của quản lý dự án.",
+      "C. Vì toàn bộ các công cụ mã nguồn mở đều bị cấm sử dụng trong các dự án theo mô hình Agile.",
+      "D. Vì chuẩn ISTQB bắt buộc mọi công cụ tự động hóa phải được phát triển bằng ngôn ngữ COBOL."
     ],
     "correct": 0,
     "explanation": "Chọn một công cụ không tương thích với nền tảng phát triển, không đáp ứng tiêu chuẩn hoặc phụ thuộc vào nhà cung cấp kém ổn định (vendor lock-in / ngừng hỗ trợ) là rủi ro chiến lược lớn trong tự động hóa kiểm thử.",

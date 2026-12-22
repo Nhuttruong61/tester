@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=4.2.2" />
-  <link rel="stylesheet" href="css/mobile-game.css?v=4.2.2" />
+  <link rel="stylesheet" href="css/styles.css?v=4.4.0" />
+  <link rel="stylesheet" href="css/mobile-game.css?v=4.4.1" />
 </head>
 <body>
   <!-- Full-Screen Interactive 3D Three.js World Canvas -->
@@ -518,6 +518,28 @@
           </div>
         </div>
 
+        <!-- 4 Bộ Đề Mẫu Chính Thức ISTQB CTFL v4.0 (Tải từ istqb.org) -->
+        <div class="exam-sets-section exam-sets-section-official">
+          <div class="exam-sets-header">
+            <h3 class="table-caption">4 Bộ Đề Mẫu Chính Thức ISTQB CTFL v4.0 (Nguồn: istqb.org)</h3>
+            <p class="section-hint">Bản dịch Việt–Anh trung thực từ 4 bộ Sample Exam công khai của hội đồng ISTQB® (Set A v1.7, Set B v1.7, Set C v1.6, Set D v1.5 — 160 câu gốc kèm mã Learning Objective). Phục vụ học tập phi thương mại; lưu ý đề thi thật ISTQB được bảo mật bản quyền nên không phát hành công khai.</p>
+          </div>
+          <div id="official-exam-sets-grid" class="exam-sets-grid-official" role="list" aria-label="Danh sách 4 bộ đề mẫu chính thức ISTQB CTFL v4.0">
+            <!-- 4 official exam cards injected by app.js -->
+          </div>
+        </div>
+
+        <!-- 6 Bộ Đề Tự Luyện Biên Soạn Mới (Độ khó & Mật độ bẫy tăng dần từ Cấp 1 -> Cấp 6) -->
+        <div class="exam-sets-section">
+          <div class="exam-sets-header">
+            <h3 class="table-caption">6 Bộ Đề Tự Luyện Tăng Độ Khó &amp; Bẫy (Biên Soạn Theo v4.0.1)</h3>
+            <p class="section-hint">6 bộ đề luyện tập biên soạn mới hoàn toàn KHÔNG trùng nhau và KHÔNG trùng 4 đề chính thức (tổng 10 đề = 400 câu độc lập). 4 phương án được cân bằng độ dài chống đoán mẹo &amp; đảo ngẫu nhiên A/B/C/D mỗi lần thi.</p>
+          </div>
+          <div id="exam-sets-grid" class="exam-sets-grid" role="list" aria-label="Danh sách 6 bộ đề tự luyện tăng dần độ khó">
+            <!-- 6 practice exam cards injected by app.js -->
+          </div>
+        </div>
+
         <!-- Official ISTQB v4.0.1 Chapter Weight Table -->
         <div class="exam-table-wrapper">
           <h3 class="table-caption">Ma Trận Phân Bổ Câu Hỏi Chuẩn ISTQB CTFL v4.0.1</h3>
@@ -580,7 +602,10 @@
 
         <div class="exam-intro-actions">
           <button id="btn-start-exam" class="btn btn-primary btn-lg" type="button">
-            Thi Thử Chuẩn (40 Câu / 60 Phút)
+            Thi Thử Ngẫu Nhiên (40 Câu)
+          </button>
+          <button id="btn-start-hard-exam" class="btn btn-danger-outline btn-lg" type="button">
+            Đề Ngẫu Nhiên Khó &amp; Bẫy
           </button>
           <button id="btn-start-ai-exam" class="btn btn-secondary btn-lg" type="button">
             Thi Đề AI Soạn Mới
@@ -600,6 +625,7 @@
         <div class="exam-top-bar">
           <div class="exam-status-left">
             <span class="badge-pill badge-cyan">ĐANG LÀM BÀI THI THỬ</span>
+            <span id="exam-title-badge" class="badge-pill badge-slate"></span>
             <span id="exam-q-counter" class="mono-val">Câu 1 / 40</span>
           </div>
 
@@ -675,8 +701,11 @@
               <!-- Chapter bars injected by app.js -->
             </div>
             <div class="exam-result-actions">
+              <button id="btn-exam-back-list" class="btn btn-secondary" type="button">
+                ← Chọn Đề Thi Khác
+              </button>
               <button id="btn-exam-retry" class="btn btn-primary" type="button">
-                Thi Đề Mới (40 Câu Khác)
+                Thi Lại Đề Này / Đề Mới
               </button>
             </div>
           </div>
@@ -905,6 +934,16 @@
                     <option value="mixed">Hỗn hợp K1 - K3 (Chuẩn thi thật)</option>
                     <option value="K3">Chuyên sâu K3 (Tình huống &amp; Tính toán)</option>
                     <option value="K1-K2">Lý thuyết &amp; Hiểu K1 - K2</option>
+                  </select>
+                </div>
+
+                <div class="ai-form-group" style="flex:1;">
+                  <label for="ai-gen-difficulty" class="ai-label">Độ Khó &amp; Mức Bẫy</label>
+                  <select id="ai-gen-difficulty" class="tactical-select ai-input-full">
+                    <option value="normal">Chuẩn thi (Cân bằng độ dài)</option>
+                    <option value="hard" selected>Khó (Nhiều bẫy phủ định)</option>
+                    <option value="hardcore">Siêu khó (Sát thủ bẫy ISTQB)</option>
+                    <option value="easy">Cơ bản (Ôn khái niệm nền)</option>
                   </select>
                 </div>
 
@@ -1161,8 +1200,17 @@
   </div>
 
   <!-- Scripts (Strict Loading Order) -->
-  <script src="js/data-chap123.js?v=4.0.6"></script>
-  <script src="js/data-chap456.js?v=4.0.6"></script>
+  <script src="js/data-chap123.js?v=4.3.0"></script>
+  <script src="js/data-chap456.js?v=4.3.0"></script>
+  <script src="js/data-exam-2024.js?v=4.3.0"></script>
+  <script src="js/data-exam-2025.js?v=4.3.0"></script>
+  <script src="js/data-exam-2026.js?v=4.3.0"></script>
+  <script src="js/data-exam-hardcore.js?v=4.3.0"></script>
+  <script src="js/data-official-set-a.js?v=4.4.0"></script>
+  <script src="js/data-official-set-b.js?v=4.4.0"></script>
+  <script src="js/data-official-set-c.js?v=4.4.0"></script>
+  <script src="js/data-official-set-d.js?v=4.4.0"></script>
+  <script src="js/data-mock-exams.js?v=4.4.0"></script>
   <script src="js/syllabus-full-vi.js?v=4.0.7"></script>
   <script src="js/syllabus-key-vi.js?v=4.0.7"></script>
   <script>
@@ -1174,12 +1222,12 @@
       }
     })();
   </script>
-  <script src="js/ai-provider.js?v=4.2.3"></script>
+  <script src="js/ai-provider.js?v=4.3.0"></script>
   <script src="js/three.min.js?v=4.0.6"></script>
   <script src="js/world3d.js?v=4.2.2"></script>
   <script src="js/battle-stage.js?v=4.2.2"></script>
   <script src="js/sound-fx.js?v=4.2.2"></script>
-  <script src="js/app.js?v=4.2.3"></script>
+  <script src="js/app.js?v=4.4.0"></script>
   <script src="js/mobile-study-stage.js?v=4.2.2"></script>
   <script src="js/mobile-shell.js?v=4.2.2"></script>
 </body>

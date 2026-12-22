@@ -2106,3 +2106,55 @@ body.mobile-focus-mode .hud-header {
     font-size: 0.7rem;
   }
 }
+
+
+/* Multi-year exam selector cards & AI form row on mobile (v4.3.0) */
+@media (max-width: 768px) {
+  .exam-sets-grid {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .exam-set-card {
+    padding: 0.85rem;
+  }
+
+  .exam-intro-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .exam-intro-actions .btn {
+    width: 100%;
+  }
+
+  .exam-result-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .exam-result-actions .btn {
+    width: 100%;
+  }
+}
+
+/* Official ISTQB Sample Exams grid & AI form row stacking on mobile (v4.4.1) */
+@media (max-width: 768px) {
+  .exam-sets-grid-official {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  #view-ai .ai-gen-controls .ai-form-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.65rem;
+  }
+
+  #view-ai .ai-gen-controls .ai-form-row .ai-form-group {
+    width: 100%;
+    flex: none !important;
+  }
+}
